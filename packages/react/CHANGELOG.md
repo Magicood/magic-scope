@@ -1,5 +1,14 @@
 # @magic-scope/react
 
+## 0.3.0
+
+### Minor Changes
+
+- **多框架同源架构升级**：底层样式真源迁入 `@magic-scope/styles`、无头状态机与复合场景引擎迁入 `@magic-scope/core`，与 `@magic-scope/vue` / `@magic-scope/wc` 保持 94/94 核心组件契约对齐，100% 向后兼容。
+- **新增 `@magic-scope/react/browser` 子路径导出（21 个组件）**：把 28 项现代浏览器前沿 Web Platform API 封装为开箱即用、带自动降级的 React 组件（含端侧内置 AI、WebGPU 算力测试、WebAuthn Passkeys、Web Bluetooth/USB/Serial、OPFS 本地磁盘、OffscreenCanvas 离屏转码、Document PiP、EyeDropper、Web Audio、Web Crypto AES-256-GCM、录屏、语音等）。
+- **新增 `@magic-scope/react/scenarios` 子路径导出（18 个组件）**：内置 14 大纯自研复合场景引擎（万级虚拟滚动 DataGrid、WIP 看板、DAG 防环节点流、LCS Diff、块级编辑器、嵌套 QueryBuilder、甘特排期、JSON 审查树、IDE 分屏、防重叠日程排程、图像裁剪、分片秒传、表单设计器、⌘K 命令台）与 4 个全栈协同/MCP 控制台组件。
+- 开源协议升级为 Apache-2.0，补齐 Table/Form/Timeline 窄容器自适应与多组件交互回归测试。
+
 ## 0.2.2
 
 ### Patch Changes

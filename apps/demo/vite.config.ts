@@ -5,5 +5,8 @@ import { defineConfig } from 'vite';
 // 不做 source alias —— 这样跑的就是「别人 npm 装到的形态」,能真实检验组件库实战效果。
 export default defineConfig({
   plugins: [react()],
+  build: {
+    sourcemap: false,
+  },
   server: { open: false, port: 5181 },
 });

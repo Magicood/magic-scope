@@ -1,28 +1,13 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="zh-CN" data-ms-fx="subtle">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Arden — Considered objects for everyday life</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Lumina Studio — 极光造物馆与创作者交易平台 · magic-scope</title>
     <meta
       name="description"
-      content="Arden is a home objects studio. Ceramics, lighting, textiles and objects — made slowly, kept for years."
+      content="基于 @magic-scope 全套最新能力打造的双面电商与创作者平台：OKLCH 吸色定制、Web Audio 实时试听、图像裁剪转码、OPFS 本地草稿盘、Passkey 结算与商家万级订单履约中台。"
     />
-    <script>
-      // 首帧防闪:按持久化的外观偏好先给根元素一个正确的底色(主题引擎随 JS 启动后接管)。
-      (() => {
-        try {
-          const raw = localStorage.getItem('arden.appearance');
-          const pref = raw ? JSON.parse(raw).scheme : 'light';
-          const dark =
-            pref === 'dark' ||
-            (pref === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
-          document.documentElement.style.background = dark ? '#161311' : '#F6F2EB';
-        } catch {
-          document.documentElement.style.background = '#F6F2EB';
-        }
-      })();
-    </script>
   </head>
   <body>
     <div id="root"></div>

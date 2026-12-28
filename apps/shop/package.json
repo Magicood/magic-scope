@@ -3,7 +3,7 @@
   "version": "0.0.3",
   "private": true,
   "type": "module",
-  "description": "Arden — 双面电商实战样板:买家端精品店面(/)+ 商家控制台(/admin),用一个真实产品把 @magic-scope/react 的组件真刀真枪用起来",
+  "description": "Lumina Studio — 基于 @magic-scope 全套最新能力打造的极光数字造物馆与创作者双面交易平台（吸色换肤 / 语音搜品 / 音频合成试听 / 图像裁剪转码 / OPFS 草稿盘 / Passkey 极速结算 / 商家万级订单与履约看板）",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -11,6 +11,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@magic-scope/browser": "workspace:*",
+    "@magic-scope/core": "workspace:*",
     "@magic-scope/react": "workspace:*",
     "@magic-scope/tokens": "workspace:*",
     "react": "^19.2.7",

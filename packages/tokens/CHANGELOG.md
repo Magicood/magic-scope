@@ -1,5 +1,12 @@
 # @magic-scope/tokens
 
+## 0.3.0
+
+### Minor Changes
+
+- Aurora Craft OKLCH 材质与色阶精调：优化明暗双模对比度与半透明发丝边框、增强 6 大家族 × 明暗 = 12 套预设主题的一致性与运行时切换过渡表现。
+- 开源协议升级为 Apache-2.0（保留完整版权与 NOTICE 署名条款），与全套 9 个 `@magic-scope/*` 多框架包版本对齐。
+
 ## 0.2.0
 
 ### Minor Changes

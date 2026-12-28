@@ -1,0 +1,395 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:where(html, body) {
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+  max-inline-size: 100%;
+  background: var(--ms-color-bg);
+  color: var(--ms-color-fg);
+  font-family: var(--ms-font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.lm-shell {
+  min-block-size: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(
+      78% 44% at 15% -6%,
+      color-mix(in oklch, var(--ms-color-primary) 13%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      62% 38% at 88% 0%,
+      color-mix(in oklch, var(--ms-color-accent) 10%, transparent),
+      transparent 58%
+    ),
+    var(--ms-color-bg);
+}
+
+/* —— 顶栏：极简防遮挡 —— */
+.lm-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-block-size: 60px;
+  padding: 0.45rem clamp(0.85rem, 2.2vw, 1.8rem);
+  border-block-end: 1px solid var(--ms-color-border);
+  background: color-mix(in oklch, var(--ms-color-bg) 84%, transparent);
+  backdrop-filter: blur(18px) saturate(160%);
+}
+
+.lm-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--ms-color-fg);
+  font-family: var(--ms-font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+}
+
+.lm-brand__dot {
+  inline-size: 1.7rem;
+  block-size: 1.7rem;
+  border-radius: var(--ms-radius-full);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(
+    135deg,
+    var(--ms-color-primary),
+    color-mix(in oklch, var(--ms-color-accent) 75%, var(--ms-color-primary))
+  );
+  color: var(--ms-color-on-primary);
+  font-size: 0.85rem;
+}
+
+.lm-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex: 0 0 auto;
+}
+
+.lm-nav__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.34rem 0.72rem;
+  border-radius: var(--ms-radius-md);
+  border: 1px solid transparent;
+  font-size: 0.84rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--ms-color-fg-muted);
+  text-decoration: none;
+  transition: all var(--ms-dur-fast) var(--ms-ease-standard);
+}
+
+.lm-nav__link:hover {
+  color: var(--ms-color-fg);
+  background: color-mix(in oklch, var(--ms-color-surface-raised) 75%, transparent);
+}
+
+.lm-nav__link[data-active] {
+  color: var(--ms-color-fg);
+  background: var(--ms-color-surface-raised);
+  border-color: var(--ms-color-border-strong);
+}
+
+.lm-header__right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-inline-start: auto;
+  flex: 0 0 auto;
+}
+
+.lm-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.34rem 0.68rem;
+  border-radius: var(--ms-radius-md);
+  border: 1px solid var(--ms-color-border);
+  background: var(--ms-color-surface);
+  color: var(--ms-color-fg);
+  font: inherit;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color var(--ms-dur-fast) var(--ms-ease-standard);
+}
+
+.lm-pill-btn:hover {
+  border-color: var(--ms-color-primary);
+}
+
+.lm-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: var(--ms-radius-md);
+  border: 1px solid var(--ms-color-border);
+  background: var(--ms-color-surface);
+  color: var(--ms-color-fg-muted);
+  cursor: pointer;
+}
+
+.lm-icon-btn:hover {
+  color: var(--ms-color-fg);
+  border-color: var(--ms-color-primary);
+}
+
+/* —— 页面容器 —— */
+.lm-main {
+  inline-size: 100%;
+  max-inline-size: 1240px;
+  margin-inline: auto;
+  padding: clamp(1.35rem, 3vw, 2.5rem) clamp(1rem, 2.5vw, 1.75rem) 4rem;
+  display: grid;
+  gap: clamp(1.5rem, 3vw, 2.4rem);
+}
+
+.lm-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.9fr);
+  gap: 1.5rem;
+  align-items: center;
+  padding: clamp(1.5rem, 3.2vw, 2.6rem);
+  border-radius: var(--ms-radius-xl, 18px);
+  border: 1px solid var(--ms-color-border-strong);
+  background:
+    radial-gradient(
+      90% 80% at 95% 5%,
+      color-mix(in oklch, var(--ms-color-primary) 16%, transparent),
+      transparent 55%
+    ),
+    var(--ms-color-surface);
+}
+
+.lm-hero__copy {
+  display: grid;
+  gap: 1rem;
+}
+
+.lm-hero__title {
+  margin: 0;
+  font-family: var(--ms-font-display);
+  font-size: clamp(1.85rem, 4vw, 3rem);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+
+.lm-hero__accent {
+  background: linear-gradient(
+    120deg,
+    var(--ms-color-primary),
+    var(--ms-color-accent, var(--ms-color-info))
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.lm-hero__desc {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: var(--ms-color-fg-muted);
+  max-inline-size: 58ch;
+}
+
+.lm-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.lm-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--ms-radius-lg);
+  border: 1px solid var(--ms-color-border);
+  background: var(--ms-color-surface);
+}
+
+.lm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+  gap: 1rem;
+}
+
+.lm-split-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.lm-card-body {
+  display: grid;
+  grid-template-rows: auto auto auto 1fr auto;
+  gap: 0.65rem;
+  block-size: 100%;
+  padding: 1rem;
+}
+
+.lm-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  flex-wrap: nowrap;
+}
+
+.lm-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  flex-wrap: nowrap;
+  padding-block-start: 0.25rem;
+}
+
+.lm-card-ops {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex: 0 0 auto;
+}
+
+.lm-art-frame {
+  aspect-ratio: 4 / 3;
+  inline-size: 100%;
+  border-radius: var(--ms-radius-md);
+  overflow: hidden;
+  border: 1px solid var(--ms-color-border);
+  background: color-mix(in oklch, var(--ms-color-primary) 8%, var(--ms-color-bg));
+}
+
+.lm-art-frame svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.lm-price {
+  font-family: var(--ms-font-mono);
+  font-size: 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--ms-color-fg);
+}
+
+.lm-muted {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--ms-color-fg-muted);
+}
+
+.lm-title-sm {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.lm-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.lm-section-title {
+  margin: 0;
+  font-family: var(--ms-font-display);
+  font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+  letter-spacing: -0.02em;
+}
+
+/* —— 购物车抽屉内容 —— */
+.lm-cart-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.lm-cart-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.65rem;
+  border-radius: var(--ms-radius-md);
+  border: 1px solid var(--ms-color-border);
+  background: var(--ms-color-surface);
+}
+
+.lm-cart-thumb {
+  inline-size: 64px;
+  block-size: 48px;
+  border-radius: var(--ms-radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--ms-color-border);
+}
+
+.lm-cart-thumb svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* —— 商家工作台头部导航 —— */
+.lm-admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.lm-footer {
+  margin-block-start: auto;
+  padding: 1.25rem clamp(1rem, 2.5vw, 1.75rem);
+  border-block-start: 1px solid var(--ms-color-border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.8rem;
+  color: var(--ms-color-fg-subtle);
+}
+
+@media (max-width: 860px) {
+  .lm-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .lm-nav {
+    display: none;
+  }
+}

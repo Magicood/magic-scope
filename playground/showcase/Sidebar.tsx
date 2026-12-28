@@ -1,12 +1,11 @@
 import { CATALOG, CATEGORIES } from './core/catalog';
-import { hasMultiFramework } from './core/multiFramework';
 
 export interface SidebarProps {
   activeId: string;
   query: string;
 }
 
-/** 左侧分类导航;置顶三大核心实验室入口，并标注 React / Vue 3 / Web Components 三框架对齐徽标。 */
+/** 左侧分类导航:置顶核心实验室入口 + 94 个核心组件分类目录(去冗余徽章,仅保留分类计数)。 */
 export function Sidebar({ activeId, query }: SidebarProps) {
   const q = query.trim().toLowerCase();
   const match = (text: string) => text.toLowerCase().includes(q);
@@ -26,7 +25,6 @@ export function Sidebar({ activeId, query }: SidebarProps) {
             data-active={activeId === '~ai' ? '' : undefined}
           >
             <span>✦ AI 智能编排台</span>
-            <span className="sc-fw-pill">AI</span>
           </a>
           <a
             href="#/~studio"
@@ -35,7 +33,6 @@ export function Sidebar({ activeId, query }: SidebarProps) {
             data-active={activeId === '~studio' ? '' : undefined}
           >
             <span>◇ 多框架工作台</span>
-            <span className="sc-fw-pill">3F</span>
           </a>
           <a
             href="#/~browser"
@@ -44,7 +41,7 @@ export function Sidebar({ activeId, query }: SidebarProps) {
             data-active={activeId === '~browser' ? '' : undefined}
           >
             <span>◈ 浏览器前沿能力</span>
-            <span className="sc-fw-pill">28</span>
+            <span className="sc-navgroup__count">28</span>
           </a>
           <a
             href="#/~scenarios"
@@ -53,7 +50,7 @@ export function Sidebar({ activeId, query }: SidebarProps) {
             data-active={activeId === '~scenarios' ? '' : undefined}
           >
             <span>⬡ 复杂场景引擎</span>
-            <span className="sc-fw-pill">14</span>
+            <span className="sc-navgroup__count">14</span>
           </a>
           <a
             href="#/~fullstack"
@@ -62,7 +59,6 @@ export function Sidebar({ activeId, query }: SidebarProps) {
             data-active={activeId === '~fullstack' ? '' : undefined}
           >
             <span>⚡ 全栈后端 & MCP</span>
-            <span className="sc-fw-pill">SRV</span>
           </a>
           <a
             href="#/~theme"
@@ -71,7 +67,7 @@ export function Sidebar({ activeId, query }: SidebarProps) {
             data-active={activeId === '~theme' ? '' : undefined}
           >
             <span>◐ 主题画廊</span>
-            <span className="sc-fw-pill">12</span>
+            <span className="sc-navgroup__count">12</span>
           </a>
           <a
             href="#/~events"
@@ -80,7 +76,6 @@ export function Sidebar({ activeId, query }: SidebarProps) {
             data-active={activeId === '~events' ? '' : undefined}
           >
             <span>◎ 通用事件速查</span>
-            <span className="sc-fw-pill">3F</span>
           </a>
         </div>
       )}
@@ -94,26 +89,18 @@ export function Sidebar({ activeId, query }: SidebarProps) {
               <span className="sc-navgroup__count">{items.length}</span>
             </h3>
             <ul className="sc-navlist">
-              {items.map((e) => {
-                const multi = hasMultiFramework(e.id);
-                return (
-                  <li key={e.id}>
-                    <a
-                      href={`#/${e.id}`}
-                      className="sc-navlink"
-                      aria-current={e.id === activeId ? 'page' : undefined}
-                      data-active={e.id === activeId ? '' : undefined}
-                    >
-                      <span>{e.name}</span>
-                      {multi && (
-                        <span className="sc-fw-pill" title="支持 React / Vue 3 / Web Components">
-                          3F
-                        </span>
-                      )}
-                    </a>
-                  </li>
-                );
-              })}
+              {items.map((e) => (
+                <li key={e.id}>
+                  <a
+                    href={`#/${e.id}`}
+                    className="sc-navlink"
+                    aria-current={e.id === activeId ? 'page' : undefined}
+                    data-active={e.id === activeId ? '' : undefined}
+                  >
+                    <span>{e.name}</span>
+                  </a>
+                </li>
+              ))}
             </ul>
           </section>
         );

@@ -71,6 +71,12 @@ importers:
 
   apps/demo:
     dependencies:
+      '@magic-scope/browser':
+        specifier: workspace:*
+        version: link:../../packages/browser
+      '@magic-scope/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@magic-scope/react':
         specifier: workspace:*
         version: link:../../packages/react
@@ -102,6 +108,12 @@ importers:
 
   apps/shop:
     dependencies:
+      '@magic-scope/browser':
+        specifier: workspace:*
+        version: link:../../packages/browser
+      '@magic-scope/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@magic-scope/react':
         specifier: workspace:*
         version: link:../../packages/react
