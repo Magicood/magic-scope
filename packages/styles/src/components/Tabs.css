@@ -97,9 +97,9 @@
   z-index: 0;
   /* JS 写入 --ms-tabs-ind-pos(偏移) / --ms-tabs-ind-size(沿主轴长度) */
   transition:
-    transform var(--ms-dur-base) var(--ms-ease-emphasized),
-    width var(--ms-dur-base) var(--ms-ease-emphasized),
-    height var(--ms-dur-base) var(--ms-ease-emphasized),
+    transform var(--ms-dur-base) cubic-bezier(0.22, 1.22, 0.36, 1),
+    width var(--ms-dur-base) cubic-bezier(0.22, 1.22, 0.36, 1),
+    height var(--ms-dur-base) cubic-bezier(0.22, 1.22, 0.36, 1),
     opacity var(--ms-dur-fast) var(--ms-ease-standard);
 }
 /* 无选中(size=0)时淡出,避免悬空残留 */

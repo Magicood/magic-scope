@@ -24,7 +24,7 @@ import {
 import { applyTheme, deriveTheme } from '@magic-scope/tokens';
 import * as MsVue from '@magic-scope/vue';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { createApp, defineComponent, h } from 'vue';
+import { type Component, createApp, defineComponent, h } from 'vue';
 import { BROWSER_GUIDES, type BrowserGuideKey } from '../core/browserGuides';
 import { setPrefs, useThemePrefs } from '../core/themeState';
 import { CodeBlock } from '../ui/CodeBlock';
@@ -46,8 +46,8 @@ import '@magic-scope/react/styles.css';`,
   vue: `pnpm add @magic-scope/vue @magic-scope/browser @magic-scope/tokens
 
 import {
+  BrowserAiProbe,
   EyeDropper,
-  HardwareBridge,
   OpfsDrive,
   WebCryptoVault,
 } from '@magic-scope/vue';
@@ -57,7 +57,7 @@ import '@magic-scope/vue/styles.css';`,
 import { registerAll } from '@magic-scope/wc';
 import '@magic-scope/wc/styles.css';
 
-// 一键注册 <ms-eye-dropper> / <ms-opfs-drive> / <ms-crypto-vault> / <ms-hardware-bridge>
+// 一键注册全部 21 个 <ms-*> 原生浏览器能力自定义元素
 registerAll();`,
   headless: `pnpm add @magic-scope/browser
 
@@ -94,29 +94,58 @@ function GuidedCard({
   );
 }
 
-function VueBrowserMini() {
+/** 轻量挂载单个 Vue 3 浏览器能力组件，使其完整共享分组筛选与逐项代码指南。 */
+function VueWidget({
+  comp,
+  props,
+  slotText,
+}: {
+  comp: Component;
+  props?: Record<string, unknown>;
+  slotText?: string;
+}) {
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  const propsRef = useRef(props);
+  propsRef.current = props;
+  useEffect(() => {
+    const el = hostRef.current;
+    if (!el) return;
+    const Panel = defineComponent({
+      name: 'VueBrowserWidget',
+      setup() {
+        return () =>
+          slotText
+            ? h(comp, propsRef.current ?? {}, {
+                default: () => h('p', { class: 'ms-browser-sub' }, slotText),
+              })
+            : h(comp, propsRef.current ?? {});
+      },
+    });
+    const app = createApp(Panel);
+    app.mount(el);
+    return () => {
+      app.unmount();
+      el.innerHTML = '';
+    };
+  }, [comp, slotText]);
+  return <div ref={hostRef} />;
+}
+
+/** 轻量挂载 Vue 3 轻量设备能力条。 */
+function VuePillBar() {
   const hostRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     const el = hostRef.current;
     if (!el) return;
     const Panel = defineComponent({
-      name: 'VueBrowserPanel',
+      name: 'VueBrowserPillBar',
       setup() {
         return () =>
-          h('div', { class: 'sc-lab-stack' }, [
-            h(MsVue.CapabilityMatrix, { title: 'Vue 3 浏览器能力探测矩阵（28 项 Web API）' }),
-            h('div', { class: 'sc-lab-grid-2' }, [h(MsVue.HardwareBridge), h(MsVue.OpfsDrive)]),
-            h('div', { class: 'sc-lab-grid-2' }, [
-              h(MsVue.EyeDropper, { defaultColor: '#0EA5E9' }),
-              h(MsVue.WebCryptoVault),
-            ]),
-            h('div', { class: 'sc-lab-grid-2' }, [
-              h(MsVue.DeviceTelemetry),
-              h(MsVue.IdlePresenceDetector, { thresholdSeconds: 10 }),
-            ]),
+          h('section', { class: 'sc-lab-pillbar' }, [
+            h('h3', { class: 'ms-browser-title' }, '轻量设备与跨标签页能力条（Vue 3）'),
             h('div', { class: 'sc-lab-pills' }, [
               h(MsVue.WakeLockSwitch),
-              h(MsVue.NativeShareButton, { title: 'magic-scope Vue 3 浏览器能力实验室' }),
+              h(MsVue.NativeShareButton, { title: 'magic-scope · Vue 3 浏览器能力实验室' }),
               h(MsVue.TabSyncBadge, { channel: 'ms-showcase-vue' }),
             ]),
           ]);
@@ -132,34 +161,17 @@ function VueBrowserMini() {
   return <div ref={hostRef} />;
 }
 
-function WcBrowserMini() {
+/** 轻量挂载任意 `<ms-*>` 原生 Web Component。 */
+function WcWidget({ html }: { html: string }) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     const el = hostRef.current;
     if (!el) return;
-    el.innerHTML = `
-      <div class="sc-lab-stack">
-        <ms-capability-matrix title="Web Components 原生能力探测矩阵（28 项 Web API）"></ms-capability-matrix>
-        <div class="sc-lab-grid-2">
-          <ms-hardware-bridge></ms-hardware-bridge>
-          <ms-opfs-drive></ms-opfs-drive>
-        </div>
-        <div class="sc-lab-grid-2">
-          <ms-eye-dropper value="#10B981"></ms-eye-dropper>
-          <ms-crypto-vault></ms-crypto-vault>
-        </div>
-        <ms-device-telemetry></ms-device-telemetry>
-        <div class="sc-lab-pills">
-          <ms-wake-lock></ms-wake-lock>
-          <ms-share-button title="magic-scope Web Components"></ms-share-button>
-          <ms-tab-sync channel="ms-showcase-wc"></ms-tab-sync>
-        </div>
-      </div>
-    `;
+    el.innerHTML = html;
     return () => {
       el.innerHTML = '';
     };
-  }, []);
+  }, [html]);
   return <div ref={hostRef} />;
 }
 
@@ -205,35 +217,47 @@ function LiveFocusTimer() {
   );
 }
 
-/** 浏览器前沿能力实验室：28 项现代 Web Platform API 探测 + 21 个组件 + 逐项使用说明与四端代码。 */
+/** 浏览器前沿能力实验室：28 项现代 Web Platform API 探测 + 21 个组件 React/Vue 3/Web Components 全量对齐。 */
 export function BrowserLab() {
   const prefs = useThemePrefs();
   const [fw, setFw] = useState<LabFw>('react');
   const [group, setGroup] = useState<BrowserGroup>('all');
   const [customSeed, setCustomSeed] = useState<string | null>(null);
 
+  const applyColorSeed = (hex: string) => {
+    const derived = deriveTheme({
+      name: 'eyedropper-live',
+      scheme: prefs.scheme,
+      primary: hex,
+      neutral: '#64748B',
+    });
+    applyTheme(derived);
+    setCustomSeed(hex);
+  };
+
   return (
     <article className="sc-view sc-lab">
       <header className="sc-studio-hero">
         <div className="sc-studio-hero__badge">
           <span className="sc-studio-hero__dot" aria-hidden="true" />
-          @magic-scope/browser · 28 项现代 Web Platform API 组件化与使用文档
+          @magic-scope/browser · 28 项现代 Web API · 21 组件三框架全量对齐
         </div>
         <h1 className="sc-studio-hero__title">
           把浏览器前沿底层能力，
           <span className="sc-studio-hero__accent">装进开箱即用的 UI 组件</span>
         </h1>
         <p className="sc-studio-hero__desc">
-          提供「开箱即用 UI 组件」与「零 UI 侵入纯 JS 无头引擎」两层用法。每一项能力下方均附有
+          提供「开箱即用三框架 UI 组件（React / Vue 3 / Web Components 全量 21 项）」与「零 UI
+          侵入纯 JS 无头引擎」两层用法。每一项能力下方均附有
           <strong>专属使用说明、浏览器环境前提、自动降级策略、API 表与四端复制代码</strong>。
         </p>
         <div className="sc-studio-bar">
           <fieldset className="sc-studio-modes" aria-label="实验室框架切换">
             {(
               [
-                ['react', 'React 完整实验室 (21)'],
-                ['vue', 'Vue 3 原生版'],
-                ['wc', 'Web Components 原生版'],
+                ['react', 'React 原生版 (21)'],
+                ['vue', 'Vue 3 原生版 (21)'],
+                ['wc', 'Web Components 原生版 (21)'],
               ] as const
             ).map(([k, lab]) => (
               <button
@@ -248,28 +272,26 @@ export function BrowserLab() {
             ))}
           </fieldset>
 
-          {fw === 'react' && (
-            <fieldset className="sc-studio-modes" aria-label="按领域筛选能力">
-              {(
-                [
-                  ['all', '全部能力'],
-                  ['window', '窗口与色彩'],
-                  ['media', '音视频与算力'],
-                  ['device', '端侧 AI 与硬件磁盘'],
-                ] as const
-              ).map(([k, lab]) => (
-                <button
-                  key={k}
-                  type="button"
-                  className="sc-mode-btn"
-                  data-active={group === k ? '' : undefined}
-                  onClick={() => setGroup(k)}
-                >
-                  {lab}
-                </button>
-              ))}
-            </fieldset>
-          )}
+          <fieldset className="sc-studio-modes" aria-label="按领域筛选能力">
+            {(
+              [
+                ['all', '全部能力'],
+                ['window', '窗口与色彩'],
+                ['media', '音视频与算力'],
+                ['device', '端侧 AI 与硬件磁盘'],
+              ] as const
+            ).map(([k, lab]) => (
+              <button
+                key={k}
+                type="button"
+                className="sc-mode-btn"
+                data-active={group === k ? '' : undefined}
+                onClick={() => setGroup(k)}
+              >
+                {lab}
+              </button>
+            ))}
+          </fieldset>
 
           {customSeed && (
             <button
@@ -298,7 +320,7 @@ export function BrowserLab() {
         </div>
         <div className="sc-quickstart-steps">
           <div className="sc-quickstart-step">
-            <strong>① UI 组件直插（推荐）</strong>
+            <strong>① 三框架 UI 直插（21×3 全对齐）</strong>
             <span>
               React 从 <code>@magic-scope/react/browser</code> 引入；Vue 3 从{' '}
               <code>@magic-scope/vue</code> 引入；原生/任意框架用 <code>&lt;ms-*&gt;</code> 标签。
@@ -324,140 +346,256 @@ export function BrowserLab() {
         </div>
       </section>
 
-      {fw === 'vue' ? (
-        <div className="sc-lab-stack">
-          <VueBrowserMini />
-          <UsageGuidePanel guide={BROWSER_GUIDES.hardware} preferredFramework="vue" defaultOpen />
-          <UsageGuidePanel guide={BROWSER_GUIDES.opfs} preferredFramework="vue" />
-          <UsageGuidePanel guide={BROWSER_GUIDES.crypto} preferredFramework="vue" />
-        </div>
-      ) : fw === 'wc' ? (
-        <div className="sc-lab-stack">
-          <WcBrowserMini />
-          <UsageGuidePanel guide={BROWSER_GUIDES.hardware} preferredFramework="wc" defaultOpen />
-          <UsageGuidePanel guide={BROWSER_GUIDES.opfs} preferredFramework="wc" />
-          <UsageGuidePanel guide={BROWSER_GUIDES.crypto} preferredFramework="wc" />
-        </div>
-      ) : (
-        <div className="sc-lab-stack">
-          {group === 'all' && (
-            <GuidedCard guideKey="capabilityMatrix" fw={fw}>
+      <div className="sc-lab-stack">
+        {group === 'all' && (
+          <GuidedCard guideKey="capabilityMatrix" fw={fw}>
+            {fw === 'react' ? (
               <CapabilityMatrix />
-            </GuidedCard>
-          )}
+            ) : fw === 'vue' ? (
+              <VueWidget
+                comp={MsVue.CapabilityMatrix}
+                props={{ title: 'Vue 3 浏览器能力探测矩阵（28 项 Web API）' }}
+              />
+            ) : (
+              <WcWidget html='<ms-capability-matrix title="Web Components 原生能力探测矩阵（28 项 Web API）"></ms-capability-matrix>' />
+            )}
+          </GuidedCard>
+        )}
 
-          {(group === 'all' || group === 'device') && (
-            <>
-              <GuidedCard guideKey="browserAi" fw={fw} defaultOpen>
+        {(group === 'all' || group === 'device') && (
+          <>
+            <GuidedCard guideKey="browserAi" fw={fw} defaultOpen>
+              {fw === 'react' ? (
                 <BrowserAiProbe />
-              </GuidedCard>
-              <GuidedCard guideKey="passkey" fw={fw}>
+              ) : fw === 'vue' ? (
+                <VueWidget comp={MsVue.BrowserAiProbe} />
+              ) : (
+                <WcWidget html="<ms-browser-ai-probe></ms-browser-ai-probe>" />
+              )}
+            </GuidedCard>
+            <GuidedCard guideKey="passkey" fw={fw}>
+              {fw === 'react' ? (
                 <PasskeyGuard />
-              </GuidedCard>
-              <GuidedCard guideKey="hardware" fw={fw}>
+              ) : fw === 'vue' ? (
+                <VueWidget comp={MsVue.PasskeyGuard} />
+              ) : (
+                <WcWidget html="<ms-passkey-guard></ms-passkey-guard>" />
+              )}
+            </GuidedCard>
+            <GuidedCard guideKey="hardware" fw={fw}>
+              {fw === 'react' ? (
                 <HardwareBridge />
-              </GuidedCard>
-              <GuidedCard guideKey="opfs" fw={fw}>
+              ) : fw === 'vue' ? (
+                <VueWidget comp={MsVue.HardwareBridge} />
+              ) : (
+                <WcWidget html="<ms-hardware-bridge></ms-hardware-bridge>" />
+              )}
+            </GuidedCard>
+            <GuidedCard guideKey="opfs" fw={fw}>
+              {fw === 'react' ? (
                 <OpfsDrive />
-              </GuidedCard>
-            </>
-          )}
+              ) : fw === 'vue' ? (
+                <VueWidget comp={MsVue.OpfsDrive} />
+              ) : (
+                <WcWidget html="<ms-opfs-drive></ms-opfs-drive>" />
+              )}
+            </GuidedCard>
+          </>
+        )}
 
-          {(group === 'all' || group === 'media') && (
-            <>
-              <GuidedCard guideKey="webgpu" fw={fw}>
+        {(group === 'all' || group === 'media') && (
+          <>
+            <GuidedCard guideKey="webgpu" fw={fw}>
+              {fw === 'react' ? (
                 <WebGpuBench />
-              </GuidedCard>
-              <GuidedCard guideKey="transcoder" fw={fw}>
+              ) : fw === 'vue' ? (
+                <VueWidget comp={MsVue.WebGpuBench} />
+              ) : (
+                <WcWidget html="<ms-webgpu-bench></ms-webgpu-bench>" />
+              )}
+            </GuidedCard>
+            <GuidedCard guideKey="transcoder" fw={fw}>
+              {fw === 'react' ? (
                 <ImageTranscoder />
-              </GuidedCard>
-            </>
-          )}
+              ) : fw === 'vue' ? (
+                <VueWidget comp={MsVue.ImageTranscoder} />
+              ) : (
+                <WcWidget html="<ms-image-transcoder></ms-image-transcoder>" />
+              )}
+            </GuidedCard>
+          </>
+        )}
 
-          {(group === 'all' || group === 'window') && (
-            <div className="sc-lab-grid-2">
-              <GuidedCard guideKey="eyedropper" fw={fw}>
+        {(group === 'all' || group === 'window') && (
+          <div className="sc-lab-grid-2">
+            <GuidedCard guideKey="eyedropper" fw={fw}>
+              {fw === 'react' ? (
                 <EyeDropper
                   defaultColor="#8B5CF6"
                   applyLabel="实时重染整站主题"
-                  onApplyColor={(c) => {
-                    const derived = deriveTheme({
-                      name: 'eyedropper-live',
-                      scheme: prefs.scheme,
-                      primary: c.hex,
-                      neutral: '#64748B',
-                    });
-                    applyTheme(derived);
-                    setCustomSeed(c.hex);
+                  onApplyColor={(c) => applyColorSeed(c.hex)}
+                />
+              ) : fw === 'vue' ? (
+                <VueWidget
+                  comp={MsVue.EyeDropper}
+                  props={{
+                    defaultColor: '#0EA5E9',
+                    showApply: true,
+                    applyLabel: '实时重染整站主题',
+                    onApply: (c: { hex: string }) => applyColorSeed(c.hex),
                   }}
                 />
-              </GuidedCard>
-              <GuidedCard guideKey="pip" fw={fw}>
+              ) : (
+                <WcWidget html='<ms-eye-dropper value="#10B981"></ms-eye-dropper>' />
+              )}
+            </GuidedCard>
+            <GuidedCard guideKey="pip" fw={fw}>
+              {fw === 'react' ? (
                 <PipWindow title="专注计时器 · Document PiP">
                   <LiveFocusTimer />
                 </PipWindow>
+              ) : fw === 'vue' ? (
+                <VueWidget
+                  comp={MsVue.PipWindow}
+                  props={{ title: 'Vue 3 独立画中画 · Document PiP' }}
+                  slotText="使用 Vue 3 Teleport 将内容直接传送至系统级置顶画中画窗口，或自动回退页内浮动小窗。"
+                />
+              ) : (
+                <WcWidget html='<ms-pip-window title="原生 Document PiP 画中画小窗"></ms-pip-window>' />
+              )}
+            </GuidedCard>
+          </div>
+        )}
+
+        {(group === 'all' || group === 'media') && (
+          <>
+            <div className="sc-lab-grid-2">
+              <GuidedCard guideKey="audio" fw={fw}>
+                {fw === 'react' ? (
+                  <WebAudioVisualizer />
+                ) : fw === 'vue' ? (
+                  <VueWidget comp={MsVue.WebAudioVisualizer} />
+                ) : (
+                  <WcWidget html="<ms-audio-visualizer></ms-audio-visualizer>" />
+                )}
+              </GuidedCard>
+              <GuidedCard guideKey="barcode" fw={fw}>
+                {fw === 'react' ? (
+                  <BarcodeScanner />
+                ) : fw === 'vue' ? (
+                  <VueWidget comp={MsVue.BarcodeScanner} />
+                ) : (
+                  <WcWidget html="<ms-barcode-scanner></ms-barcode-scanner>" />
+                )}
               </GuidedCard>
             </div>
-          )}
-
-          {(group === 'all' || group === 'media') && (
-            <>
-              <div className="sc-lab-grid-2">
-                <GuidedCard guideKey="audio" fw={fw}>
-                  <WebAudioVisualizer />
-                </GuidedCard>
-                <GuidedCard guideKey="barcode" fw={fw}>
-                  <BarcodeScanner />
-                </GuidedCard>
-              </div>
-              <div className="sc-lab-grid-2">
-                <GuidedCard guideKey="voice" fw={fw}>
+            <div className="sc-lab-grid-2">
+              <GuidedCard guideKey="voice" fw={fw}>
+                {fw === 'react' ? (
                   <VoiceInput defaultValue="点击上方按钮开启语音听写，或点击「朗读文本」体验原生语音合成。" />
-                </GuidedCard>
-                <GuidedCard guideKey="recorder" fw={fw}>
+                ) : fw === 'vue' ? (
+                  <VueWidget
+                    comp={MsVue.VoiceInput}
+                    props={{ modelValue: 'Vue 3 语音听写与原生语音合成工作台。' }}
+                  />
+                ) : (
+                  <WcWidget html="<ms-voice-input></ms-voice-input>" />
+                )}
+              </GuidedCard>
+              <GuidedCard guideKey="recorder" fw={fw}>
+                {fw === 'react' ? (
                   <ScreenRecorder />
-                </GuidedCard>
-              </div>
-            </>
-          )}
+                ) : fw === 'vue' ? (
+                  <VueWidget comp={MsVue.ScreenRecorder} />
+                ) : (
+                  <WcWidget html="<ms-screen-recorder></ms-screen-recorder>" />
+                )}
+              </GuidedCard>
+            </div>
+          </>
+        )}
 
-          {(group === 'all' || group === 'device') && (
-            <>
-              <GuidedCard guideKey="crypto" fw={fw}>
+        {(group === 'all' || group === 'device') && (
+          <>
+            <GuidedCard guideKey="crypto" fw={fw}>
+              {fw === 'react' ? (
                 <WebCryptoVault />
-              </GuidedCard>
-              <div className="sc-lab-grid-2">
-                <GuidedCard guideKey="telemetry" fw={fw}>
+              ) : fw === 'vue' ? (
+                <VueWidget comp={MsVue.WebCryptoVault} />
+              ) : (
+                <WcWidget html="<ms-crypto-vault></ms-crypto-vault>" />
+              )}
+            </GuidedCard>
+            <div className="sc-lab-grid-2">
+              <GuidedCard guideKey="telemetry" fw={fw}>
+                {fw === 'react' ? (
                   <DeviceTelemetry />
-                </GuidedCard>
-                <GuidedCard guideKey="geo" fw={fw}>
+                ) : fw === 'vue' ? (
+                  <VueWidget comp={MsVue.DeviceTelemetry} />
+                ) : (
+                  <WcWidget html="<ms-device-telemetry></ms-device-telemetry>" />
+                )}
+              </GuidedCard>
+              <GuidedCard guideKey="geo" fw={fw}>
+                {fw === 'react' ? (
                   <GeolocationRadar />
-                </GuidedCard>
-              </div>
-              <GuidedCard guideKey="idle" fw={fw}>
+                ) : fw === 'vue' ? (
+                  <VueWidget comp={MsVue.GeolocationRadar} />
+                ) : (
+                  <WcWidget html="<ms-geolocation-radar></ms-geolocation-radar>" />
+                )}
+              </GuidedCard>
+            </div>
+            <GuidedCard guideKey="idle" fw={fw}>
+              {fw === 'react' ? (
                 <IdlePresenceDetector thresholdSeconds={10} />
-              </GuidedCard>
-              <GuidedCard guideKey="filesystem" fw={fw}>
+              ) : fw === 'vue' ? (
+                <VueWidget comp={MsVue.IdlePresenceDetector} props={{ thresholdSeconds: 10 }} />
+              ) : (
+                <WcWidget html="<ms-idle-detector></ms-idle-detector>" />
+              )}
+            </GuidedCard>
+            <GuidedCard guideKey="filesystem" fw={fw}>
+              {fw === 'react' ? (
                 <FileSystemExplorer />
-              </GuidedCard>
-            </>
-          )}
+              ) : fw === 'vue' ? (
+                <VueWidget comp={MsVue.FileSystemExplorer} />
+              ) : (
+                <WcWidget html="<ms-filesystem-explorer></ms-filesystem-explorer>" />
+              )}
+            </GuidedCard>
+          </>
+        )}
 
-          <GuidedCard guideKey="wakelock" fw={fw}>
+        <GuidedCard guideKey="wakelock" fw={fw}>
+          {fw === 'react' ? (
             <section className="sc-lab-pillbar">
               <h3 className="ms-browser-title">轻量设备与跨标签页能力条</h3>
               <div className="sc-lab-pills">
                 <WakeLockSwitch />
                 <NativeShareButton
                   title="magic-scope · 自研多框架极光组件库"
-                  text="体验 28 项现代浏览器能力与 14 大复杂业务场景引擎"
+                  text="体验 28 项现代浏览器能力与 22 大复杂业务场景引擎"
                 />
                 <TabSyncBadge channel="magic-scope-studio-sync" />
               </div>
             </section>
-          </GuidedCard>
-        </div>
-      )}
+          ) : fw === 'vue' ? (
+            <VuePillBar />
+          ) : (
+            <WcWidget
+              html={`<section class="sc-lab-pillbar">
+                <h3 class="ms-browser-title">轻量设备与跨标签页能力条（Web Components）</h3>
+                <div class="sc-lab-pills">
+                  <ms-wake-lock></ms-wake-lock>
+                  <ms-share-button title="magic-scope Web Components"></ms-share-button>
+                  <ms-tab-sync channel="ms-showcase-wc"></ms-tab-sync>
+                </div>
+              </section>`}
+            />
+          )}
+        </GuidedCard>
+      </div>
     </article>
   );
 }

@@ -69,6 +69,8 @@ export const meta: ComponentMeta = {
         { value: 'always', label: 'always 常亮' },
       ],
     },
+    { type: 'boolean', prop: 'shine', label: '极光扫光 shine', default: false },
+    { type: 'boolean', prop: 'ripple', label: '点击水波纹 ripple', default: true },
     { type: 'boolean', prop: 'loading', label: '加载 loading', default: false },
     { type: 'boolean', prop: 'fullWidth', label: '铺满 fullWidth', default: false },
     { type: 'boolean', prop: 'disabled', label: '禁用 disabled', default: false },

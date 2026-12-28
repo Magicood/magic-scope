@@ -117,6 +117,7 @@ export function LandingView({
               variant="solid"
               tone="primary"
               size="lg"
+              shine
               onClick={() => {
                 window.location.hash = '#/app/telemetry';
               }}
@@ -196,7 +197,14 @@ export function LandingView({
         </div>
         <div className="ae-feature-grid">
           {MODULE_CARDS.map((card) => (
-            <Card key={card.href} variant="elevated" interactive className="ae-eq-card">
+            <Card
+              key={card.href}
+              variant="elevated"
+              interactive
+              spotlight
+              tilt
+              className="ae-eq-card"
+            >
               <div className="ae-card-pad ae-card-pad--feature">
                 <div className="ae-card-head">
                   <Badge tone={card.tone}>{card.badge}</Badge>

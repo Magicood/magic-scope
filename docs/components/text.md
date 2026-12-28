@@ -46,7 +46,7 @@
 | `gradient` | `boolean \| "tone" \| "aurora"` | — | 渐变文字:true/'tone' 用 tone 槽位渐变;'aurora' 加渐变流动动画(受 motion 档调制)。<br>兼容:基于 background-clip:text(+ -webkit- 前缀),广泛支持;<br>  不支持环境(@supports 检测)自动回退为 tone 实色,绝不透明裸奔。 |
 | `glow` | `boolean \| "strong" \| "soft"` | — | 发光文字(text-shadow,受全局 --ms-fx-glow 调制,data-ms-fx=off 时消失)。 |
 | `stroke` | `boolean` | — | 描边/镂空文字(-webkit-text-stroke)。<br>兼容:-webkit-text-stroke 非标准但全主流浏览器(含 FF)支持;镂空态注意对比度。 |
-| `animate` | `"flow" \| "pulse" \| "shimmer" \| "reveal" \| "blur-in"` | — | 动效:reveal 上浮淡入 / blur-in 模糊聚焦入场;shimmer 渐变扫过 / pulse 发光呼吸 /<br>flow 渐变流动(持续)。全部受全局 data-ms-motion 与 prefers-reduced-motion 调制,<br>关闭时自动降级为静态(入场态直接呈现、不卡在隐藏)。shimmer/pulse/flow 复用 tone 槽位。 |
+| `animate` | `"flow" \| "pulse" \| "reveal" \| "shimmer" \| "blur-in"` | — | 动效:reveal 上浮淡入 / blur-in 模糊聚焦入场;shimmer 渐变扫过 / pulse 发光呼吸 /<br>flow 渐变流动(持续)。全部受全局 data-ms-motion 与 prefers-reduced-motion 调制,<br>关闭时自动降级为静态(入场态直接呈现、不卡在隐藏)。shimmer/pulse/flow 复用 tone 槽位。 |
 | `writingMode` | `"horizontal" \| "vertical"` | — | 书写方向:vertical=竖排(CJK 古籍 / 侧栏标签)。<br>兼容:writing-mode 全主流浏览器支持;竖排下西文与标点会旋转,按需配 text-orientation(逃生舱)。 |
 | `...props` | `ComponentPropsWithoutRef<'div'>` | — | 透传原生 div 属性(className / style / aria-&#42; / 事件等)。 |
 

@@ -115,11 +115,7 @@ import { FlowCanvas } from '@magic-scope/vue';
 <template>
   <FlowCanvas :initial-nodes="nodes" :initial-edges="edges" />
 </template>`,
-      wc: `<script type="module">
-import { createFlowStore, computeBezierEdge } from '@magic-scope/core';
-const flow = createFlowStore({ nodes, edges });
-flow.autoLayout();
-</script>`,
+      wc: `<ms-flow-canvas></ms-flow-canvas>`,
       headless: `import { createFlowStore, wouldCreateCycle } from '@magic-scope/core';
 
 const flow = createFlowStore({ nodes, edges });
@@ -186,11 +182,7 @@ import { RichTextComposer } from '@magic-scope/vue';
 <template>
   <RichTextComposer />
 </template>`,
-      wc: `<script type="module">
-import { markdownToBlocks, blocksToMarkdown } from '@magic-scope/core';
-const blocks = markdownToBlocks('# 标题\\n\\n- [x] 已完成');
-console.log(blocksToMarkdown(blocks));
-</script>`,
+      wc: `<ms-rich-text-composer></ms-rich-text-composer>`,
       headless: `import { createRichEditorStore, blocksToMarkdown } from '@magic-scope/core';
 
 const store = createRichEditorStore();
@@ -259,10 +251,7 @@ import { GanttTimeline } from '@magic-scope/vue';
 <template>
   <GanttTimeline :initial-tasks="tasks" />
 </template>`,
-      wc: `<script type="module">
-import { computeGanttLayout } from '@magic-scope/core';
-console.log(computeGanttLayout(tasks, 'day', 20));
-</script>`,
+      wc: `<ms-gantt-timeline></ms-gantt-timeline>`,
       headless: `import { computeGanttLayout, rescheduleGanttTask } from '@magic-scope/core';
 
 const next = rescheduleGanttTask(tasks, 'g2', 'move', 2);
@@ -325,15 +314,13 @@ const updated = setJsonAtPath(doc, '$.theme.scheme', 'light');`,
 
 <SplitWorkbench initialRoot={rootNode} renderTabContent={(tab) => <div>{tab.title}</div>} />`,
       vue: `<script setup lang="ts">
-import { createWorkbenchStore } from '@magic-scope/core';
-const wb = createWorkbenchStore(rootNode);
-wb.splitPane('wb-left', 'horizontal', { id: 't2', title: '日志', contentKey: 'logs' });
-</script>`,
-      wc: `<script type="module">
-import { createWorkbenchStore } from '@magic-scope/core';
-const wb = createWorkbenchStore(rootNode);
-wb.toggleMaximize('wb-left');
-</script>`,
+import { SplitWorkbench } from '@magic-scope/vue';
+</script>
+
+<template>
+  <SplitWorkbench :initial-root="rootNode" />
+</template>`,
+      wc: `<ms-split-workbench></ms-split-workbench>`,
       headless: `import { createWorkbenchStore } from '@magic-scope/core';
 
 const wb = createWorkbenchStore(rootNode);
@@ -398,14 +385,13 @@ const positioned = layoutDayEvents(dayEvents, 8, 18);`,
 
 <ImageCropper onExport={(pngDataUrl) => setAvatar(pngDataUrl)} />`,
       vue: `<script setup lang="ts">
-import { fitCropRectToAspect, computeCropSourceRect } from '@magic-scope/core';
-const rect = fitCropRectToAspect('1:1', 1200, 720);
-console.log(computeCropSourceRect(rect, 1200, 720));
-</script>`,
-      wc: `<script type="module">
-import { fitCropRectToAspect, computeCropSourceRect } from '@magic-scope/core';
-console.log(computeCropSourceRect(fitCropRectToAspect('16:9', 1200, 720), 1200, 720));
-</script>`,
+import { ImageCropper } from '@magic-scope/vue';
+</script>
+
+<template>
+  <ImageCropper @export="(url) => console.log(url)" />
+</template>`,
+      wc: `<ms-image-cropper></ms-image-cropper>`,
       headless: `import { fitCropRectToAspect, computeCropSourceRect, rotateClockwise } from '@magic-scope/core';
 
 const rect = fitCropRectToAspect('1:1', img.width, img.height);
@@ -435,10 +421,7 @@ import { FileUploadManager } from '@magic-scope/vue';
 <template>
   <FileUploadManager />
 </template>`,
-      wc: `<script type="module">
-import { planFileChunks, createUploadQueueStore } from '@magic-scope/core';
-console.log(planFileChunks(1536 * 1024, 256 * 1024));
-</script>`,
+      wc: `<ms-file-upload-manager></ms-file-upload-manager>`,
       server: `import { createMagicScopeHandler } from '@magic-scope/server';
 
 const backend = createMagicScopeHandler({ prefix: '/api/ms' });
@@ -678,6 +661,14 @@ const physics = computePullResistance(140, 68, 124);`,
       react: `import { CommandWorkbench } from '@magic-scope/react/scenarios';
 
 <CommandWorkbench open={open} onOpenChange={setOpen} items={items} />`,
+      vue: `<script setup lang="ts">
+import { CommandWorkbench } from '@magic-scope/vue';
+</script>
+
+<template>
+  <CommandWorkbench :items="items" @select="(item) => console.log(item)" />
+</template>`,
+      wc: `<ms-command-workbench></ms-command-workbench>`,
       headless: `import { filterCommands, fuzzyMatch } from '@magic-scope/core';
 
 const ranked = filterCommands(items, 'grid');`,

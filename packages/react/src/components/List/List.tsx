@@ -1,3 +1,4 @@
+import type { SwipeActionItem } from '@magic-scope/core';
 import type {
   ComponentPropsWithoutRef,
   CSSProperties,
@@ -7,6 +8,7 @@ import type {
   Ref,
 } from 'react';
 import { Children, cloneElement, forwardRef, isValidElement } from 'react';
+import { SwipeAction } from '../../scenarios/FeedMechanics';
 import { composeRefs, mergeAsChildProps } from '../../utils/compose';
 import {
   cx,
@@ -165,11 +167,27 @@ export interface ListItemProps extends ComponentPropsWithoutRef<'li'> {
   markerNode?: ReactNode;
   /** 自定义标记容器 className(由 List 的 classNames.marker 注入)。 */
   markerClassName?: string | undefined;
+  /** 左侧滑动操作项：传入后该列表项自动具备向右拖拽露出操作栏的能力。 */
+  leftActions?: readonly SwipeActionItem[] | undefined;
+  /** 右侧滑动操作项：传入后该列表项自动具备向左拖拽露出操作栏的能力。 */
+  rightActions?: readonly SwipeActionItem[] | undefined;
+  /** 点击左右滑动操作按钮时触发。 */
+  onSwipeAction?: ((key: string) => void) | undefined;
 }
 
-/** List.Item —— 列表项 <li>。自定义标记时把标记渲染进 aria-hidden 的标记列。 */
+/** List.Item —— 列表项 <li>。自定义标记时把标记渲染进 aria-hidden 的标记列；支持内嵌左右滑动操作。 */
 export const ListItem = forwardRef<HTMLLIElement, ListItemProps>(function ListItem(
-  { asChild = false, markerNode, markerClassName, className, children, ...rest },
+  {
+    asChild = false,
+    markerNode,
+    markerClassName,
+    leftActions,
+    rightActions,
+    onSwipeAction,
+    className,
+    children,
+    ...rest
+  },
   ref,
 ) {
   const classes = cx('ms-list__item', className);
@@ -189,14 +207,29 @@ export const ListItem = forwardRef<HTMLLIElement, ListItemProps>(function ListIt
     } as Record<string, unknown>);
   }
 
-  return (
-    <li ref={ref} className={classes} {...rest}>
+  const innerContent = (
+    <>
       {markerNode != null && (
         <span className={cx('ms-list__marker', markerClassName)} aria-hidden="true">
           {markerNode}
         </span>
       )}
       {markerNode != null ? <span className="ms-list__content">{children}</span> : children}
+    </>
+  );
+
+  const hasSwipe =
+    (leftActions && leftActions.length > 0) || (rightActions && rightActions.length > 0);
+
+  return (
+    <li ref={ref} className={classes} {...rest}>
+      {hasSwipe ? (
+        <SwipeAction leftActions={leftActions} rightActions={rightActions} onAction={onSwipeAction}>
+          {innerContent}
+        </SwipeAction>
+      ) : (
+        innerContent
+      )}
     </li>
   );
 });

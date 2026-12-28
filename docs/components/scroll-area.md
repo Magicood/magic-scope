@@ -23,9 +23,18 @@ thumb 尺寸 / 位置随真实 scrollTop / scrollHeight 同步、可拖拽反向
 | `orientation` | `"both" \| "horizontal" \| "vertical"` | `vertical` | 可滚动方向:纵 / 横 / 双向。默认 vertical。 |
 | `children` | `ReactNode` | — | 视口内的滚动内容。 |
 | `classNames` | `ScrollAreaClassNames` | — | 细粒度槽位类名。 |
+| `refreshHint` | `string` | `向下拖拽即可刷新` | 下拉刷新提示文案。 |
+| `hasMore` | `boolean` | `false` | 内置上拉加载更多：是否还有更多页。 |
+| `loadingMore` | `boolean` | `false` | 内置上拉加载更多：当前是否正在加载中。 |
+| `endText` | `string` | `已加载全部内容` | 全部加载完成时的底栏文案。 |
 | `...props` | `ComponentPropsWithoutRef<'div'>` | — | 透传原生 div 属性(className / style / aria-&#42; / 事件等)。 |
 
 ## 事件 Events
+
+| 事件 | 签名 | 说明 |
+| --- | --- | --- |
+| `onRefresh` | `() => void \| Promise<void>` | 内置下拉刷新回调：传入后自动激活顶部阻尼下拉刷新（支持触屏与鼠标向下拖拽及快捷刷新钮）。 |
+| `onLoadMore` | `() => void \| Promise<void>` | 内置上拉加载更多回调：滚动至底部哨兵或点击加载钮时触发。 |
 
 此外透传原生 `<div>` 的全部标准事件(onClick / onFocus / onKeyDown …),与自有事件按 compose 合并、互不覆盖。
 

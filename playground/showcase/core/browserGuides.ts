@@ -93,22 +93,20 @@ import '@magic-scope/react/styles.css';
 
 <BrowserAiProbe />`,
       vue: `<script setup lang="ts">
-import { ref } from 'vue';
-import { summarizeWithBrowserAi } from '@magic-scope/browser';
+import { BrowserAiProbe } from '@magic-scope/vue';
+import '@magic-scope/vue/styles.css';
+</script>
 
-const result = ref('');
-async function run(text: string) {
-  const res = await summarizeWithBrowserAi(text);
-  result.value = \`[\${res.engine}] \${res.summary}\`;
-}
-</script>`,
+<template>
+  <BrowserAiProbe />
+</template>`,
       wc: `<script type="module">
-import { probeBrowserAiCapabilities, summarizeWithBrowserAi } from '@magic-scope/browser';
+import { registerAll } from '@magic-scope/wc';
+import '@magic-scope/wc/styles.css';
+registerAll();
+</script>
 
-console.log(probeBrowserAiCapabilities());
-const out = await summarizeWithBrowserAi('长文本内容……');
-console.log(out.summary);
-</script>`,
+<ms-browser-ai-probe></ms-browser-ai-probe>`,
       headless: `import { probeBrowserAiCapabilities, summarizeWithBrowserAi } from '@magic-scope/browser';
 
 const caps = probeBrowserAiCapabilities();
@@ -142,24 +140,20 @@ import '@magic-scope/react/styles.css';
 
 <PasskeyGuard />`,
       vue: `<script setup lang="ts">
-import { onMounted, ref } from 'vue';
-import { probePasskeyReadiness, createPasskeyChallengePayload } from '@magic-scope/browser';
+import { PasskeyGuard } from '@magic-scope/vue';
+import '@magic-scope/vue/styles.css';
+</script>
 
-const ready = ref(false);
-onMounted(async () => {
-  const info = await probePasskeyReadiness();
-  ready.value = info.platformAuthenticator;
-});
-const challenge = createPasskeyChallengePayload('my-app', 'alice');
-</script>`,
+<template>
+  <PasskeyGuard />
+</template>`,
       wc: `<script type="module">
-import { probePasskeyReadiness, createPasskeyChallengePayload } from '@magic-scope/browser';
+import { registerAll } from '@magic-scope/wc';
+import '@magic-scope/wc/styles.css';
+registerAll();
+</script>
 
-const status = await probePasskeyReadiness();
-if (status.platformAuthenticator) {
-  console.log('可启用 Passkey 登录', createPasskeyChallengePayload('my-app', 'alice'));
-}
-</script>`,
+<ms-passkey-guard></ms-passkey-guard>`,
       headless: `import { probePasskeyReadiness, createPasskeyChallengePayload } from '@magic-scope/browser';
 
 const readiness = await probePasskeyReadiness();
@@ -295,19 +289,20 @@ import '@magic-scope/react/styles.css';
 
 <WebGpuBench />`,
       vue: `<script setup lang="ts">
-import { onMounted, ref } from 'vue';
-import { probeWebGpuAdapter, runVectorBench } from '@magic-scope/browser';
+import { WebGpuBench } from '@magic-scope/vue';
+import '@magic-scope/vue/styles.css';
+</script>
 
-const arch = ref('');
-onMounted(async () => {
-  arch.value = (await probeWebGpuAdapter()).architecture;
-});
-const score = runVectorBench(500_000);
-</script>`,
+<template>
+  <WebGpuBench />
+</template>`,
       wc: `<script type="module">
-import { probeWebGpuAdapter, runVectorBench } from '@magic-scope/browser';
-console.log(await probeWebGpuAdapter(), runVectorBench(250_000));
-</script>`,
+import { registerAll } from '@magic-scope/wc';
+import '@magic-scope/wc/styles.css';
+registerAll();
+</script>
+
+<ms-webgpu-bench></ms-webgpu-bench>`,
       headless: `import { probeWebGpuAdapter, runVectorBench } from '@magic-scope/browser';
 
 const gpu = await probeWebGpuAdapter();
@@ -341,18 +336,20 @@ import '@magic-scope/react/styles.css';
 
 <ImageTranscoder onTranscoded={(res) => console.log('节省:', res.savedPercent + '%', res.blob)} />`,
       vue: `<script setup lang="ts">
-import { transcodeImageBlob } from '@magic-scope/browser';
+import { ImageTranscoder } from '@magic-scope/vue';
+import '@magic-scope/vue/styles.css';
+</script>
 
-async function onFile(file: File) {
-  const res = await transcodeImageBlob(file, { format: 'image/webp', quality: 0.8, maxWidth: 1200 });
-  console.log('压缩后体积:', res.outputBytes, '节省:', res.savedPercent + '%');
-}
-</script>`,
+<template>
+  <ImageTranscoder />
+</template>`,
       wc: `<script type="module">
-import { transcodeImageBlob } from '@magic-scope/browser';
-// 搭配 <ms-upload> 的 ms-change 事件在上传前自动压缩
-const out = await transcodeImageBlob(fileBlob, { format: 'image/webp', quality: 0.78 });
-</script>`,
+import { registerAll } from '@magic-scope/wc';
+import '@magic-scope/wc/styles.css';
+registerAll();
+</script>
+
+<ms-image-transcoder></ms-image-transcoder>`,
       headless: `import { transcodeImageBlob } from '@magic-scope/browser';
 
 const res = await transcodeImageBlob(file, {
@@ -438,10 +435,12 @@ import { PipWindow } from '@magic-scope/vue';
   <PipWindow title="Vue 置顶小窗">实时内容</PipWindow>
 </template>`,
       wc: `<script type="module">
-import { openPipSession } from '@magic-scope/browser';
-const session = await openPipSession({ width: 380, height: 260 });
-// 将任意 DOM 挂载进 session.container
-</script>`,
+import { registerAll } from '@magic-scope/wc';
+import '@magic-scope/wc/styles.css';
+registerAll();
+</script>
+
+<ms-pip-window title="原生置顶画中画小窗"></ms-pip-window>`,
       headless: `import { openPipSession } from '@magic-scope/browser';
 
 const pip = await openPipSession({ width: 380, height: 240 });
@@ -470,13 +469,20 @@ if (pip.mode === 'native' && pip.document) {
 
 <WebAudioVisualizer />`,
       vue: `<script setup lang="ts">
-import { isWebAudioSupported } from '@magic-scope/browser';
-console.log('Web Audio 可用:', isWebAudioSupported());
-</script>`,
+import { WebAudioVisualizer } from '@magic-scope/vue';
+import '@magic-scope/vue/styles.css';
+</script>
+
+<template>
+  <WebAudioVisualizer />
+</template>`,
       wc: `<script type="module">
-import { isWebAudioSupported } from '@magic-scope/browser';
-console.log('Web Audio 可用:', isWebAudioSupported());
-</script>`,
+import { registerAll } from '@magic-scope/wc';
+import '@magic-scope/wc/styles.css';
+registerAll();
+</script>
+
+<ms-audio-visualizer></ms-audio-visualizer>`,
       headless: `import { isWebAudioSupported } from '@magic-scope/browser';
 
 if (isWebAudioSupported()) {
@@ -511,13 +517,20 @@ if (isWebAudioSupported()) {
 
 <BarcodeScanner />`,
       vue: `<script setup lang="ts">
-import { detectBarcodesFromSource } from '@magic-scope/browser';
-const hits = await detectBarcodesFromSource(imgElement);
-</script>`,
+import { BarcodeScanner } from '@magic-scope/vue';
+import '@magic-scope/vue/styles.css';
+</script>
+
+<template>
+  <BarcodeScanner />
+</template>`,
       wc: `<script type="module">
-import { detectBarcodesFromSource } from '@magic-scope/browser';
-const hits = await detectBarcodesFromSource(videoElement);
-</script>`,
+import { registerAll } from '@magic-scope/wc';
+import '@magic-scope/wc/styles.css';
+registerAll();
+</script>
+
+<ms-barcode-scanner></ms-barcode-scanner>`,
       headless: `import { isBarcodeDetectorSupported, detectBarcodesFromSource } from '@magic-scope/browser';
 
 if (isBarcodeDetectorSupported()) {
@@ -560,9 +573,12 @@ const text = ref('Vue 3 语音输入');
   <VoiceInput v-model="text" />
 </template>`,
       wc: `<script type="module">
-import { speakText } from '@magic-scope/browser';
-speakText('欢迎使用 magic-scope', 'zh-CN');
-</script>`,
+import { registerAll } from '@magic-scope/wc';
+import '@magic-scope/wc/styles.css';
+registerAll();
+</script>
+
+<ms-voice-input></ms-voice-input>`,
       headless: `import { createSpeechRecognizer, speakText } from '@magic-scope/browser';
 
 const rec = createSpeechRecognizer({ lang: 'zh-CN', onResult: (t) => console.log(t) });
@@ -597,10 +613,12 @@ import { ScreenRecorder } from '@magic-scope/vue';
   <ScreenRecorder />
 </template>`,
       wc: `<script type="module">
-import { createScreenRecorder } from '@magic-scope/browser';
-const rec = createScreenRecorder();
-await rec.start();
-</script>`,
+import { registerAll } from '@magic-scope/wc';
+import '@magic-scope/wc/styles.css';
+registerAll();
+</script>
+
+<ms-screen-recorder></ms-screen-recorder>`,
       headless: `import { createScreenRecorder } from '@magic-scope/browser';
 
 const recorder = createScreenRecorder();
@@ -712,19 +730,20 @@ if (snap.network.saveData || snap.cpuCores <= 4) {
 
 <GeolocationRadar />`,
       vue: `<script setup lang="ts">
-import { haversineDistanceMeters, formatDistance } from '@magic-scope/browser';
+import { GeolocationRadar } from '@magic-scope/vue';
+import '@magic-scope/vue/styles.css';
+</script>
 
-const dist = formatDistance(
-  haversineDistanceMeters(
-    { latitude: 31.2304, longitude: 121.4737 },
-    { latitude: 39.9042, longitude: 116.4074 },
-  ),
-);
-</script>`,
+<template>
+  <GeolocationRadar />
+</template>`,
       wc: `<script type="module">
-import { haversineDistanceMeters, formatDistance } from '@magic-scope/browser';
-console.log(formatDistance(haversineDistanceMeters({ latitude: 31.23, longitude: 121.47 }, { latitude: 22.54, longitude: 114.05 })));
-</script>`,
+import { registerAll } from '@magic-scope/wc';
+import '@magic-scope/wc/styles.css';
+registerAll();
+</script>
+
+<ms-geolocation-radar></ms-geolocation-radar>`,
       headless: `import { haversineDistanceMeters, formatDistance } from '@magic-scope/browser';
 
 const meters = haversineDistanceMeters(
@@ -762,13 +781,12 @@ import { IdlePresenceDetector } from '@magic-scope/vue';
   <IdlePresenceDetector :threshold-seconds="30" />
 </template>`,
       wc: `<script type="module">
-import { createIdleMonitor } from '@magic-scope/browser';
-const monitor = createIdleMonitor({
-  thresholdMs: 30_000,
-  onStatusChange: (status) => console.log('当前状态:', status),
-});
-monitor.start();
-</script>`,
+import { registerAll } from '@magic-scope/wc';
+import '@magic-scope/wc/styles.css';
+registerAll();
+</script>
+
+<ms-idle-detector></ms-idle-detector>`,
       headless: `import { createIdleMonitor } from '@magic-scope/browser';
 
 const idle = createIdleMonitor({
@@ -803,13 +821,20 @@ idle.start();`,
 
 <FileSystemExplorer />`,
       vue: `<script setup lang="ts">
-import { isFileSystemAccessSupported } from '@magic-scope/browser';
-console.log('原生目录直连:', isFileSystemAccessSupported());
-</script>`,
+import { FileSystemExplorer } from '@magic-scope/vue';
+import '@magic-scope/vue/styles.css';
+</script>
+
+<template>
+  <FileSystemExplorer />
+</template>`,
       wc: `<script type="module">
-import { isFileSystemAccessSupported, entriesFromFileList } from '@magic-scope/browser';
-console.log(isFileSystemAccessSupported(), entriesFromFileList([]));
-</script>`,
+import { registerAll } from '@magic-scope/wc';
+import '@magic-scope/wc/styles.css';
+registerAll();
+</script>
+
+<ms-filesystem-explorer></ms-filesystem-explorer>`,
       headless: `import { isFileSystemAccessSupported, entriesFromFileList } from '@magic-scope/browser';
 
 if (isFileSystemAccessSupported()) {

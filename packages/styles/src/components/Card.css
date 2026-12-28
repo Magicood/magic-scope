@@ -1,4 +1,5 @@
 .ms-card {
+  position: relative;
   display: block;
   border: 1px solid transparent;
   border-radius: var(--ms-radius-lg);
@@ -10,7 +11,47 @@
     border-color var(--ms-dur-fast) var(--ms-ease-standard),
     background-color var(--ms-dur-fast) var(--ms-ease-standard),
     box-shadow var(--ms-dur-base) var(--ms-ease-standard),
-    transform var(--ms-dur-base) var(--ms-ease-emphasized);
+    transform var(--ms-dur-base) cubic-bezier(0.22, 1.2, 0.36, 1);
+}
+
+/* —— 内置指针聚光灯 spotlight（零额外 DOM，纯 ::before 径向光晕） —— */
+.ms-card--spotlight {
+  overflow: hidden;
+}
+.ms-card--spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    260px circle at var(--ms-mx, 50%) var(--ms-my, 50%),
+    color-mix(in oklch, var(--ms-c-glow, var(--ms-color-primary)) 22%, transparent),
+    transparent 68%
+  );
+  opacity: 0;
+  transition: opacity var(--ms-dur-base) var(--ms-ease-standard);
+}
+@media (hover: hover) {
+  .ms-card--spotlight:hover::before {
+    opacity: calc(1 * var(--ms-fx-glow, 0.75));
+  }
+}
+[data-ms-fx="off"] .ms-card--spotlight::before {
+  display: none;
+}
+
+/* —— 内置 3D 光学微倾 tilt（JS 写入 --ms-tilt-x / --ms-tilt-y，受 motion 总闸调制） —— */
+.ms-card--tilt {
+  will-change: transform;
+  transform: perspective(900px) rotateX(calc(var(--ms-tilt-x, 0deg) * var(--ms-motion-scale, 1)))
+    rotateY(calc(var(--ms-tilt-y, 0deg) * var(--ms-motion-scale, 1)));
+}
+@media (hover: hover) {
+  .ms-card--tilt:hover {
+    border-color: color-mix(in oklch, var(--ms-c) 46%, var(--ms-color-border-strong));
+  }
 }
 
 /* —— 内边距档位(随密度缩放);none 让子部件(尤其 CardMedia)满血出血 —— */
@@ -120,7 +161,8 @@
     transition-duration: 0.01ms;
   }
   .ms-card--interactive:hover,
-  .ms-card--interactive:active {
+  .ms-card--interactive:active,
+  .ms-card--tilt {
     transform: none;
   }
 }
@@ -128,7 +170,8 @@
   transition-duration: 0.01ms;
 }
 [data-ms-motion="off"] .ms-card--interactive:hover,
-[data-ms-motion="off"] .ms-card--interactive:active {
+[data-ms-motion="off"] .ms-card--interactive:active,
+[data-ms-motion="off"] .ms-card--tilt {
   transform: none;
 }
 

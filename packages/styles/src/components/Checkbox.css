@@ -78,7 +78,7 @@
   border-block-end: 2px solid var(--ms-on-c);
   transform: rotate(45deg) scale(0);
   transform-origin: center;
-  transition: transform var(--ms-dur-fast) var(--ms-ease-emphasized);
+  transition: transform var(--ms-dur-base) cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 /* —— hover:边框加强 + 微光收敛(仅具备 hover 能力的指针,消触屏 sticky-hover) —— */

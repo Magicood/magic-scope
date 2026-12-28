@@ -3,13 +3,24 @@ import { defineElement, hEl, hSvg, MsElement } from '../base';
 
 /** `<ms-card>` —— 极光工艺卡片容器（支持 title / subtitle 属性及默认内容）。 */
 export class MsCardElement extends MsElement {
-  static observedAttributes = ['variant', 'padding', 'tone', 'interactive', 'title', 'subtitle'];
+  static observedAttributes = [
+    'variant',
+    'padding',
+    'tone',
+    'interactive',
+    'spotlight',
+    'tilt',
+    'title',
+    'subtitle',
+  ];
 
   protected override render(): void {
     const variant = this.str('variant', 'elevated');
     const padding = this.str('padding', 'md');
     const tone = this.str('tone', 'neutral');
     const interactive = this.bool('interactive');
+    const spotlight = this.bool('spotlight');
+    const tilt = this.bool('tilt');
     const title = this.getAttribute('title');
     const subtitle = this.getAttribute('subtitle');
 
@@ -41,11 +52,35 @@ export class MsCardElement extends MsElement {
           `ms-card--pad-${padding}`,
           `ms-tone-${tone}`,
           interactive && 'ms-card--interactive',
+          spotlight && 'ms-card--spotlight',
+          tilt && 'ms-card--tilt',
         ),
       },
       header,
       hEl('div', { className: 'ms-card__body' }, this.slotContent()),
     );
+    if (spotlight || tilt) {
+      card.addEventListener('pointermove', (e) => {
+        const rect = card.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        if (spotlight) {
+          card.style.setProperty('--ms-mx', `${x.toFixed(0)}px`);
+          card.style.setProperty('--ms-my', `${y.toFixed(0)}px`);
+        }
+        if (tilt) {
+          card.style.setProperty('--ms-tilt-x', `${(-(y / rect.height - 0.5) * 10).toFixed(2)}deg`);
+          card.style.setProperty('--ms-tilt-y', `${((x / rect.width - 0.5) * 12).toFixed(2)}deg`);
+        }
+      });
+      if (tilt) {
+        card.addEventListener('pointerleave', () => {
+          card.style.setProperty('--ms-tilt-x', '0deg');
+          card.style.setProperty('--ms-tilt-y', '0deg');
+        });
+      }
+    }
     this.setContent(card);
   }
 }

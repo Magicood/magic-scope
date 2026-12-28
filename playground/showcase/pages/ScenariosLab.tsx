@@ -39,7 +39,7 @@ import {
 } from '@magic-scope/react/scenarios';
 import * as MsVue from '@magic-scope/vue';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { createApp, defineComponent, h } from 'vue';
+import { createApp, defineComponent, h, ref } from 'vue';
 import { SCENARIO_GUIDES } from '../core/scenarioGuides';
 import type { FrameworkId } from '../core/types';
 import { UsageGuidePanel } from '../ui/UsageGuidePanel';
@@ -416,40 +416,227 @@ const WORKBENCH_ROOT: WorkbenchLayoutNode = {
   },
 };
 
-function VueScenariosStage({ rows }: { rows: TelemetryRow[] }) {
+function VueScenariosStage({ tab, rows }: { tab: ScenarioTab; rows: TelemetryRow[] }) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     const el = hostRef.current;
     if (!el) return;
     const Panel = defineComponent({
-      name: 'VueScenariosPanel',
+      name: 'VueScenarioItemPanel',
       setup() {
-        return () =>
-          h('div', { class: 'sc-lab-stack' }, [
-            h(MsVue.DataGrid, { columns: GRID_COLUMNS, rows: rows.slice(0, 600), height: 320 }),
-            h(MsVue.KanbanBoard, { initialColumns: KANBAN_COLUMNS }),
-            h(MsVue.CalendarScheduler),
-            h(MsVue.FormDesigner),
-            h(MsVue.DiffViewer, { oldText: OLD_CODE, newText: NEW_CODE, filename: 'arcane.ts' }),
-            h(MsVue.QueryBuilder, {
-              fields: QUERY_FIELDS,
-              initialGroup: INITIAL_QUERY_GROUP,
-              sampleRecords: QUERY_SAMPLES,
-            }),
-            h(MsVue.GanttTimeline, { initialTasks: GANTT_TASKS }),
-            h(MsVue.JsonInspector, { initialValue: SAMPLE_JSON_DOC }),
-            h(
-              MsVue.PullToRefresh,
-              {
-                onRefresh: async () => {
-                  await new Promise((r) => setTimeout(r, 300));
+        const ptrItems = ref([
+          'Vue 3 边缘节点同步 #108 · 11ms',
+          '灰度发布策略健康检查通过',
+          '向下拖拽或点右侧刷新按钮体验阻尼物理',
+        ]);
+        const infCount = ref(5);
+        const swipeMsg = ref('← 左右拖拽体验 Vue 3 滑动操作项 →');
+        const notifs = ref<NotificationItem[]>([...DEMO_NOTIFICATIONS]);
+        const chatList = ref<ChatMessage[]>([
+          {
+            id: 'vc1',
+            role: 'assistant',
+            author: 'Vue 3 Copilot',
+            content: '已就绪！点击快捷指令或发送消息体验 Vue 3 原生 ChatThread 对话流。',
+            time: '14:30',
+            actions: [{ id: 'ping', label: '执行集群巡检', tone: 'primary' }],
+          },
+        ]);
+        const filterKw = ref('');
+        const filterVals = ref<FilterValues>({});
+        const selectedOrgId = ref(DEMO_ORG_ROOT.id);
+
+        return () => {
+          switch (tab) {
+            case 'datagrid':
+              return h(MsVue.DataGrid, {
+                columns: GRID_COLUMNS,
+                rows: rows.slice(0, 2000),
+                height: 380,
+              });
+            case 'pullrefresh':
+              return h(
+                MsVue.PullToRefresh,
+                {
+                  onRefresh: async () => {
+                    await new Promise((r) => setTimeout(r, 320));
+                    ptrItems.value = [
+                      `Vue 3 实时同步 · ${new Date().toLocaleTimeString()}`,
+                      ...ptrItems.value.slice(0, 5),
+                    ];
+                  },
                 },
-              },
-              () => h('p', { class: 'ms-browser-sub' }, 'Vue 3 弹性下拉刷新区域（拖拽或点按钮）'),
-            ),
-            h(MsVue.NotificationCenter, { items: DEMO_NOTIFICATIONS, title: 'Vue 3 通知中心' }),
-            h(MsVue.OrgChart, { root: DEMO_ORG_ROOT, title: 'Vue 3 组织架构图' }),
-          ]);
+                () =>
+                  h(
+                    'div',
+                    { class: 'sc-physics-list' },
+                    ptrItems.value.map((line) =>
+                      h('div', { key: line, class: 'sc-physics-item' }, line),
+                    ),
+                  ),
+              );
+            case 'infinitescroll':
+              return h(
+                MsVue.InfiniteScroll,
+                {
+                  hasMore: infCount.value < 20,
+                  itemCount: infCount.value,
+                  totalCount: 20,
+                  onLoadMore: async () => {
+                    await new Promise((r) => setTimeout(r, 260));
+                    infCount.value = Math.min(20, infCount.value + 5);
+                  },
+                },
+                () =>
+                  rows
+                    .slice(0, infCount.value)
+                    .map((r) =>
+                      h(
+                        'div',
+                        { key: r.id, class: 'sc-physics-item' },
+                        `${r.id} · ${r.service} · ${r.region} · P99 ${r.p99Ms}ms`,
+                      ),
+                    ),
+              );
+            case 'swipeaction':
+              return h('div', { class: 'sc-lab-stack' }, [
+                h('p', { class: 'ms-browser-sub' }, swipeMsg.value),
+                h(
+                  MsVue.SwipeAction,
+                  {
+                    leftActions: [{ key: 'pin', label: '置顶', tone: 'primary' }],
+                    rightActions: [
+                      { key: 'mute', label: '静默', tone: 'warning' },
+                      { key: 'delete', label: '删除', tone: 'danger' },
+                    ],
+                    onAction: (key: string) => {
+                      swipeMsg.value = `Vue 3 SwipeAction 已触发：${key}`;
+                    },
+                  },
+                  () => h('div', 'Vue 3 告警事件 #INC-4092 · 向左/右拖动体验阻尼吸附'),
+                ),
+              ]);
+            case 'masonry':
+              return h(
+                MsVue.Masonry,
+                {
+                  items: DEMO_MASONRY_CARDS as unknown as Record<string, unknown>[],
+                  columns: 3,
+                },
+                {
+                  item: ({ item }: { item: (typeof DEMO_MASONRY_CARDS)[number] }) =>
+                    h('div', { class: 'ms-cap-matrix', style: { minBlockSize: `${item.h}px` } }, [
+                      h('span', { class: 'sc-motion-card__cat' }, item.tag),
+                      h('strong', null, item.title),
+                      h('p', { class: 'ms-browser-sub' }, item.desc),
+                    ]),
+                },
+              );
+            case 'notifications':
+              return h(MsVue.NotificationCenter, {
+                items: notifs.value,
+                title: 'Vue 3 消息通知中心',
+                onMarkRead: (id: string) => {
+                  notifs.value = notifs.value.map((n) => (n.id === id ? { ...n, read: true } : n));
+                },
+                onMarkAllRead: () => {
+                  notifs.value = notifs.value.map((n) => ({ ...n, read: true }));
+                },
+                onDelete: (id: string) => {
+                  notifs.value = notifs.value.filter((n) => n.id !== id);
+                },
+              });
+            case 'chat':
+              return h(MsVue.ChatThread, {
+                title: 'Vue 3 智能协同对话流',
+                messages: chatList.value,
+                quickPrompts: ['诊断高延迟节点', '生成 Vue 3 示例'],
+                onSend: (text: string) => {
+                  const t = new Date().toLocaleTimeString();
+                  chatList.value = [
+                    ...chatList.value,
+                    {
+                      id: `u-${Date.now()}`,
+                      role: 'user',
+                      author: '开发者',
+                      content: text,
+                      time: t,
+                    },
+                    {
+                      id: `a-${Date.now() + 1}`,
+                      role: 'assistant',
+                      author: 'Vue 3 Copilot',
+                      content: `已收到「${text}」，当前 22 个复合引擎在 Vue 3 下全部运行正常。`,
+                      time: t,
+                    },
+                  ];
+                },
+              });
+            case 'filterbar':
+              return h(MsVue.ProFilterBar, {
+                fields: DEMO_FILTER_FIELDS,
+                keyword: filterKw.value,
+                values: filterVals.value,
+                resultCount: rows.length,
+                'onUpdate:keyword': (v: string) => {
+                  filterKw.value = v;
+                },
+                'onUpdate:values': (v: FilterValues) => {
+                  filterVals.value = v;
+                },
+              });
+            case 'orgchart':
+              return h(MsVue.OrgChart, {
+                root: DEMO_ORG_ROOT,
+                selectedId: selectedOrgId.value,
+                title: 'Vue 3 组织架构图',
+                onSelect: (node: OrgNode) => {
+                  selectedOrgId.value = node.id;
+                },
+              });
+            case 'kanban':
+              return h(MsVue.KanbanBoard, { initialColumns: KANBAN_COLUMNS });
+            case 'flow':
+              return h(MsVue.FlowCanvas, { initialNodes: FLOW_NODES, initialEdges: FLOW_EDGES });
+            case 'diff':
+              return h(MsVue.DiffViewer, {
+                oldText: OLD_CODE,
+                newText: NEW_CODE,
+                filename: 'packages/tokens/src/themes/arcane.ts',
+              });
+            case 'editor':
+              return h(MsVue.RichTextComposer);
+            case 'query':
+              return h(MsVue.QueryBuilder, {
+                fields: QUERY_FIELDS,
+                initialGroup: INITIAL_QUERY_GROUP,
+                sampleRecords: QUERY_SAMPLES,
+              });
+            case 'gantt':
+              return h(MsVue.GanttTimeline, { initialTasks: GANTT_TASKS });
+            case 'json':
+              return h(MsVue.JsonInspector, { initialValue: SAMPLE_JSON_DOC });
+            case 'workbench':
+              return h(MsVue.SplitWorkbench, { initialRoot: WORKBENCH_ROOT });
+            case 'scheduler':
+              return h(MsVue.CalendarScheduler);
+            case 'cropper':
+              return h(MsVue.ImageCropper);
+            case 'uploader':
+              return h(MsVue.FileUploadManager);
+            case 'formdesigner':
+              return h(MsVue.FormDesigner);
+            case 'command':
+              return h(MsVue.CommandWorkbench, {
+                items: [
+                  { id: 'v1', label: '万级虚拟 DataGrid', group: 'Vue 3 场景' },
+                  { id: 'v2', label: '下拉刷新 PullToRefresh', group: 'Vue 3 手势' },
+                  { id: 'v3', label: '28 套 OKLCH 主题画廊', group: '设计令牌' },
+                  { id: 'v4', label: '28 项浏览器前沿能力', group: '端侧 API' },
+                ],
+              });
+          }
+        };
       },
     });
     const app = createApp(Panel);
@@ -458,11 +645,11 @@ function VueScenariosStage({ rows }: { rows: TelemetryRow[] }) {
       app.unmount();
       el.innerHTML = '';
     };
-  }, [rows]);
-  return <div ref={hostRef} />;
+  }, [rows, tab]);
+  return <div ref={hostRef} className="sc-lab-stack" />;
 }
 
-function WcScenariosStage({ rows }: { rows: TelemetryRow[] }) {
+function WcScenariosStage({ tab, rows }: { tab: ScenarioTab; rows: TelemetryRow[] }) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     const el = hostRef.current;
@@ -471,51 +658,99 @@ function WcScenariosStage({ rows }: { rows: TelemetryRow[] }) {
     const stack = document.createElement('div');
     stack.className = 'sc-lab-stack';
 
-    const grid = document.createElement('ms-data-grid');
-    grid.setAttribute('columns', JSON.stringify(GRID_COLUMNS.slice(0, 5)));
-    grid.setAttribute('rows', JSON.stringify(rows.slice(0, 200)));
-    grid.setAttribute('height', '280');
-    stack.appendChild(grid);
+    const mount = (tag: string, attrs?: Record<string, string>) => {
+      const node = document.createElement(tag);
+      if (attrs) {
+        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+      }
+      stack.appendChild(node);
+    };
 
-    const kb = document.createElement('ms-kanban-board');
-    kb.setAttribute('columns', JSON.stringify(KANBAN_COLUMNS));
-    stack.appendChild(kb);
-
-    const cal = document.createElement('ms-calendar-scheduler');
-    stack.appendChild(cal);
-
-    const form = document.createElement('ms-form-designer');
-    stack.appendChild(form);
-
-    const diff = document.createElement('ms-diff-viewer');
-    diff.setAttribute('old-text', OLD_CODE);
-    diff.setAttribute('new-text', NEW_CODE);
-    diff.setAttribute('filename', 'arcane.ts');
-    stack.appendChild(diff);
-
-    const qb = document.createElement('ms-query-builder');
-    qb.setAttribute('fields', JSON.stringify(QUERY_FIELDS));
-    qb.setAttribute('group', JSON.stringify(INITIAL_QUERY_GROUP));
-    stack.appendChild(qb);
-
-    const jsonEl = document.createElement('ms-json-inspector');
-    jsonEl.setAttribute('data', JSON.stringify(SAMPLE_JSON_DOC));
-    stack.appendChild(jsonEl);
-
-    stack.appendChild(document.createElement('ms-pull-to-refresh'));
-    stack.appendChild(document.createElement('ms-infinite-scroll'));
-    stack.appendChild(document.createElement('ms-swipe-action'));
-    stack.appendChild(document.createElement('ms-masonry'));
-    stack.appendChild(document.createElement('ms-notification-center'));
-    stack.appendChild(document.createElement('ms-chat-thread'));
-    stack.appendChild(document.createElement('ms-pro-filter-bar'));
-    stack.appendChild(document.createElement('ms-org-chart'));
+    switch (tab) {
+      case 'datagrid':
+        mount('ms-data-grid', {
+          columns: JSON.stringify(GRID_COLUMNS.slice(0, 6)),
+          rows: JSON.stringify(rows.slice(0, 400)),
+          height: '360',
+        });
+        break;
+      case 'pullrefresh':
+        mount('ms-pull-to-refresh', { hint: 'Web Components 原生下拉刷新（拖拽或点按钮）' });
+        break;
+      case 'infinitescroll':
+        mount('ms-infinite-scroll', { total: '20', 'page-size': '5' });
+        break;
+      case 'swipeaction':
+        mount('ms-swipe-action', { label: '← Web Components 原生滑动操作项（支持鼠标拖动）' });
+        break;
+      case 'masonry':
+        mount('ms-masonry', { columns: '3' });
+        break;
+      case 'notifications':
+        mount('ms-notification-center', { title: 'Web Components 消息通知中心' });
+        break;
+      case 'chat':
+        mount('ms-chat-thread', { title: 'Web Components 智能协同对话流' });
+        break;
+      case 'filterbar':
+        mount('ms-pro-filter-bar');
+        break;
+      case 'orgchart':
+        mount('ms-org-chart', { title: 'Web Components 组织架构与值班树' });
+        break;
+      case 'kanban':
+        mount('ms-kanban-board', { columns: JSON.stringify(KANBAN_COLUMNS) });
+        break;
+      case 'flow':
+        mount('ms-flow-canvas');
+        break;
+      case 'diff':
+        mount('ms-diff-viewer', {
+          'old-text': OLD_CODE,
+          'new-text': NEW_CODE,
+          filename: 'packages/tokens/src/themes/arcane.ts',
+        });
+        break;
+      case 'editor':
+        mount('ms-rich-text-composer');
+        break;
+      case 'query':
+        mount('ms-query-builder', {
+          fields: JSON.stringify(QUERY_FIELDS),
+          group: JSON.stringify(INITIAL_QUERY_GROUP),
+        });
+        break;
+      case 'gantt':
+        mount('ms-gantt-timeline');
+        break;
+      case 'json':
+        mount('ms-json-inspector', { data: JSON.stringify(SAMPLE_JSON_DOC) });
+        break;
+      case 'workbench':
+        mount('ms-split-workbench');
+        break;
+      case 'scheduler':
+        mount('ms-calendar-scheduler');
+        break;
+      case 'cropper':
+        mount('ms-image-cropper');
+        break;
+      case 'uploader':
+        mount('ms-file-upload-manager');
+        break;
+      case 'formdesigner':
+        mount('ms-form-designer');
+        break;
+      case 'command':
+        mount('ms-command-workbench');
+        break;
+    }
 
     el.appendChild(stack);
     return () => {
       el.innerHTML = '';
     };
-  }, [rows]);
+  }, [rows, tab]);
   return <div ref={hostRef} />;
 }
 
@@ -749,9 +984,9 @@ export function ScenariosLab({ onOpenCommand }: { onOpenCommand: () => void }) {
           <fieldset className="sc-studio-modes" aria-label="场景实验室框架切换">
             {(
               [
-                ['react', 'React 完整实验室 (22)'],
-                ['vue', 'Vue 3 原生版'],
-                ['wc', 'Web Components 原生版'],
+                ['react', 'React 原生版 (22)'],
+                ['vue', 'Vue 3 原生版 (22)'],
+                ['wc', 'Web Components 原生版 (22)'],
               ] as const
             ).map(([k, lab]) => (
               <button
@@ -766,53 +1001,51 @@ export function ScenariosLab({ onOpenCommand }: { onOpenCommand: () => void }) {
             ))}
           </fieldset>
 
-          {fw === 'react' && (
-            <fieldset className="sc-studio-modes sc-studio-modes--wrap" aria-label="复杂场景切换">
-              {(
-                [
-                  ['datagrid', '万级网格'],
-                  ['pullrefresh', '下拉刷新'],
-                  ['infinitescroll', '上拉加载'],
-                  ['swipeaction', '滑动操作'],
-                  ['masonry', '瀑布流'],
-                  ['notifications', '通知中心'],
-                  ['chat', '对话流'],
-                  ['filterbar', '高级筛选'],
-                  ['orgchart', '组织架构'],
-                  ['kanban', '敏捷看板'],
-                  ['flow', '节点流'],
-                  ['diff', '代码对比'],
-                  ['editor', '块级编辑'],
-                  ['query', '查询构建'],
-                  ['gantt', '甘特排期'],
-                  ['json', 'JSON 树'],
-                  ['workbench', 'IDE 分屏'],
-                  ['scheduler', '日程排班'],
-                  ['cropper', '图像裁剪'],
-                  ['uploader', '分片秒传'],
-                  ['formdesigner', '表单设计'],
-                  ['command', '⌘K 命令台'],
-                ] as const
-              ).map(([k, lab]) => (
-                <button
-                  key={k}
-                  type="button"
-                  className="sc-mode-btn"
-                  data-active={tab === k ? '' : undefined}
-                  onClick={() => setTab(k)}
-                >
-                  {lab}
-                </button>
-              ))}
-            </fieldset>
-          )}
+          <fieldset className="sc-studio-modes sc-studio-modes--wrap" aria-label="复杂场景切换">
+            {(
+              [
+                ['datagrid', '万级网格'],
+                ['pullrefresh', '下拉刷新'],
+                ['infinitescroll', '上拉加载'],
+                ['swipeaction', '滑动操作'],
+                ['masonry', '瀑布流'],
+                ['notifications', '通知中心'],
+                ['chat', '对话流'],
+                ['filterbar', '高级筛选'],
+                ['orgchart', '组织架构'],
+                ['kanban', '敏捷看板'],
+                ['flow', '节点流'],
+                ['diff', '代码对比'],
+                ['editor', '块级编辑'],
+                ['query', '查询构建'],
+                ['gantt', '甘特排期'],
+                ['json', 'JSON 树'],
+                ['workbench', 'IDE 分屏'],
+                ['scheduler', '日程排班'],
+                ['cropper', '图像裁剪'],
+                ['uploader', '分片秒传'],
+                ['formdesigner', '表单设计'],
+                ['command', '⌘K 命令台'],
+              ] as const
+            ).map(([k, lab]) => (
+              <button
+                key={k}
+                type="button"
+                className="sc-mode-btn"
+                data-active={tab === k ? '' : undefined}
+                onClick={() => setTab(k)}
+              >
+                {lab}
+              </button>
+            ))}
+          </fieldset>
         </div>
       </header>
 
       {fw === 'vue' ? (
-        <VueScenariosStage rows={rows} />
+        <VueScenariosStage tab={tab} rows={rows} />
       ) : fw === 'wc' ? (
-        <WcScenariosStage rows={rows} />
+        <WcScenariosStage tab={tab} rows={rows} />
       ) : (
         <>
           {tab === 'datagrid' && (

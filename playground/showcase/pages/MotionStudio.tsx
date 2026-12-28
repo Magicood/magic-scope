@@ -1,9 +1,19 @@
 import type { RevealVariant } from '@magic-scope/react';
-import { Badge, Button, Card, Reveal, RevealGroup, Slider, Statistic } from '@magic-scope/react';
-import { PullToRefresh, SwipeAction } from '@magic-scope/react/scenarios';
+import {
+  Badge,
+  Button,
+  Card,
+  List,
+  Reveal,
+  RevealGroup,
+  ScrollArea,
+  Slider,
+  Statistic,
+} from '@magic-scope/react';
 import { withViewTransition } from '@magic-scope/tokens';
-import { type CSSProperties, type PointerEvent, useState } from 'react';
+import { useState } from 'react';
 import { setPrefs, type Tri, useThemePrefs } from '../core/themeState';
+import { CodeBlock } from '../ui/CodeBlock';
 
 interface MotionDemoSpec {
   readonly variant: RevealVariant;
@@ -52,51 +62,7 @@ const EASING_OPTIONS = [
   { label: '线性等速 Linear', value: 'linear' },
 ] as const;
 
-function TiltSpotlightCard({
-  eyebrow,
-  title,
-  desc,
-  tone,
-}: {
-  eyebrow: string;
-  title: string;
-  desc: string;
-  tone: 'primary' | 'accent' | 'success';
-}) {
-  const [tiltStyle, setTiltStyle] = useState<CSSProperties>({});
-
-  const onMove = (e: PointerEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const px = x / rect.width - 0.5;
-    const py = y / rect.height - 0.5;
-    setTiltStyle({
-      transform: `perspective(820px) rotateX(${(-py * 14).toFixed(2)}deg) rotateY(${(px * 16).toFixed(2)}deg) translateY(-4px)`,
-      '--mx': `${x.toFixed(0)}px`,
-      '--my': `${y.toFixed(0)}px`,
-    } as CSSProperties);
-  };
-
-  const onLeave = () => {
-    setTiltStyle({
-      transform: 'perspective(820px) rotateX(0deg) rotateY(0deg) translateY(0px)',
-    });
-  };
-
-  return (
-    <div className="sc-tilt-card" style={tiltStyle} onPointerMove={onMove} onPointerLeave={onLeave}>
-      <div className="sc-tilt-card__spot" aria-hidden="true" />
-      <Badge tone={tone} variant="subtle">
-        {eyebrow}
-      </Badge>
-      <h3 className="sc-tilt-card__title">{title}</h3>
-      <p className="sc-tilt-card__desc">{desc}</p>
-    </div>
-  );
-}
-
-/** 动效与物理交互实验室：让 20 种 Reveal 动效、编排错峰、3D 光学卡片、圆形波纹换肤与弹性手势肉眼可见、可调参数、一键重播。 */
+/** 动效与物理交互实验室：所有动效与物理能力已原生融入 Card / Button / ScrollArea / List 等基础组件，每节附 React / Vue 3 / Web Components 可直接复制的接入代码。 */
 export function MotionStudio() {
   const prefs = useThemePrefs();
   const [duration, setDuration] = useState(720);
@@ -108,12 +74,14 @@ export function MotionStudio() {
   const [groupOrder, setGroupOrder] = useState<'forward' | 'center' | 'reverse'>('center');
   const [groupEpoch, setGroupEpoch] = useState(1);
   const [statEpoch, setStatEpoch] = useState(1);
-  const [ptrItems, setPtrItems] = useState([
-    '网关边缘节点延迟 12ms · 刚刚同步',
-    'OKLCH 广色域令牌编译完成 · 28 套主题就绪',
-    '弹性下拉阻尼物理引擎已激活',
+  const [scrollItems, setScrollItems] = useState([
+    '网关节点 #108 · 延迟 12ms',
+    'OKLCH 28 套主题引擎就绪',
+    'ScrollArea 内置阻尼下拉刷新激活',
+    'Button 内置点击水波纹与扫光生效',
+    'Card 内置 3D 光学微倾与聚光灯生效',
   ]);
-  const [swipeLog, setSwipeLog] = useState('向左或向右滑动下方条目体验阻尼吸附');
+  const [swipeLog, setSwipeLog] = useState('左右拖拽下方 List.Item 列表项体验内置滑动操作');
 
   const replayOne = (v: RevealVariant) => {
     setItemEpochs((prev) => ({ ...prev, [v]: (prev[v] ?? 0) + 1 }));
@@ -123,25 +91,150 @@ export function MotionStudio() {
     setGlobalEpoch((e) => e + 1);
   };
 
+  const revealCode = {
+    react: `import { Reveal, Card } from '@magic-scope/react';
+
+// 1) 包裹任意内容使用 20 种入场动效
+<Reveal
+  variant="up"
+  duration={${duration}}
+  distance={${distance}}
+  ease="${ease}"
+>
+  <Card>入场卡片</Card>
+</Reveal>
+
+// 2) 或者直接在基础 Card 上开启内置 reveal prop
+<Card reveal="zoom-in" spotlight tilt>
+  一行代码同时拥有入场 + 聚光灯 + 3D 微倾
+</Card>`,
+    vue: `<script setup lang="ts">
+import { Reveal, Card } from '@magic-scope/vue';
+</script>
+
+<template>
+  <Reveal variant="up" :duration="${duration}" :distance="${distance}">
+    <Card spotlight tilt>Vue 3 动效卡片</Card>
+  </Reveal>
+</template>`,
+    wc: `<ms-reveal variant="up" duration="${duration}" distance="${distance}">
+  <ms-card spotlight tilt title="Web Components 动效卡片">
+    原生 Custom Element 直接支持动效与光学质感
+  </ms-card>
+</ms-reveal>`,
+  };
+
+  const groupCode = {
+    react: `import { RevealGroup, Card, Statistic } from '@magic-scope/react';
+
+<RevealGroup variant="up" order="${groupOrder}" stagger={${stagger}}>
+  <Card>STEP 01 · OKLCH 令牌</Card>
+  <Card>STEP 02 · 容器查询</Card>
+  <Card>STEP 03 · 虚拟万行</Card>
+</RevealGroup>
+
+<Statistic title="组件与引擎总数" value={124} suffix="个" animateOnMount />`,
+    vue: `<script setup lang="ts">
+import { Reveal, Card, Statistic } from '@magic-scope/vue';
+</script>
+
+<template>
+  <Reveal variant="up" :stagger="${stagger}">
+    <Card>错峰入场卡片</Card>
+  </Reveal>
+  <Statistic title="组件与引擎总数" :value="124" suffix="个" />
+</template>`,
+    wc: `<ms-reveal variant="up" stagger="${stagger}">
+  <ms-card title="STEP 01">错峰入场内容</ms-card>
+</ms-reveal>
+<ms-statistic title="组件与引擎总数" value="124" suffix="个"></ms-statistic>`,
+  };
+
+  const opticalCode = {
+    react: `import { Card, Button } from '@magic-scope/react';
+
+// 动效与光学能力已直接融入基础组件，开箱即用：
+<Card variant="elevated" tone="primary" interactive spotlight tilt>
+  <h3>移动鼠标感受 3D 光学微倾 + 指针聚光灯</h3>
+  <Button shine ripple>带悬停扫光与点击水波纹的按钮</Button>
+</Card>`,
+    vue: `<script setup lang="ts">
+import { Card, Button } from '@magic-scope/vue';
+</script>
+
+<template>
+  <Card variant="elevated" tone="primary" interactive spotlight tilt>
+    <Button shine ripple>带扫光与点击水波纹</Button>
+  </Card>
+</template>`,
+    wc: `<ms-card variant="elevated" tone="primary" interactive spotlight tilt title="光学微倾卡片">
+  <ms-button shine ripple>带扫光与点击水波纹</ms-button>
+</ms-card>`,
+  };
+
+  const scrollSwipeCode = {
+    react: `import { ScrollArea, List } from '@magic-scope/react';
+
+// 1) 基础 ScrollArea 直接内置下拉刷新 (onRefresh) + 上拉加载更多 (onLoadMore)
+<ScrollArea
+  style={{ blockSize: 220 }}
+  onRefresh={async () => await fetchLatest()}
+  hasMore={items.length < 20}
+  onLoadMore={async () => await loadNextPage()}
+>
+  {items.map((item) => <div key={item}>{item}</div>)}
+</ScrollArea>
+
+// 2) 基础 List.Item 直接内置左右滑动操作栏
+<List marker="none">
+  <List.Item
+    leftActions={[{ key: 'pin', label: '置顶', tone: 'primary' }]}
+    rightActions={[{ key: 'delete', label: '删除', tone: 'danger' }]}
+    onSwipeAction={(key) => console.log('触发滑动动作:', key)}
+  >
+    告警事件 #INC-4092 · 向左/右滑动体验阻尼吸附
+  </List.Item>
+</List>`,
+    vue: `<script setup lang="ts">
+import { PullToRefresh, InfiniteScroll, SwipeAction } from '@magic-scope/vue';
+</script>
+
+<template>
+  <PullToRefresh :on-refresh="fetchLatest">
+    <InfiniteScroll :has-more="hasMore" :on-load-more="loadNext">
+      <SwipeAction :right-actions="[{ key: 'del', label: '删除', tone: 'danger' }]">
+        <div>滑动条目</div>
+      </SwipeAction>
+    </InfiniteScroll>
+  </PullToRefresh>
+</template>`,
+    wc: `<ms-pull-to-refresh hint="下拉刷新最新数据"></ms-pull-to-refresh>
+<ms-infinite-scroll total="20" page-size="5"></ms-infinite-scroll>
+<ms-swipe-action label="← 左滑操作"></ms-swipe-action>`,
+  };
+
   return (
     <article className="sc-view sc-motion-studio">
       <header className="sc-studio-hero">
         <div className="sc-studio-hero__badge">
           <span className="sc-studio-hero__dot" aria-hidden="true" />
-          @magic-scope/styles/reveal + 物理手势引擎
+          原生融入基础组件 · Card / Button / ScrollArea / List / Reveal
         </div>
         <h1 className="sc-studio-hero__title">
-          动效与物理交互实验室
-          <span className="sc-studio-hero__accent"> · 所见即所得，实时调参重播</span>
+          动效与物理交互总览
+          <span className="sc-studio-hero__accent"> · 所见即所得，三框架代码直接复制</span>
         </h1>
         <p className="sc-studio-hero__desc">
-          所有入场动效、错峰波浪、圆形波纹 View Transition 换肤与橡皮筋手势物理引擎均受全局「动效
-          全/弱/关」乘子（<code>--ms-motion-scale</code>
-          ）统一调制。拖动下方滑块并点击「全部重播」，即可直观体验每种曲线与物理反馈。
+          所有 3D 光学微倾、指针聚光灯、按钮水波纹与扫光、下拉刷新、上拉加载与滑动操作均已直接融入{' '}
+          <code>Card</code>、<code>Button</code>、<code>ScrollArea</code>、<code>List</code>{' '}
+          等基础组件，统一受全局 <code>data-ms-motion</code> / <code>data-ms-fx</code>{' '}
+          调制，下方每节均提供 React / Vue 3 / Web Components 接入代码。
         </p>
 
         <div className="sc-motion-hero-actions">
-          <Button onClick={replayAll}>▶ 全部重播 20 种动效</Button>
+          <Button shine onClick={replayAll}>
+            ▶ 全部重播 20 种动效
+          </Button>
           <Button
             variant="outline"
             onClick={(e) => {
@@ -182,7 +275,7 @@ export function MotionStudio() {
 
       <section className="sc-section">
         <div className="sc-section__head">
-          <h2 className="sc-h2">1. 实时曲线与参数控制台（20 种 Reveal 变体）</h2>
+          <h2 className="sc-h2">1. 20 种 Reveal 入场动效与实时曲线参数</h2>
           <Button size="sm" variant="outline" onClick={replayAll}>
             ↻ 同步重播全部卡片
           </Button>
@@ -299,6 +392,10 @@ export function MotionStudio() {
             );
           })}
         </div>
+
+        <div className="sc-motion-code">
+          <CodeBlock sources={revealCode} defaultOpen />
+        </div>
       </section>
 
       <section className="sc-section">
@@ -350,7 +447,7 @@ export function MotionStudio() {
         >
           {['OKLCH 令牌', '容器查询', '虚拟万行', 'DAG 拓扑', 'OPFS 磁盘', 'WebGPU 算力'].map(
             (item, idx) => (
-              <Card key={item} variant="elevated">
+              <Card key={item} variant="elevated" spotlight>
                 <span className="sc-motion-card__cat">STEP 0{idx + 1}</span>
                 <strong>{item}</strong>
               </Card>
@@ -369,88 +466,160 @@ export function MotionStudio() {
             <Statistic title="帧率目标" value={120} suffix="FPS" animateOnMount />
           </Card>
         </div>
+
+        <div className="sc-motion-code">
+          <CodeBlock sources={groupCode} />
+        </div>
       </section>
 
       <section className="sc-section">
         <div className="sc-section__head">
-          <h2 className="sc-h2">3. 3D 光学微倾 & 指针聚光灯材质交互</h2>
+          <h2 className="sc-h2">3. 基础 Card 光学微倾 & 聚光灯 + Button 水波纹与扫光</h2>
         </div>
         <div className="sc-tilt-grid">
-          <TiltSpotlightCard
-            eyebrow="OPTICAL SPECULAR"
-            title="移动鼠标感受 3D 光学倾斜"
-            desc="基于容器坐标实时计算 perspective + rotateX/Y 与径向聚光灯 --mx/--my，模拟物理亚克力棱线折射。"
-            tone="primary"
-          />
-          <TiltSpotlightCard
-            eyebrow="GPU COMPOSITED"
-            title="零回流合成层渲染"
-            desc="全程仅驱动 transform 与自定义属性径向渐变，不触发布局重排，在暗色与亮色 28 套主题下均可自适应。"
-            tone="accent"
-          />
-          <TiltSpotlightCard
-            eyebrow="ACCESSIBILITY FIRST"
-            title="遵循减弱动效偏好"
-            desc="自动响应系统 prefers-reduced-motion 与全局 data-ms-motion 开关，兼顾高级感与无障碍规范。"
-            tone="success"
-          />
+          <Card variant="elevated" tone="primary" interactive spotlight tilt>
+            <div style={{ display: 'grid', gap: '0.6rem', position: 'relative', zIndex: 1 }}>
+              <Badge tone="primary" variant="subtle">
+                Card spotlight + tilt
+              </Badge>
+              <h3 className="sc-tilt-card__title">基础 Card 原生支持 3D 微倾</h3>
+              <p className="sc-tilt-card__desc">
+                无需手写容器坐标和径向光晕，给 <code>&lt;Card spotlight tilt&gt;</code> 传两个 prop
+                即可直接拥有极光聚光灯与 3D 光学微倾。
+              </p>
+              <div>
+                <Button size="sm" shine>
+                  点击体验水波纹 + 扫光
+                </Button>
+              </div>
+            </div>
+          </Card>
+
+          <Card variant="elevated" tone="accent" interactive spotlight tilt>
+            <div style={{ display: 'grid', gap: '0.6rem', position: 'relative', zIndex: 1 }}>
+              <Badge tone="accent" variant="subtle">
+                Button ripple + shine
+              </Badge>
+              <h3 className="sc-tilt-card__title">零额外 DOM 合成层渲染</h3>
+              <p className="sc-tilt-card__desc">
+                水波纹与扫光全部用 CSS 伪元素 <code>::before / ::after</code> 驱动，React / Vue 3 /
+                Web Components 三框架行为完全一致。
+              </p>
+              <div>
+                <Button size="sm" tone="accent" shine>
+                  悬停看斜向扫光
+                </Button>
+              </div>
+            </div>
+          </Card>
+
+          <Card variant="elevated" tone="success" interactive spotlight tilt>
+            <div style={{ display: 'grid', gap: '0.6rem', position: 'relative', zIndex: 1 }}>
+              <Badge tone="success" variant="subtle">
+                ACCESSIBILITY FIRST
+              </Badge>
+              <h3 className="sc-tilt-card__title">统一遵循无障碍总闸</h3>
+              <p className="sc-tilt-card__desc">
+                自动响应系统 <code>prefers-reduced-motion</code> 与顶栏 <code>动效 / 光影</code>{' '}
+                开关，关断后瞬间归零不产生眩晕。
+              </p>
+              <div>
+                <Button size="sm" tone="success" variant="soft">
+                  柔色水波纹反馈
+                </Button>
+              </div>
+            </div>
+          </Card>
+        </div>
+
+        <div className="sc-motion-code">
+          <CodeBlock sources={opticalCode} defaultOpen />
         </div>
       </section>
 
       <section className="sc-section">
         <div className="sc-section__head">
-          <h2 className="sc-h2">4. 弹性下拉刷新 & 滑动操作物理手势沙箱</h2>
+          <h2 className="sc-h2">
+            4. 基础 ScrollArea（下拉刷新 + 上拉加载）& List.Item（滑动操作）
+          </h2>
         </div>
         <div className="sc-physics-grid">
-          <PullToRefresh
-            hint="在此卡片内按住鼠标向下拖拽（或点右侧刷新）"
+          <ScrollArea
+            style={{
+              blockSize: '260px',
+              border: '1px solid var(--ms-color-border)',
+              borderRadius: 'var(--ms-radius-lg)',
+              background: 'var(--ms-color-surface)',
+            }}
+            refreshHint="向下拖拽或点击右侧刷新"
             onRefresh={async () => {
-              await new Promise((r) => setTimeout(r, 420));
-              setPtrItems((prev) => [
+              await new Promise((r) => setTimeout(r, 380));
+              setScrollItems((prev) => [
                 `新鲜同步快照 · ${new Date().toLocaleTimeString()}`,
-                ...prev.slice(0, 4),
+                ...prev,
+              ]);
+            }}
+            hasMore={scrollItems.length < 15}
+            onLoadMore={async () => {
+              await new Promise((r) => setTimeout(r, 350));
+              setScrollItems((prev) => [
+                ...prev,
+                `历史归档记录 #${prev.length + 1}`,
+                `历史归档记录 #${prev.length + 2}`,
               ]);
             }}
           >
-            <div className="sc-physics-list">
-              {ptrItems.map((line) => (
+            <div style={{ display: 'grid', gap: '0.5rem', padding: '0.75rem' }}>
+              {scrollItems.map((line) => (
                 <div key={line} className="sc-physics-item">
                   {line}
                 </div>
               ))}
             </div>
-          </PullToRefresh>
+          </ScrollArea>
 
           <div className="sc-physics-swipe-box">
             <p className="ms-browser-sub">{swipeLog}</p>
-            <SwipeAction
-              leftActions={[{ key: 'pin', label: '置顶', tone: 'primary' }]}
-              rightActions={[
-                { key: 'mute', label: '静默', tone: 'warning' },
-                { key: 'delete', label: '删除', tone: 'danger' },
-              ]}
-              onAction={(key) =>
-                setSwipeLog(`已触发滑动动作：${key}（${new Date().toLocaleTimeString()}）`)
-              }
-            >
-              <div>
-                <strong>告警事件 #INC-4092 · 亚太边缘延迟波动</strong>
-                <p className="ms-browser-sub">← 按住向左拖出「静默 / 删除」，向右拖出「置顶」 →</p>
-              </div>
-            </SwipeAction>
-            <SwipeAction
-              leftActions={[{ key: 'star', label: '收藏', tone: 'success' }]}
-              rightActions={[{ key: 'archive', label: '归档', tone: 'primary' }]}
-              onAction={(key) =>
-                setSwipeLog(`已触发滑动动作：${key}（${new Date().toLocaleTimeString()}）`)
-              }
-            >
-              <div>
-                <strong>发布单 #REL-2026.12 · 极光引擎 v0.4.0</strong>
-                <p className="ms-browser-sub">← 左右拖拽即可体验橡皮筋阻尼与自动吸附 →</p>
-              </div>
-            </SwipeAction>
+            <List marker="none" spacing="sm">
+              <List.Item
+                leftActions={[{ key: 'pin', label: '置顶', tone: 'primary' }]}
+                rightActions={[
+                  { key: 'mute', label: '静默', tone: 'warning' },
+                  { key: 'delete', label: '删除', tone: 'danger' },
+                ]}
+                onSwipeAction={(key) =>
+                  setSwipeLog(
+                    `List.Item 触发滑动动作：${key}（${new Date().toLocaleTimeString()}）`,
+                  )
+                }
+              >
+                <div>
+                  <strong>告警事件 #INC-4092 · 亚太边缘延迟波动</strong>
+                  <p className="ms-browser-sub">
+                    ← 按住向左拖出「静默 / 删除」，向右拖出「置顶」 →
+                  </p>
+                </div>
+              </List.Item>
+              <List.Item
+                leftActions={[{ key: 'star', label: '收藏', tone: 'success' }]}
+                rightActions={[{ key: 'archive', label: '归档', tone: 'primary' }]}
+                onSwipeAction={(key) =>
+                  setSwipeLog(
+                    `List.Item 触发滑动动作：${key}（${new Date().toLocaleTimeString()}）`,
+                  )
+                }
+              >
+                <div>
+                  <strong>发布单 #REL-2026.12 · 极光引擎 v0.4.0</strong>
+                  <p className="ms-browser-sub">← 左右拖拽即可体验橡皮筋阻尼与自动吸附 →</p>
+                </div>
+              </List.Item>
+            </List>
           </div>
+        </div>
+
+        <div className="sc-motion-code">
+          <CodeBlock sources={scrollSwipeCode} defaultOpen />
         </div>
       </section>
     </article>

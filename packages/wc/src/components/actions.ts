@@ -12,6 +12,8 @@ export class MsButtonElement extends MsElement {
     'icon-only',
     'full-width',
     'glow',
+    'ripple',
+    'shine',
     'disabled',
     'type',
     'label',
@@ -23,6 +25,8 @@ export class MsButtonElement extends MsElement {
     const size = this.str('size', 'md');
     const shape = this.str('shape', 'default');
     const glow = this.str('glow', 'auto');
+    const ripple = this.getAttribute('ripple') !== 'false';
+    const shine = this.bool('shine');
     const loading = this.bool('loading');
     const disabled = this.bool('disabled') || loading;
     const iconOnly = this.bool('icon-only');
@@ -42,6 +46,8 @@ export class MsButtonElement extends MsElement {
       fullWidth && 'ms-button--full',
       loading && 'ms-button--loading',
       glow !== 'auto' && `ms-button--glow-${glow}`,
+      ripple && variant !== 'link' && 'ms-button--ripple',
+      shine && 'ms-button--shine',
     );
 
     const btn = hEl(
@@ -59,6 +65,16 @@ export class MsButtonElement extends MsElement {
         hEl('span', { className: 'ms-button__label' }, label ?? this.slotContent()),
       ),
     );
+    if (ripple && variant !== 'link' && !disabled) {
+      btn.addEventListener('pointerdown', (e) => {
+        const rect = btn.getBoundingClientRect();
+        btn.style.setProperty('--ms-rx', `${(e.clientX - rect.left).toFixed(0)}px`);
+        btn.style.setProperty('--ms-ry', `${(e.clientY - rect.top).toFixed(0)}px`);
+        delete btn.dataset.msRippling;
+        void btn.offsetWidth;
+        btn.dataset.msRippling = '';
+      });
+    }
     this.setContent(btn);
   }
 }

@@ -1,5 +1,13 @@
-import type { ComponentPropsWithoutRef, KeyboardEvent, ReactElement, ReactNode, Ref } from 'react';
+import type {
+  ComponentPropsWithoutRef,
+  KeyboardEvent,
+  ReactElement,
+  ReactNode,
+  PointerEvent as ReactPointerEvent,
+  Ref,
+} from 'react';
 import { cloneElement, forwardRef, isValidElement } from 'react';
+import { Reveal, type RevealVariant } from '../../reveal';
 import { composeEventHandlers, composeRefs, mergeAsChildProps } from '../../utils/compose';
 
 export type CardVariant = 'elevated' | 'outline';
@@ -15,6 +23,12 @@ export interface CardProps extends ComponentPropsWithoutRef<'div'> {
   padding?: CardPadding;
   /** 可交互:true 时 hover 上浮 + 发光、暴露键盘聚焦环(tabIndex/focus-visible),并支持 Enter/Space 触发 onClick。 */
   interactive?: boolean;
+  /** 指针聚光灯:悬停移动鼠标时卡片表面跟随呈现柔和极光径向高光(受全局光影总闸控制)。 */
+  spotlight?: boolean;
+  /** 3D 光学微倾:移动鼠标时基于容器坐标产生细腻透视倾斜(受全局动效总闸与 reduced-motion 调制)。 */
+  tilt?: boolean;
+  /** 内置入场动效:true 启用默认 up 进场,或直接传 RevealVariant(如 'zoom-in' / 'blur' / 'clip-up')。 */
+  reveal?: boolean | RevealVariant;
   /** 渲染为子元素(如 <a> / <article> / 路由 Link)并保留卡片样式与 interactive 行为(Radix Slot 风格;由子元素自带内容)。 */
   asChild?: boolean;
 }
@@ -22,7 +36,7 @@ export interface CardProps extends ComponentPropsWithoutRef<'div'> {
 /**
  * Card —— 内容卡片容器(旗舰深度组件)。自研、零依赖,消费 @magic-scope/tokens 的 --ms-* 变量。
  * elevated 用 surface 底配柔和阴影,outline 用透明底配描边;tone 经全库 tone resolver 派生语义配色(只读 6 槽位);
- * interactive 时 hover 上浮发光 + 键盘聚焦环 + Enter/Space 激活;padding 随密度缩放、none 供满血媒体;asChild 多态渲染。
+ * interactive 时 hover 上浮发光 + 键盘聚焦环 + Enter/Space 激活;内置可选 spotlight(聚光灯)、tilt(3D 微倾)与 reveal(入场动效)。
  * 配套子部件 CardHeader/CardBody/CardFooter/CardTitle/CardMedia 可自由组合。尊重 reduced-motion 与 data-ms-fx/motion 总闸。
  * 样式见同目录 Card.css,需引入 @magic-scope/react/styles.css。
  */
@@ -33,10 +47,15 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
       tone = 'neutral',
       padding = 'md',
       interactive = false,
+      spotlight = false,
+      tilt = false,
+      reveal,
       asChild = false,
       className,
       tabIndex,
       onKeyDown,
+      onPointerMove,
+      onPointerLeave,
       children,
       ...props
     },
@@ -48,10 +67,41 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
       `ms-card--pad-${padding}`,
       `ms-tone-${tone}`,
       interactive && 'ms-card--interactive',
+      spotlight && 'ms-card--spotlight',
+      tilt && 'ms-card--tilt',
       className,
     ]
       .filter(Boolean)
       .join(' ');
+
+    const handlePointerMove =
+      spotlight || tilt
+        ? composeEventHandlers(onPointerMove, (event: ReactPointerEvent<HTMLDivElement>) => {
+            const el = event.currentTarget;
+            const rect = el.getBoundingClientRect();
+            if (rect.width <= 0 || rect.height <= 0) return;
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
+            if (spotlight) {
+              el.style.setProperty('--ms-mx', `${x.toFixed(0)}px`);
+              el.style.setProperty('--ms-my', `${y.toFixed(0)}px`);
+            }
+            if (tilt) {
+              const px = x / rect.width - 0.5;
+              const py = y / rect.height - 0.5;
+              el.style.setProperty('--ms-tilt-x', `${(-py * 10).toFixed(2)}deg`);
+              el.style.setProperty('--ms-tilt-y', `${(px * 12).toFixed(2)}deg`);
+            }
+          })
+        : onPointerMove;
+
+    const handlePointerLeave = tilt
+      ? composeEventHandlers(onPointerLeave, (event: ReactPointerEvent<HTMLDivElement>) => {
+          const el = event.currentTarget;
+          el.style.setProperty('--ms-tilt-x', '0deg');
+          el.style.setProperty('--ms-tilt-y', '0deg');
+        })
+      : onPointerLeave;
 
     // interactive 键盘激活:Enter / Space 合成一次 click(供非 button 根元素具备「像按钮一样」的可达性)。
     // 用 composeEventHandlers 先调用户的 onKeyDown,用户未 preventDefault 才执行内部激活,绝不替换。
@@ -78,6 +128,8 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
       };
       if (resolvedTabIndex !== undefined) parentProps.tabIndex = resolvedTabIndex;
       if (handleKeyDown) parentProps.onKeyDown = handleKeyDown;
+      if (handlePointerMove) parentProps.onPointerMove = handlePointerMove;
+      if (handlePointerLeave) parentProps.onPointerLeave = handlePointerLeave;
       const merged = mergeAsChildProps(parentProps, child.props);
       return cloneElement(child, {
         ...merged,
@@ -85,18 +137,30 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
       } as Record<string, unknown>);
     }
 
-    return (
+    const cardNode = (
       // biome-ignore lint/a11y/noStaticElementInteractions: interactive 卡片的 onKeyDown 仅做 Enter/Space → click 的键盘平权(compose 用户 handler);语义角色(role / asChild 渲染 a)由使用方按场景决定,组件不武断注入 role 以免与卡内交互子元素冲突
       <div
         ref={ref}
         tabIndex={resolvedTabIndex}
         onKeyDown={handleKeyDown}
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
         className={classes}
         {...props}
       >
         {children}
       </div>
     );
+
+    if (reveal) {
+      return (
+        <Reveal variant={reveal === true ? 'up' : reveal} asChild>
+          {cardNode}
+        </Reveal>
+      );
+    }
+
+    return cardNode;
   },
 );
 Card.displayName = 'Card';

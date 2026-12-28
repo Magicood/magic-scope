@@ -19,6 +19,8 @@ export const Card = defineComponent({
     padding: { type: String as PropType<'none' | 'sm' | 'md' | 'lg'>, default: 'md' },
     tone: { type: String as PropType<DisplayTone>, default: 'neutral' },
     interactive: { type: Boolean, default: false },
+    spotlight: { type: Boolean, default: false },
+    tilt: { type: Boolean, default: false },
     as: { type: String, default: 'div' },
   },
   setup(props, { slots, attrs }) {
@@ -35,9 +37,38 @@ export const Card = defineComponent({
               `ms-card--pad-${props.padding}`,
               `ms-tone-${props.tone}`,
               props.interactive && 'ms-card--interactive',
+              props.spotlight && 'ms-card--spotlight',
+              props.tilt && 'ms-card--tilt',
             ),
             attrs.class,
           ],
+          onPointermove: (e: PointerEvent) => {
+            if (!props.spotlight && !props.tilt) return;
+            const el = e.currentTarget as HTMLElement | null;
+            if (!el) return;
+            const rect = el.getBoundingClientRect();
+            if (rect.width <= 0 || rect.height <= 0) return;
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            if (props.spotlight) {
+              el.style.setProperty('--ms-mx', `${x.toFixed(0)}px`);
+              el.style.setProperty('--ms-my', `${y.toFixed(0)}px`);
+            }
+            if (props.tilt) {
+              el.style.setProperty(
+                '--ms-tilt-x',
+                `${(-(y / rect.height - 0.5) * 10).toFixed(2)}deg`,
+              );
+              el.style.setProperty('--ms-tilt-y', `${((x / rect.width - 0.5) * 12).toFixed(2)}deg`);
+            }
+          },
+          onPointerleave: (e: PointerEvent) => {
+            if (!props.tilt) return;
+            const el = e.currentTarget as HTMLElement | null;
+            if (!el) return;
+            el.style.setProperty('--ms-tilt-x', '0deg');
+            el.style.setProperty('--ms-tilt-y', '0deg');
+          },
         },
         slots.default?.(),
       );

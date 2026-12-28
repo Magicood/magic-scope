@@ -32,6 +32,8 @@
 | `iconOnly` | `boolean` | `false` | 仅图标(正方形紧凑);务必配 aria-label。 |
 | `fullWidth` | `boolean` | `false` | 块级铺满容器。 |
 | `glow` | `"off" \| "auto" \| "hover" \| "always"` | `auto` | 发光强度(实例级,覆盖全局 fx):auto 由变体决定 / off / hover 仅悬停 / always 常亮。 |
+| `ripple` | `boolean` | `true` | 点击水波纹:按下时从指针坐标向外扩散极光水波纹(默认开启,受 motion 总闸与 reduced-motion 调制)。 |
+| `shine` | `boolean` | `false` | 悬停极光扫光:悬停时斜向高光掠过按钮表面(受 fx/motion 总闸控制)。 |
 | `asChild` | `boolean` | `false` | 渲染为子元素(如 &lt;a&gt; / 路由 Link)并保留按钮样式(Radix Slot 风格;由子元素自带内容)。 |
 | `...props` | `ComponentPropsWithoutRef<'button'>` | — | 透传原生 button 属性(className / style / aria-&#42; / 事件等)。 |
 

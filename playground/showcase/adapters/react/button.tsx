@@ -19,6 +19,8 @@ function Playground({ values }: { values: ControlValues }) {
       size={values.size as ButtonSize}
       shape={values.shape as ButtonShape}
       glow={values.glow as ButtonGlow}
+      shine={values.shine as boolean}
+      ripple={values.ripple as boolean}
       loading={values.loading as boolean}
       fullWidth={values.fullWidth as boolean}
       disabled={values.disabled as boolean}

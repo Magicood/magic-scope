@@ -1,3 +1,4 @@
+import { computePullResistance, type PullRefreshState } from '@magic-scope/core';
 import type {
   ComponentPropsWithoutRef,
   CSSProperties,
@@ -52,6 +53,18 @@ export interface ScrollAreaProps extends Omit<ComponentPropsWithoutRef<'div'>, '
   children?: ReactNode;
   /** 细粒度槽位类名。 */
   classNames?: ScrollAreaClassNames | undefined;
+  /** 内置下拉刷新回调：传入后自动激活顶部阻尼下拉刷新（支持触屏与鼠标向下拖拽及快捷刷新钮）。 */
+  onRefresh?: (() => Promise<void> | void) | undefined;
+  /** 下拉刷新提示文案。 */
+  refreshHint?: string | undefined;
+  /** 内置上拉加载更多：是否还有更多页。 */
+  hasMore?: boolean | undefined;
+  /** 内置上拉加载更多：当前是否正在加载中。 */
+  loadingMore?: boolean | undefined;
+  /** 内置上拉加载更多回调：滚动至底部哨兵或点击加载钮时触发。 */
+  onLoadMore?: (() => Promise<void> | void) | undefined;
+  /** 全部加载完成时的底栏文案。 */
+  endText?: string | undefined;
 }
 
 type Axis = 'vertical' | 'horizontal';
@@ -96,6 +109,12 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
       children,
       className,
       classNames,
+      onRefresh,
+      refreshHint = '向下拖拽即可刷新',
+      hasMore = false,
+      loadingMore = false,
+      onLoadMore,
+      endText = '已加载全部内容',
       onPointerEnter,
       onPointerLeave,
       style,
@@ -105,6 +124,11 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
   ) => {
     const viewportRef = useRef<HTMLDivElement | null>(null);
     const rootRef = useRef<HTMLDivElement | null>(null);
+    const sentinelRef = useRef<HTMLDivElement | null>(null);
+    const pullStartYRef = useRef<number | null>(null);
+    const loadPendingRef = useRef(false);
+    const [pullDist, setPullDist] = useState(0);
+    const [pullState, setPullState] = useState<PullRefreshState>('idle');
     // 唯一视口 id:供每条滚动条 aria-controls 关联,避免多实例 id 撞车。
     const viewportId = useId();
 
@@ -172,6 +196,52 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
       },
       [],
     );
+
+    const runRefresh = useCallback(async () => {
+      if (!onRefresh || pullState === 'refreshing') return;
+      setPullState('refreshing');
+      setPullDist(46);
+      try {
+        await onRefresh();
+      } finally {
+        setPullState('idle');
+        setPullDist(0);
+      }
+    }, [onRefresh, pullState]);
+
+    const runLoadMore = useCallback(async () => {
+      if (!onLoadMore || !hasMore || loadingMore || loadPendingRef.current) return;
+      loadPendingRef.current = true;
+      try {
+        await onLoadMore();
+      } finally {
+        loadPendingRef.current = false;
+      }
+    }, [hasMore, loadingMore, onLoadMore]);
+
+    useEffect(() => {
+      const node = sentinelRef.current;
+      const rootEl = viewportRef.current;
+      if (
+        !onLoadMore ||
+        !hasMore ||
+        loadingMore ||
+        !node ||
+        typeof IntersectionObserver === 'undefined'
+      ) {
+        return;
+      }
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            void runLoadMore();
+          }
+        },
+        { root: rootEl, rootMargin: '80px' },
+      );
+      io.observe(node);
+      return () => io.disconnect();
+    }, [hasMore, loadingMore, onLoadMore, runLoadMore]);
 
     // —— 原生 scroll:重算 thumb + 驱动 scroll 型显隐 —— //
     const handleScroll = useCallback(() => {
@@ -313,8 +383,84 @@ export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
         {...(style ? { style } : {})}
         {...props}
       >
-        <div ref={viewportRef} id={viewportId} className={viewportClasses} onScroll={handleScroll}>
+        <div
+          ref={viewportRef}
+          id={viewportId}
+          className={viewportClasses}
+          onScroll={handleScroll}
+          onPointerDown={(e) => {
+            if (!onRefresh || e.button !== 0 || pullState === 'refreshing') return;
+            if ((viewportRef.current?.scrollTop ?? 0) > 2) return;
+            if (e.target instanceof HTMLElement && e.target.closest('button, a, input, select')) {
+              return;
+            }
+            pullStartYRef.current = e.clientY;
+          }}
+          onPointerMove={(e) => {
+            if (!onRefresh || pullStartYRef.current === null || pullState === 'refreshing') return;
+            const p = computePullResistance(e.clientY - pullStartYRef.current, 60, 108);
+            setPullDist(p.distance);
+            setPullState(p.state);
+          }}
+          onPointerUp={() => {
+            if (pullStartYRef.current === null) return;
+            pullStartYRef.current = null;
+            if (pullState === 'ready') void runRefresh();
+            else {
+              setPullDist(0);
+              setPullState('idle');
+            }
+          }}
+        >
+          {onRefresh ? (
+            <>
+              <div className="ms-scroll-area__refresh-bar">
+                <span>{refreshHint}</span>
+                <button
+                  type="button"
+                  className="ms-scroll-area__action-btn"
+                  disabled={pullState === 'refreshing'}
+                  onClick={() => void runRefresh()}
+                >
+                  {pullState === 'refreshing' ? '刷新中…' : '↻ 刷新'}
+                </button>
+              </div>
+              <div
+                className="ms-scroll-area__refresh"
+                style={{ blockSize: `${pullDist}px` }}
+                aria-live="polite"
+              >
+                {pullDist > 12
+                  ? pullState === 'refreshing'
+                    ? '◌ 正在同步最新内容…'
+                    : pullState === 'ready'
+                      ? '↑ 松开立即刷新'
+                      : '↓ 下拉刷新'
+                  : null}
+              </div>
+            </>
+          ) : null}
           <div className="ms-scroll-area__content">{children}</div>
+          {onLoadMore ? (
+            <>
+              <div ref={sentinelRef} className="ms-scroll-area__sentinel" aria-hidden="true" />
+              <div className="ms-scroll-area__loadmore" aria-live="polite">
+                {loadingMore ? (
+                  <span>◌ 正在加载更多…</span>
+                ) : hasMore ? (
+                  <button
+                    type="button"
+                    className="ms-scroll-area__action-btn"
+                    onClick={() => void runLoadMore()}
+                  >
+                    ↓ 加载更多
+                  </button>
+                ) : (
+                  <span>✓ {endText}</span>
+                )}
+              </div>
+            </>
+          ) : null}
         </div>
         {hasVertical && renderScrollbar('vertical', vertical)}
         {hasHorizontal && renderScrollbar('horizontal', horizontal)}

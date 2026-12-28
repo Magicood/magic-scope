@@ -31,10 +31,11 @@
   color: var(--ms-color-fg-muted);
 }
 .ms-ptr__trigger {
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.24rem 0.62rem;
+  padding: 0.24rem 0.68rem;
   border: 1px solid var(--ms-color-border-strong);
   border-radius: var(--ms-radius-full);
   background: var(--ms-color-surface-raised);
@@ -42,6 +43,7 @@
   font: inherit;
   font-size: 0.74rem;
   font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
   transition: border-color var(--ms-dur-fast) var(--ms-ease-standard);
 }
@@ -135,6 +137,7 @@
   color: var(--ms-color-fg-subtle);
 }
 .ms-inf__btn {
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -146,6 +149,7 @@
   font: inherit;
   font-size: 0.78rem;
   font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
   transition:
     border-color var(--ms-dur-fast) var(--ms-ease-standard),
@@ -316,6 +320,7 @@
   gap: 0.4rem;
 }
 .ms-notif__tool-btn {
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
@@ -327,6 +332,7 @@
   font: inherit;
   font-size: 0.75rem;
   font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
 }
 .ms-notif__tool-btn[data-active] {
@@ -342,6 +348,7 @@
   border-block-end: 1px solid var(--ms-color-border);
 }
 .ms-notif__tab {
+  flex: 0 0 auto;
   padding: 0.28rem 0.68rem;
   border: 1px solid transparent;
   border-radius: var(--ms-radius-full);
@@ -350,6 +357,7 @@
   font: inherit;
   font-size: 0.78rem;
   font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
 }
 .ms-notif__tab[data-active] {
@@ -430,6 +438,7 @@
   gap: 0.35rem;
 }
 .ms-notif__mini-btn {
+  flex: 0 0 auto;
   padding: 0.22rem 0.5rem;
   border: 1px solid var(--ms-color-border);
   border-radius: var(--ms-radius-sm);
@@ -437,6 +446,7 @@
   color: var(--ms-color-fg);
   font: inherit;
   font-size: 0.72rem;
+  white-space: nowrap;
   cursor: pointer;
 }
 .ms-notif__empty {
@@ -583,6 +593,7 @@
   gap: 0.4rem;
 }
 .ms-chat__chip {
+  flex: 0 0 auto;
   padding: 0.28rem 0.68rem;
   border: 1px solid var(--ms-color-border-strong);
   border-radius: var(--ms-radius-full);
@@ -591,6 +602,7 @@
   font: inherit;
   font-size: 0.75rem;
   font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
 }
 .ms-chat__chip--primary {
@@ -634,6 +646,7 @@
   font: inherit;
   font-size: 0.82rem;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
 }
 .ms-chat__send:disabled {
@@ -693,6 +706,7 @@
   font-size: 0.82rem;
 }
 .ms-filterbar__btn {
+  flex: 0 0 auto;
   padding: 0.42rem 0.75rem;
   border: 1px solid var(--ms-color-border-strong);
   border-radius: var(--ms-radius-md);
@@ -701,6 +715,7 @@
   font: inherit;
   font-size: 0.8rem;
   font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
 }
 .ms-filterbar__btn[data-active] {
@@ -720,6 +735,7 @@
   gap: 0.4rem;
 }
 .ms-filterbar__tag {
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -730,6 +746,7 @@
   color: var(--ms-color-fg);
   font: inherit;
   font-size: 0.74rem;
+  white-space: nowrap;
   cursor: pointer;
 }
 .ms-filterbar__views {
@@ -741,6 +758,7 @@
   border-block-start: 1px solid var(--ms-color-border);
 }
 .ms-filterbar__view-pill {
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -751,6 +769,7 @@
   color: var(--ms-color-fg-muted);
   font: inherit;
   font-size: 0.74rem;
+  white-space: nowrap;
   cursor: pointer;
 }
 @media (hover: hover) {
@@ -793,6 +812,7 @@
   gap: 0.35rem;
 }
 .ms-org__ctrl-btn {
+  flex: 0 0 auto;
   padding: 0.24rem 0.56rem;
   border: 1px solid var(--ms-color-border-strong);
   border-radius: var(--ms-radius-sm);
@@ -800,6 +820,7 @@
   color: var(--ms-color-fg);
   font: inherit;
   font-size: 0.75rem;
+  white-space: nowrap;
   cursor: pointer;
 }
 .ms-org__canvas {
@@ -884,6 +905,7 @@
   color: var(--ms-color-fg-subtle);
 }
 .ms-org__toggle {
+  flex: 0 0 auto;
   margin-block-start: 0.35rem;
   padding: 0.12rem 0.5rem;
   border: 1px solid var(--ms-color-border-strong);
@@ -892,6 +914,7 @@
   color: var(--ms-color-fg-muted);
   font: inherit;
   font-size: 0.68rem;
+  white-space: nowrap;
   cursor: pointer;
 }
 .ms-org__children {

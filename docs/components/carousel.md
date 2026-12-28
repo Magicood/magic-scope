@@ -19,7 +19,7 @@ a11y 到位:root role=region + aria-roledescription=carousel,非活动 slide 隐
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `children` * | `ReactNode` | — | 每个 child 即一屏 slide。 |
-| `effect` | `"slide" \| "fade"` | `slide` | 切换效果:横向 / 纵向滑动 slide,或淡入淡出 fade。默认 slide。 |
+| `effect` | `"fade" \| "slide"` | `slide` | 切换效果:横向 / 纵向滑动 slide,或淡入淡出 fade。默认 slide。 |
 | `loop` | `boolean` | `true` | 是否环绕循环(到末尾再下一张回首张)。默认 true。 |
 | `vertical` | `boolean` | `false` | 纵向轮播(slide 效果下沿 Y 轴位移;箭头 / 拖拽改纵向)。默认 false。 |
 | `autoplay` | `CarouselAutoplay` | `false` | 自动播放。`true` 用默认 5000ms;对象可设 `{ interval, pauseOnHover }`。默认关闭。<br>reduced-motion / data-ms-motion=off 下强制不自动播放。 |

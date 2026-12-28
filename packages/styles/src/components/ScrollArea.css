@@ -140,3 +140,62 @@
 [data-ms-motion="off"] .ms-scroll-area__thumb {
   transition: none;
 }
+
+/* —— ScrollArea 内置下拉刷新 & 上拉加载更多槽位 —— */
+.ms-scroll-area__refresh {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  overflow: hidden;
+  background: color-mix(
+    in oklch,
+    var(--ms-c, var(--ms-color-primary)) 8%,
+    var(--ms-color-surface-sunken)
+  );
+  color: var(--ms-color-fg-muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+  transition: block-size var(--ms-dur-fast) var(--ms-ease-out);
+}
+.ms-scroll-area__refresh-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.36rem 0.75rem;
+  border-block-end: 1px solid var(--ms-color-border);
+  background: var(--ms-color-surface-sunken);
+  font-size: 0.74rem;
+  color: var(--ms-color-fg-muted);
+}
+.ms-scroll-area__action-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.62rem;
+  border: 1px solid var(--ms-color-border-strong);
+  border-radius: var(--ms-radius-full);
+  background: var(--ms-color-surface-raised);
+  color: var(--ms-color-fg);
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ms-scroll-area__loadmore {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.65rem 0.75rem;
+  border-block-start: 1px dashed var(--ms-color-border);
+  font-size: 0.78rem;
+  color: var(--ms-color-fg-muted);
+}
+.ms-scroll-area__sentinel {
+  block-size: 2px;
+  inline-size: 100%;
+}

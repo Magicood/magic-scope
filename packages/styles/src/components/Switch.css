@@ -77,9 +77,13 @@
     inset 0 1px 0 var(--ms-specular),
     var(--ms-shadow-xs);
   transition:
-    transform var(--ms-dur-base) var(--ms-ease-emphasized),
+    transform var(--ms-dur-base) cubic-bezier(0.22, 1.32, 0.36, 1),
+    inline-size var(--ms-dur-fast) var(--ms-ease-standard),
     background-color var(--ms-dur-base) var(--ms-ease-standard),
     box-shadow var(--ms-dur-base) var(--ms-ease-standard);
+}
+.ms-switch:active .ms-switch__input:not(:disabled) + .ms-switch__track .ms-switch__thumb {
+  inline-size: calc(var(--ms-switch-thumb) * (1 + 0.18 * var(--ms-motion-scale, 1)));
 }
 
 /* —— 右侧文字:可收缩,超长省略号,绝不撑破 —— */

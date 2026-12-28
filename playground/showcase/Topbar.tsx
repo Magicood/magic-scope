@@ -85,13 +85,6 @@ export function Topbar({ activeId, query, onQuery, onOpenCommand, onOpenAi }: To
         </a>
         <a
           className="sc-topbar__pill"
-          href="#/~motion"
-          data-active={activeId === '~motion' ? '' : undefined}
-        >
-          动效
-        </a>
-        <a
-          className="sc-topbar__pill"
           href="#/~theme"
           data-active={activeId === '~theme' ? '' : undefined}
         >

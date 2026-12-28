@@ -111,7 +111,7 @@ export function StorefrontView({ family, scheme, onSelectFamily }: StorefrontVie
   const renderProductCard = (product: StudioProduct) => {
     const isFav = store.favorites.has(product.id);
     return (
-      <Card key={product.id} variant="elevated" interactive className="lm-eq-card">
+      <Card key={product.id} variant="elevated" interactive spotlight className="lm-eq-card">
         <div className="lm-card-body">
           <div className="lm-art-frame">
             <ProductArt variant={product.artVariant} />
@@ -185,6 +185,7 @@ export function StorefrontView({ family, scheme, onSelectFamily }: StorefrontVie
                 variant="solid"
                 tone="primary"
                 size="lg"
+                shine
                 onClick={() => {
                   window.location.hash = '#/studio';
                 }}

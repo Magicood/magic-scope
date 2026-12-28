@@ -19,6 +19,8 @@ export const meta: ComponentMeta = {
       ],
     },
     { type: 'boolean', prop: 'interactive', label: '可交互 interactive', default: false },
+    { type: 'boolean', prop: 'spotlight', label: '指针聚光灯 spotlight', default: false },
+    { type: 'boolean', prop: 'tilt', label: '3D 光学微倾 tilt', default: false },
   ],
   spread: 'div',
 };

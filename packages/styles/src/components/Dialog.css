@@ -10,10 +10,10 @@
   max-block-size: var(--ms-viewport-h);
   color: var(--ms-color-fg);
   opacity: 0;
-  transform: translateY(8px) scale(0.97);
+  transform: translateY(14px) scale(0.95);
   transition:
     opacity var(--ms-dur-base) var(--ms-ease-standard),
-    transform var(--ms-dur-base) var(--ms-ease-emphasized),
+    transform var(--ms-dur-base) cubic-bezier(0.22, 1.24, 0.36, 1),
     overlay var(--ms-dur-base) allow-discrete,
     display var(--ms-dur-base) allow-discrete;
 }
@@ -27,7 +27,7 @@
 @starting-style {
   .ms-dialog[open] {
     opacity: 0;
-    transform: translateY(8px) scale(0.97);
+    transform: translateY(14px) scale(0.95);
   }
 }
 

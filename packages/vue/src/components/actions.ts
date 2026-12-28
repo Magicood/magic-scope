@@ -20,6 +20,8 @@ export const Button = defineComponent({
     iconOnly: { type: Boolean, default: false },
     fullWidth: { type: Boolean, default: false },
     glow: { type: String as PropType<ButtonGlow>, default: 'auto' },
+    ripple: { type: Boolean, default: true },
+    shine: { type: Boolean, default: false },
     disabled: { type: Boolean, default: false },
     type: { type: String as PropType<'button' | 'submit' | 'reset'>, default: 'button' },
   },
@@ -35,6 +37,8 @@ export const Button = defineComponent({
         props.fullWidth && 'ms-button--full',
         props.loading && 'ms-button--loading',
         props.glow !== 'auto' && `ms-button--glow-${props.glow}`,
+        props.ripple && props.variant !== 'link' && 'ms-button--ripple',
+        props.shine && 'ms-button--shine',
       );
       return h(
         'button',
@@ -44,6 +48,18 @@ export const Button = defineComponent({
           disabled: props.disabled || props.loading,
           'aria-busy': props.loading || undefined,
           class: [classes, attrs.class],
+          onPointerdown: (e: PointerEvent) => {
+            if (!props.ripple || props.variant === 'link' || props.disabled || props.loading)
+              return;
+            const el = e.currentTarget as HTMLElement | null;
+            if (!el) return;
+            const rect = el.getBoundingClientRect();
+            el.style.setProperty('--ms-rx', `${(e.clientX - rect.left).toFixed(0)}px`);
+            el.style.setProperty('--ms-ry', `${(e.clientY - rect.top).toFixed(0)}px`);
+            delete el.dataset.msRippling;
+            void el.offsetWidth;
+            el.dataset.msRippling = '';
+          },
         },
         [
           props.loading ? h('span', { class: 'ms-button__spinner', 'aria-hidden': 'true' }) : null,

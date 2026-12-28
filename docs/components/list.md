@@ -27,9 +27,15 @@
 | `classNames` | `ListClassNames` | — | 关键子部件 className 注入。 |
 | `markerNode` | `ReactNode` | — | 自定义标记节点(由 List 在 marker 为 ReactNode 时注入;也可单项覆盖)。 |
 | `markerClassName` | `string` | — | 自定义标记容器 className(由 List 的 classNames.marker 注入)。 |
+| `leftActions` | `readonly SwipeActionItem[]` | — | 左侧滑动操作项：传入后该列表项自动具备向右拖拽露出操作栏的能力。 |
+| `rightActions` | `readonly SwipeActionItem[]` | — | 右侧滑动操作项：传入后该列表项自动具备向左拖拽露出操作栏的能力。 |
 | `...props` | `ComponentPropsWithoutRef<'ul'>` | — | 透传原生 ul 属性(className / style / aria-&#42; / 事件等)。 |
 
 ## 事件 Events
+
+| 事件 | 签名 | 说明 |
+| --- | --- | --- |
+| `onSwipeAction` | `(key: string) => void` | 点击左右滑动操作按钮时触发。 |
 
 此外透传原生 `<ul>` 的全部标准事件(onClick / onFocus / onKeyDown …),与自有事件按 compose 合并、互不覆盖。
 

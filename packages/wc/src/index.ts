@@ -26,6 +26,21 @@ import {
   registerBrowserElements,
 } from './components/browser';
 import {
+  MsBarcodeScannerElement,
+  MsBrowserAiProbeElement,
+  MsFileSystemExplorerElement,
+  MsGeolocationRadarElement,
+  MsIdlePresenceDetectorElement,
+  MsImageTranscoderElement,
+  MsPasskeyGuardElement,
+  MsPipWindowElement,
+  MsScreenRecorderElement,
+  MsVoiceInputElement,
+  MsWebAudioVisualizerElement,
+  MsWebGpuBenchElement,
+  registerBrowserParityElements,
+} from './components/browserParity';
+import {
   MsCryptoVaultElement,
   MsDeviceTelemetryElement,
   MsJsonInspectorElement,
@@ -108,6 +123,16 @@ import {
   MsKanbanBoardElement,
   registerScenarioElements,
 } from './components/scenarios';
+import {
+  MsCommandWorkbenchElement,
+  MsFileUploadManagerElement,
+  MsFlowCanvasElement,
+  MsGanttTimelineElement,
+  MsImageCropperElement,
+  MsRichTextComposerElement,
+  MsSplitWorkbenchElement,
+  registerScenarioParityElements,
+} from './components/scenariosParity';
 
 export const version = '0.1.0';
 
@@ -127,7 +152,9 @@ export {
   MsAlertElement,
   MsAvatarElement,
   MsBadgeElement,
+  MsBarcodeScannerElement,
   MsBreadcrumbElement,
+  MsBrowserAiProbeElement,
   MsButtonElement,
   MsButtonGroupElement,
   MsCalendarSchedulerElement,
@@ -135,6 +162,7 @@ export {
   MsCardElement,
   MsChatThreadElement,
   MsCheckboxElement,
+  MsCommandWorkbenchElement,
   MsConfigProviderElement,
   MsCopyButtonElement,
   MsCryptoVaultElement,
@@ -147,8 +175,16 @@ export {
   MsDrawerElement,
   MsEmptyElement,
   MsEyeDropperElement,
+  MsFileSystemExplorerElement,
+  MsFileUploadManagerElement,
+  MsFlowCanvasElement,
   MsFormDesignerElement,
+  MsGanttTimelineElement,
+  MsGeolocationRadarElement,
   MsHardwareBridgeElement,
+  MsIdlePresenceDetectorElement,
+  MsImageCropperElement,
+  MsImageTranscoderElement,
   MsInfiniteScrollElement,
   MsInputElement,
   MsJsonInspectorElement,
@@ -161,6 +197,8 @@ export {
   MsOpfsDriveElement,
   MsOrgChartElement,
   MsPaginationElement,
+  MsPasskeyGuardElement,
+  MsPipWindowElement,
   MsPopoverElement,
   MsProFilterBarElement,
   MsProgressElement,
@@ -170,12 +208,15 @@ export {
   MsRateElement,
   MsResultElement,
   MsRevealElement,
+  MsRichTextComposerElement,
+  MsScreenRecorderElement,
   MsSegmentedElement,
   MsSelectElement,
   MsShareButtonElement,
   MsSkeletonElement,
   MsSliderElement,
   MsSpinnerElement,
+  MsSplitWorkbenchElement,
   MsStatisticElement,
   MsStepsElement,
   MsSwipeActionElement,
@@ -188,10 +229,14 @@ export {
   MsToasterElement,
   MsToggleElement,
   MsTooltipElement,
+  MsVoiceInputElement,
   MsWakeLockElement,
+  MsWebAudioVisualizerElement,
+  MsWebGpuBenchElement,
   registerActionElements,
   registerBatch3Elements,
   registerBrowserElements,
+  registerBrowserParityElements,
   registerCompositeElements,
   registerDisplayElements,
   registerExtendedElements,
@@ -201,6 +246,7 @@ export {
   registerNavigationElements,
   registerProviderElements,
   registerScenarioElements,
+  registerScenarioParityElements,
   toast,
 };
 
@@ -214,6 +260,7 @@ export function registerAll(): void {
   registerProviderElements();
   registerExtendedElements();
   registerBrowserElements();
+  registerBrowserParityElements();
   registerScenarioElements();
   registerCompositeElements();
   registerBatch3Elements();
@@ -221,6 +268,7 @@ export function registerAll(): void {
   registerParityFormElements();
   registerParityNavDataElements();
   registerFeedCompositeElements();
+  registerScenarioParityElements();
 }
 
 declare global {
@@ -237,6 +285,7 @@ declare global {
     'ms-card': MsCardElement;
     'ms-chat-thread': MsChatThreadElement;
     'ms-checkbox': MsCheckboxElement;
+    'ms-command-workbench': MsCommandWorkbenchElement;
     'ms-config-provider': MsConfigProviderElement;
     'ms-copy-button': MsCopyButtonElement;
     'ms-crypto-vault': MsCryptoVaultElement;
@@ -249,8 +298,12 @@ declare global {
     'ms-drawer': MsDrawerElement;
     'ms-empty': MsEmptyElement;
     'ms-eye-dropper': MsEyeDropperElement;
+    'ms-file-upload-manager': MsFileUploadManagerElement;
+    'ms-flow-canvas': MsFlowCanvasElement;
     'ms-form-designer': MsFormDesignerElement;
+    'ms-gantt-timeline': MsGanttTimelineElement;
     'ms-hardware-bridge': MsHardwareBridgeElement;
+    'ms-image-cropper': MsImageCropperElement;
     'ms-infinite-scroll': MsInfiniteScrollElement;
     'ms-input': MsInputElement;
     'ms-json-inspector': MsJsonInspectorElement;
@@ -272,12 +325,14 @@ declare global {
     'ms-rate': MsRateElement;
     'ms-result': MsResultElement;
     'ms-reveal': MsRevealElement;
+    'ms-rich-text-composer': MsRichTextComposerElement;
     'ms-segmented': MsSegmentedElement;
     'ms-select': MsSelectElement;
     'ms-share-button': MsShareButtonElement;
     'ms-skeleton': MsSkeletonElement;
     'ms-slider': MsSliderElement;
     'ms-spinner': MsSpinnerElement;
+    'ms-split-workbench': MsSplitWorkbenchElement;
     'ms-statistic': MsStatisticElement;
     'ms-steps': MsStepsElement;
     'ms-swipe-action': MsSwipeActionElement;
@@ -291,5 +346,17 @@ declare global {
     'ms-toggle': MsToggleElement;
     'ms-tooltip': MsTooltipElement;
     'ms-wake-lock': MsWakeLockElement;
+    'ms-audio-visualizer': MsWebAudioVisualizerElement;
+    'ms-barcode-scanner': MsBarcodeScannerElement;
+    'ms-browser-ai-probe': MsBrowserAiProbeElement;
+    'ms-filesystem-explorer': MsFileSystemExplorerElement;
+    'ms-geolocation-radar': MsGeolocationRadarElement;
+    'ms-idle-detector': MsIdlePresenceDetectorElement;
+    'ms-image-transcoder': MsImageTranscoderElement;
+    'ms-passkey-guard': MsPasskeyGuardElement;
+    'ms-pip-window': MsPipWindowElement;
+    'ms-screen-recorder': MsScreenRecorderElement;
+    'ms-voice-input': MsVoiceInputElement;
+    'ms-webgpu-bench': MsWebGpuBenchElement;
   }
 }
