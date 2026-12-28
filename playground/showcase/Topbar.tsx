@@ -85,6 +85,13 @@ export function Topbar({ activeId, query, onQuery, onOpenCommand, onOpenAi }: To
         </a>
         <a
           className="sc-topbar__pill"
+          href="#/~motion"
+          data-active={activeId === '~motion' ? '' : undefined}
+        >
+          动效
+        </a>
+        <a
+          className="sc-topbar__pill"
           href="#/~theme"
           data-active={activeId === '~theme' ? '' : undefined}
         >
@@ -140,7 +147,12 @@ export function Topbar({ activeId, query, onQuery, onOpenCommand, onOpenAi }: To
         <button
           type="button"
           className="sc-theme-toggle"
-          onClick={() => withViewTransition(() => setPrefs({ scheme: nextScheme }))}
+          onClick={(e) =>
+            withViewTransition(() => setPrefs({ scheme: nextScheme }), {
+              x: e.clientX,
+              y: e.clientY,
+            })
+          }
           title={prefs.scheme === 'dark' ? '切换为亮色模式' : '切换为暗色模式'}
           aria-label={prefs.scheme === 'dark' ? '切换为亮色模式' : '切换为暗色模式'}
         >

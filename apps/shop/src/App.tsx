@@ -1,30 +1,29 @@
 import type { CommandWorkbenchItem } from '@magic-scope/core';
 import { Badge, Button, Drawer, Empty, Toaster, toast } from '@magic-scope/react';
-import { CommandWorkbench } from '@magic-scope/react/scenarios';
+import { CommandWorkbench, NotificationCenter } from '@magic-scope/react/scenarios';
 import { setTheme, withViewTransition } from '@magic-scope/tokens';
 import { presetFamilies } from '@magic-scope/tokens/themes';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ProductArt } from './components/ProductArt';
-import { STUDIO_PRODUCTS, type StudioProduct } from './data/luminaData';
-import { type CartEntry, CheckoutView } from './pages/CheckoutView';
+import { CheckoutView } from './pages/CheckoutView';
 import { CreativeStudioView } from './pages/CreativeStudioView';
 import { MerchantAdminView } from './pages/MerchantAdminView';
 import { StorefrontView } from './pages/StorefrontView';
+import { LuminaStoreProvider, useLuminaStore } from './store/luminaStore';
 
 function readHash(): string {
   const raw = window.location.hash.replace(/^#/, '');
   return raw.startsWith('/') ? raw : '/';
 }
 
-export function App() {
+function LuminaAppInner() {
+  const store = useLuminaStore();
   const [route, setRoute] = useState<string>(readHash);
   const [family, setFamily] = useState<string>('solar');
   const [scheme, setScheme] = useState<'light' | 'dark'>('light');
   const [cartOpen, setCartOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
-  const [cart, setCart] = useState<CartEntry[]>([
-    { product: STUDIO_PRODUCTS[0] as StudioProduct, qty: 1 },
-  ]);
 
   useEffect(() => {
     const onHash = () => {
@@ -35,27 +34,17 @@ export function App() {
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
-  const switchTheme = useCallback((nextFamily: string, nextScheme: 'light' | 'dark') => {
-    setFamily(nextFamily);
-    setScheme(nextScheme);
-    withViewTransition(() => setTheme(nextFamily, nextScheme));
-  }, []);
+  const switchTheme = useCallback(
+    (nextFamily: string, nextScheme: 'light' | 'dark', origin?: { x: number; y: number }) => {
+      setFamily(nextFamily);
+      setScheme(nextScheme);
+      withViewTransition(() => setTheme(nextFamily, nextScheme), origin);
+    },
+    [],
+  );
 
-  const handleAddToCart = (product: StudioProduct) => {
-    setCart((prev) => {
-      const hit = prev.find((item) => item.product.id === product.id);
-      if (hit) {
-        return prev.map((item) =>
-          item.product.id === product.id ? { ...item, qty: item.qty + 1 } : item,
-        );
-      }
-      return [...prev, { product, qty: 1 }];
-    });
-    toast.success(`已将「${product.name}」加入购物袋`);
-  };
-
-  const totalCount = cart.reduce((s, item) => s + item.qty, 0);
-  const totalPrice = cart.reduce((s, item) => s + item.product.price * item.qty, 0);
+  const totalCount = store.cart.reduce((s, item) => s + item.qty, 0);
+  const totalPrice = store.cart.reduce((s, item) => s + item.product.price * item.qty, 0);
 
   const commandItems = useMemo<CommandWorkbenchItem[]>(() => {
     const go = (hash: string) => {
@@ -66,28 +55,28 @@ export function App() {
         id: 'go-store',
         label: '买家精选造物馆',
         group: '站点页面',
-        description: '浏览声学、外设与数字资产商品，吸色定制配色',
+        description: 'ProFilterBar + Masonry 瀑布流 + 下拉刷新 + AI 导购',
         onSelect: () => go('#/'),
       },
       {
         id: 'go-studio',
         label: '浏览器创意定制工坊',
         group: '站点页面',
-        description: '键帽图案裁剪、WebP 离屏转码、Web Audio 试听、OPFS 草稿盘',
+        description: '键帽图案裁剪绑定购物袋、WebP 离屏转码、Web Audio 试听',
         onSelect: () => go('#/studio'),
       },
       {
         id: 'go-checkout',
-        label: '极速结算与履约追踪',
+        label: '极速结算与跨页物流追踪',
         group: '站点页面',
-        description: 'Passkey 无密支付演示、PinInput 与物流 Timeline',
+        description: '真实扣减库存并同步写入商家后台与履约看板',
         onSelect: () => go('#/checkout'),
       },
       {
         id: 'go-admin',
         label: '商家运营与履约中台 (/admin)',
         group: '站点页面',
-        description: '5,000 笔订单 DataGrid、履约 Kanban、发售排期与大促规则 Diff',
+        description: '5,000+ 订单规则联动网格、履约看板、组织树与通知中心',
         onSelect: () => go('#/admin'),
       },
       {
@@ -98,7 +87,7 @@ export function App() {
       },
       {
         id: 'switch-family',
-        label: '切换 OKLCH 主题配色家族…',
+        label: '切换 OKLCH 主题配色家族（14 家族）…',
         group: '主题外观',
         children: presetFamilies.map((f) => ({
           id: `shop-fam-${f.name}`,
@@ -152,11 +141,25 @@ export function App() {
             <span>⌘K</span>
           </button>
 
+          <button type="button" className="lm-pill-btn" onClick={() => setNotifOpen(true)}>
+            <span>消息</span>
+            {store.unreadNotifCount > 0 ? (
+              <Badge size="sm" tone="danger" variant="solid">
+                {store.unreadNotifCount}
+              </Badge>
+            ) : null}
+          </button>
+
           <button
             type="button"
             className="lm-icon-btn"
             aria-label={scheme === 'dark' ? '切换亮色模式' : '切换暗色模式'}
-            onClick={() => switchTheme(family, scheme === 'dark' ? 'light' : 'dark')}
+            onClick={(e) =>
+              switchTheme(family, scheme === 'dark' ? 'light' : 'dark', {
+                x: e.clientX,
+                y: e.clientY,
+              })
+            }
           >
             {scheme === 'dark' ? '☀' : '☾'}
           </button>
@@ -173,11 +176,15 @@ export function App() {
       {route.startsWith('/studio') ? (
         <CreativeStudioView />
       ) : route.startsWith('/checkout') ? (
-        <CheckoutView cart={cart} onClearCart={() => setCart([])} />
+        <CheckoutView />
       ) : route.startsWith('/admin') ? (
         <MerchantAdminView />
       ) : (
-        <StorefrontView scheme={scheme} onAddToCart={handleAddToCart} />
+        <StorefrontView
+          family={family}
+          scheme={scheme}
+          onSelectFamily={(name) => setFamily(name)}
+        />
       )}
 
       <footer className="lm-footer">
@@ -199,28 +206,38 @@ export function App() {
 
       <Drawer open={cartOpen} onClose={() => setCartOpen(false)} title="我的购物袋" side="end">
         <div className="lm-cart-list">
-          {cart.length === 0 ? (
+          {store.cart.length === 0 ? (
             <Empty description="购物袋还是空的，去挑选一件心仪造物吧。" />
           ) : (
             <>
-              {cart.map((item) => (
+              {store.cart.map((item) => (
                 <div key={item.product.id} className="lm-cart-row">
                   <div className="lm-cart-thumb">
-                    <ProductArt variant={item.product.artVariant} />
+                    {item.customArtUrl ? (
+                      <img
+                        src={item.customArtUrl}
+                        alt="定制裁剪预览"
+                        style={{ inlineSize: '100%', blockSize: '100%', objectFit: 'cover' }}
+                      />
+                    ) : (
+                      <ProductArt variant={item.product.artVariant} />
+                    )}
                   </div>
                   <div>
                     <strong style={{ fontSize: '0.86rem' }}>{item.product.name}</strong>
                     <div className="lm-muted">
                       ¥{item.product.price.toLocaleString()} × {item.qty}
+                      {item.customArtUrl ? ' · 已绑定定制裁剪图' : ''}
                     </div>
                   </div>
                   <Button
                     variant="ghost"
                     size="sm"
                     tone="danger"
-                    onClick={() =>
-                      setCart((prev) => prev.filter((x) => x.product.id !== item.product.id))
-                    }
+                    onClick={() => {
+                      store.removeFromCart(item.product.id);
+                      toast.info(`已移出 ${item.product.name}`);
+                    }}
                   >
                     移除
                   </Button>
@@ -242,15 +259,41 @@ export function App() {
                   window.location.hash = '#/checkout';
                 }}
               >
-                去结算（支持 Passkey 演示）→
+                去结算（真扣库存 + 写入商家后台）→
               </Button>
             </>
           )}
         </div>
       </Drawer>
 
+      <Drawer
+        open={notifOpen}
+        onClose={() => setNotifOpen(false)}
+        title="商家与订单消息中心"
+        side="end"
+      >
+        <NotificationCenter
+          items={store.notifications}
+          onMarkRead={store.markNotifRead}
+          onMarkAllRead={store.markAllNotifRead}
+          onDelete={store.deleteNotif}
+          onAction={() => {
+            setNotifOpen(false);
+            window.location.hash = '#/admin';
+          }}
+        />
+      </Drawer>
+
       <CommandWorkbench open={cmdOpen} onOpenChange={setCmdOpen} items={commandItems} />
       <Toaster position="bottom-end" max={4} />
     </div>
+  );
+}
+
+export function App() {
+  return (
+    <LuminaStoreProvider>
+      <LuminaAppInner />
+    </LuminaStoreProvider>
   );
 }

@@ -13,46 +13,38 @@ import {
 } from '@magic-scope/react';
 import { PasskeyGuard } from '@magic-scope/react/browser';
 import { useState } from 'react';
-import type { StudioProduct } from '../data/luminaData';
+import { useLuminaStore } from '../store/luminaStore';
 
-export interface CartEntry {
-  product: StudioProduct;
-  qty: number;
-}
-
-export interface CheckoutViewProps {
-  cart: CartEntry[];
-  onClearCart: () => void;
-}
-
-export function CheckoutView({ cart, onClearCart }: CheckoutViewProps) {
-  const [step, setStep] = useState(0);
+export function CheckoutView() {
+  const store = useLuminaStore();
+  const [step, setStep] = useState(store.activeOrder ? 2 : 0);
   const [recipient, setRecipient] = useState('林知夏');
-  const [address, setAddress] = useState('上海市徐汇区极光创意园 A 座 1204');
+  const [city, setCity] = useState('上海');
+  const [address, setAddress] = useState('徐汇区极光创意园 A 座 1204');
   const [pin, setPin] = useState('');
-  const [orderId, setOrderId] = useState('');
 
-  const subtotal = cart.reduce((sum, item) => sum + item.product.price * item.qty, 0);
+  const subtotal = store.cart.reduce((sum, item) => sum + item.product.price * item.qty, 0);
   const shipping = subtotal >= 399 || subtotal === 0 ? 0 : 18;
   const total = subtotal + shipping;
 
   const completeOrder = () => {
-    const id = `ORD-2026${String(Math.floor(1000 + Math.random() * 9000))}`;
-    setOrderId(id);
-    onClearCart();
+    const created = store.placeRealOrder(recipient, city, address);
     setStep(2);
-    toast.success(`订单 ${id} 已完成模拟结算并进入履约队列`);
+    toast.success(`订单 ${created.id} 已真实写入商家订单表第 1 行、扣减库存并推送至商家通知中心！`);
   };
+
+  const statusOrder = ['待打包', '定制中', '运输中', '已签收'];
+  const currentStatus = store.activeOrder?.status ?? '定制中';
+  const statusIdx = Math.max(0, statusOrder.indexOf(currentStatus));
 
   return (
     <main className="lm-main">
       <header className="lm-section-head">
         <div>
-          <h1 className="lm-section-title">极速结算与履约追踪</h1>
+          <h1 className="lm-section-title">极速结算 & 商家跨页实时履约追踪</h1>
           <p className="lm-muted">
-            结合 <code>Steps</code>、<code>PinInput</code>、<code>PasskeyGuard</code>（WebAuthn
-            生物认证）与 <code>Timeline</code>{' '}
-            演示现代电商无密结算体验（纯前端演示，不产生真实扣款）。
+            下单后会真实扣减商品库存、在 <code>#/admin</code>{' '}
+            订单网格首行新增记录并写入履约看板；商家在后台推进履约后，本页物流时间轴实时同步更新！
           </p>
         </div>
         <Button
@@ -68,50 +60,71 @@ export function CheckoutView({ cart, onClearCart }: CheckoutViewProps) {
       <Steps
         current={step}
         items={[
-          { title: '确认收货与清单', description: '核对商品与运费' },
+          { title: '确认收货与定制稿', description: '核对商品与库存' },
           { title: '安全校验 / Passkey', description: '指纹或 6 位确认码' },
-          { title: '进入履约追踪', description: '实时查看制版与空运节点' },
+          { title: '实时履约追踪', description: '与商家中台双向同步' },
         ]}
       />
 
       {step === 0 && (
-        <div className="lm-split-2">
+        <div className="lm-balanced-2">
           <Card variant="elevated">
-            <div className="lm-card-body">
+            <div className="lm-card-body lm-card-body--compact">
               <h3 className="lm-title-sm">收货人信息</h3>
               <Input
                 value={recipient}
                 onChange={(e) => setRecipient(e.target.value)}
                 placeholder="收货人姓名"
               />
+              <Input value={city} onChange={(e) => setCity(e.target.value)} placeholder="城市" />
               <Input
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 placeholder="详细收货地址"
               />
-              <Alert variant="success" title="包邮权益已生效">
-                订单满 ¥399 享顺丰航空次日达免运费；数字资产包付款后即时解锁下载。
+              <Alert variant="success" title="包邮与真实库存联动已就绪">
+                提交后将扣减实时库存并立即通知商家中台履约队列。
               </Alert>
             </div>
           </Card>
 
           <Card variant="elevated">
-            <div className="lm-card-body">
-              <h3 className="lm-title-sm">订单摘要（{cart.length} 种商品）</h3>
-              {cart.length === 0 ? (
+            <div className="lm-card-body lm-card-body--compact">
+              <h3 className="lm-title-sm">订单摘要（{store.cart.length} 种商品）</h3>
+              {store.cart.length === 0 ? (
                 <p className="lm-muted">
-                  购物袋为空，你也可以直接点击下方演示按钮体验后续结算与追踪流程。
+                  购物袋为空，直接点击下方按钮将以默认主推商品「Prism-8
+                  桌面微合成器」演示真实下单闭环。
                 </p>
               ) : (
-                cart.map((item) => (
+                store.cart.map((item) => (
                   <div
                     key={item.product.id}
                     className="lm-row"
                     style={{ justifyContent: 'space-between' }}
                   >
-                    <span>
-                      {item.product.name} × {item.qty}
-                    </span>
+                    <div className="lm-row">
+                      {item.customArtUrl ? (
+                        <img
+                          src={item.customArtUrl}
+                          alt="定制预览"
+                          style={{
+                            inlineSize: '28px',
+                            blockSize: '28px',
+                            borderRadius: '4px',
+                            objectFit: 'cover',
+                          }}
+                        />
+                      ) : null}
+                      <span>
+                        {item.product.name} × {item.qty}
+                      </span>
+                      {item.customArtUrl ? (
+                        <Badge size="sm" tone="accent">
+                          含定制裁剪图
+                        </Badge>
+                      ) : null}
+                    </div>
                     <span className="lm-price">
                       ¥{(item.product.price * item.qty).toLocaleString()}
                     </span>
@@ -131,22 +144,22 @@ export function CheckoutView({ cart, onClearCart }: CheckoutViewProps) {
       )}
 
       {step === 1 && (
-        <div className="lm-split-2">
+        <div className="lm-balanced-2">
           <PasskeyGuard />
           <Card variant="elevated">
-            <div className="lm-card-body">
+            <div className="lm-card-body lm-card-body--compact">
               <Badge tone="primary" variant="soft">
                 或输入任意 6 位演示确认码
               </Badge>
               <h3 className="lm-title-sm">安全确认码（PinInput）</h3>
-              <p className="lm-muted">输入任意 6 位数字即可完成模拟支付并生成履约追踪时间轴：</p>
+              <p className="lm-muted">点击确认下单后，商家后台将立即收到新订单与未读告警：</p>
               <PinInput length={6} value={pin} onChange={setPin} />
               <div className="lm-row">
                 <Button variant="outline" onClick={() => setStep(0)}>
                   上一步
                 </Button>
                 <Button variant="solid" tone="primary" onClick={completeOrder}>
-                  确认完成演示下单
+                  确认下单并推送至商家后台
                 </Button>
               </div>
             </div>
@@ -155,11 +168,11 @@ export function CheckoutView({ cart, onClearCart }: CheckoutViewProps) {
       )}
 
       {step === 2 && (
-        <div className="lm-split-2">
+        <div className="lm-balanced-2">
           <Result
             status="success"
-            title={`演示订单 ${orderId || 'ORD-20268801'} 下单成功`}
-            subtitle={`收货人：${recipient} · ${address}`}
+            title={`实时订单 ${store.activeOrder?.id ?? 'ORD-20268801'} 已进入履约`}
+            subtitle={`收货人：${store.activeOrder?.customer ?? recipient} · 当前履约态：「${currentStatus}」`}
             extra={
               <div className="lm-row">
                 <Button
@@ -169,34 +182,46 @@ export function CheckoutView({ cart, onClearCart }: CheckoutViewProps) {
                     window.location.hash = '#/admin';
                   }}
                 >
-                  去商家后台看履约看板 →
+                  去商家后台推进此订单履约 →
                 </Button>
                 <Button variant="outline" onClick={() => setStep(0)}>
-                  再来一单
+                  继续下一单
                 </Button>
               </div>
             }
           />
           <Card variant="elevated">
-            <div className="lm-card-body">
-              <h3 className="lm-title-sm">实时履约追踪（Timeline）</h3>
+            <div className="lm-card-body lm-card-body--compact">
+              <div className="lm-card-meta">
+                <h3 className="lm-title-sm">跨页同步履约时间轴（Timeline）</h3>
+                <Badge tone={statusIdx >= 3 ? 'success' : 'primary'} variant="solid">
+                  {currentStatus}
+                </Badge>
+              </div>
               <Timeline>
-                <TimelineItem title="支付校验通过（WebAuthn / Pin）" time="刚刚" variant="success">
-                  订单已写入履约队列，数字资产授权同步解锁。
+                <TimelineItem title="订单已支付并扣减库存" time="已完成" variant="success">
+                  已写入商家 5,000+ 订单 DataGrid 首行与履约看板「定制排产中」。
                 </TimelineItem>
                 <TimelineItem
-                  title="定制图案热升华 / 激光刻字排产"
-                  time="预计 +2h"
-                  variant="primary"
+                  title="定制排产 / 声学质检"
+                  time={statusIdx >= 1 ? '已完成/进行中' : '等待排产'}
+                  variant={statusIdx >= 1 ? 'success' : 'primary'}
                 >
-                  自动读取你在创意工坊导出的 1:1 WebP 定制稿。
+                  {store.activeOrder?.note ?? '按标准礼盒与防伪码标准出库'}
                 </TimelineItem>
                 <TimelineItem
-                  title="声学/外观全检并贴溯源二维码"
-                  time="预计明日 09:00"
-                  variant="info"
+                  title="顺丰空运发出"
+                  time={statusIdx >= 2 ? '已揽收在途' : '待出库'}
+                  variant={statusIdx >= 2 ? 'success' : 'info'}
                 >
-                  收货后可用本站 BarcodeScanner 扫码验真。
+                  前往商家后台点击「推进履约阶段」即可看到此节点即时变绿！
+                </TimelineItem>
+                <TimelineItem
+                  title="买家签收完结"
+                  time={statusIdx >= 3 ? '已签收' : '待签收'}
+                  variant={statusIdx >= 3 ? 'success' : 'neutral'}
+                >
+                  收货后可使用创意工坊 BarcodeScanner 扫码验真。
                 </TimelineItem>
               </Timeline>
             </div>

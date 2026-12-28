@@ -955,8 +955,8 @@
 /* —— 预设画廊 —— */
 .sc-swatches {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
-  gap: 0.85rem;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.75rem;
 }
 .sc-swatch {
   display: grid;
@@ -1985,4 +1985,393 @@
   font-family: var(--ms-font-mono);
   font-size: 0.75rem;
   color: var(--ms-color-fg-muted);
+}
+
+/* —— 动效实验室 & 主题自定义工坊 —— */
+.sc-motion-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-block-start: 1.1rem;
+}
+
+.sc-motion-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0.9rem;
+  padding: 1rem 1.15rem;
+  margin-block-end: 1.15rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-lg);
+  background: var(--ms-color-surface);
+}
+
+.sc-motion-ctrl {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.sc-motion-ctrl__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--ms-color-fg-muted);
+}
+
+.sc-motion-ctrl__top code {
+  font-family: var(--ms-font-mono);
+  font-size: 0.76rem;
+  color: var(--ms-color-primary);
+}
+
+.sc-motion-eases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.sc-motion-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+  gap: 0.85rem;
+}
+
+.sc-motion-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-block-size: 9.5rem;
+  padding: 0.9rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-lg);
+  background: var(--ms-color-surface);
+  overflow: hidden;
+}
+
+.sc-motion-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.sc-motion-card__cat {
+  display: block;
+  font-family: var(--ms-font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.05em;
+  color: var(--ms-color-fg-subtle);
+}
+
+.sc-motion-card__label {
+  font-size: 0.82rem;
+  color: var(--ms-color-fg);
+}
+
+.sc-motion-replay {
+  flex: 0 0 auto;
+  padding: 0.22rem 0.55rem;
+  border: 1px solid var(--ms-color-border-strong);
+  border-radius: var(--ms-radius-full);
+  background: var(--ms-color-surface-raised);
+  color: var(--ms-color-fg);
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.sc-motion-replay:hover {
+  border-color: var(--ms-color-primary);
+  color: var(--ms-color-primary);
+}
+
+.sc-motion-card__stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 4.2rem;
+  padding: 0.5rem;
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-color-surface-sunken);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.sc-motion-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.48rem 0.95rem;
+  border-radius: var(--ms-radius-full);
+  background: color-mix(in oklch, var(--ms-color-primary) 18%, var(--ms-color-surface));
+  border: 1px solid color-mix(in oklch, var(--ms-color-primary) 45%, var(--ms-color-border));
+  color: var(--ms-color-fg);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.sc-wave-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  gap: 0.75rem;
+  margin-block-end: 0.9rem;
+}
+
+.sc-motion-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.75rem;
+}
+
+.sc-tilt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+
+.sc-tilt-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 1.3rem;
+  border: 1px solid var(--ms-color-border-strong);
+  border-radius: var(--ms-radius-lg);
+  background: var(--ms-color-surface);
+  box-shadow:
+    inset 0 1px 0 var(--ms-specular),
+    var(--ms-shadow-sm);
+  overflow: hidden;
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease;
+  will-change: transform;
+}
+
+.sc-tilt-card:hover {
+  border-color: var(--ms-color-primary);
+}
+
+.sc-tilt-card__spot {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in oklch, var(--ms-color-primary) 24%, transparent),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.sc-tilt-card:hover .sc-tilt-card__spot {
+  opacity: 1;
+}
+
+.sc-tilt-card__title {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--ms-color-fg);
+}
+
+.sc-tilt-card__desc {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--ms-color-fg-muted);
+}
+
+.sc-physics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.sc-physics-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.sc-physics-item {
+  padding: 0.62rem 0.8rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-color-surface-sunken);
+  font-size: 0.82rem;
+}
+
+.sc-physics-swipe-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 1rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-lg);
+  background: var(--ms-color-surface);
+}
+
+/* —— 主题自定义工坊 —— */
+.sc-customizer {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (max-width: 980px) {
+  .sc-customizer {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sc-customizer__panel,
+.sc-customizer__export {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  min-inline-size: 0;
+  padding: 1.15rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-lg);
+  background: var(--ms-color-surface);
+}
+
+.sc-customizer__colors {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  gap: 0.75rem;
+}
+
+.sc-color-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.76rem;
+  color: var(--ms-color-fg-muted);
+}
+
+.sc-color-slot__row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.sc-color-slot__row input[type="color"] {
+  inline-size: 2.2rem;
+  block-size: 2rem;
+  padding: 2px;
+  border: 1px solid var(--ms-color-border-strong);
+  border-radius: var(--ms-radius-sm);
+  background: var(--ms-color-surface-sunken);
+  cursor: pointer;
+}
+
+.sc-color-slot__row input[type="text"] {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  padding: 0.36rem 0.55rem;
+  border: 1px solid var(--ms-color-border-strong);
+  border-radius: var(--ms-radius-sm);
+  background: var(--ms-color-surface-sunken);
+  color: var(--ms-color-fg);
+  font-family: var(--ms-font-mono);
+  font-size: 0.78rem;
+}
+
+.sc-customizer__dials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.sc-customizer__glow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.sc-customizer__wcag {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.sc-wcag-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.42rem 0.75rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-color-surface-sunken);
+  font-size: 0.78rem;
+}
+
+.sc-customizer__save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.sc-customizer__save > :first-child {
+  flex: 1 1 12rem;
+}
+
+.sc-saved-themes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.sc-saved-chip {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--ms-color-border-strong);
+  border-radius: var(--ms-radius-full);
+  background: var(--ms-color-surface-sunken);
+  overflow: hidden;
+}
+
+.sc-saved-chip__apply,
+.sc-saved-chip__del {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.24rem 0.58rem;
+  border: 0;
+  background: transparent;
+  color: var(--ms-color-fg);
+  font: inherit;
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+
+.sc-saved-chip__dot {
+  inline-size: 0.62rem;
+  block-size: 0.62rem;
+  border-radius: var(--ms-radius-full);
+}
+
+.sc-export-pre {
+  margin: 0;
+  padding: 0.85rem;
+  max-block-size: 22rem;
+  overflow: auto;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-color-bg);
+  font-family: var(--ms-font-mono);
+  font-size: 0.75rem;
+  line-height: 1.55;
 }

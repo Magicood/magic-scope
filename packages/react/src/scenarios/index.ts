@@ -1,7 +1,27 @@
 export { CalendarScheduler, type CalendarSchedulerProps } from './CalendarScheduler';
 export { CommandWorkbench, type CommandWorkbenchProps } from './CommandWorkbench';
+export {
+  ChatThread,
+  type ChatThreadProps,
+  NotificationCenter,
+  type NotificationCenterProps,
+  OrgChart,
+  type OrgChartProps,
+  ProFilterBar,
+  type ProFilterBarProps,
+} from './CompositeModules';
 export { DataGrid, type DataGridProps } from './DataGrid';
 export { DiffViewer, type DiffViewerProps } from './DiffViewer';
+export {
+  InfiniteScroll,
+  type InfiniteScrollProps,
+  Masonry,
+  type MasonryProps,
+  PullToRefresh,
+  type PullToRefreshProps,
+  SwipeAction,
+  type SwipeActionProps,
+} from './FeedMechanics';
 export { FileUploadManager, type FileUploadManagerProps } from './FileUploadManager';
 export { FlowCanvas, type FlowCanvasProps } from './FlowCanvas';
 export { FormDesigner, type FormDesignerProps } from './FormDesigner';

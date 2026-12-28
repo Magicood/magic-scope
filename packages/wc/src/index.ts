@@ -63,6 +63,17 @@ import {
   toast,
 } from './components/feedback';
 import {
+  MsChatThreadElement,
+  MsInfiniteScrollElement,
+  MsMasonryElement,
+  MsNotificationCenterElement,
+  MsOrgChartElement,
+  MsProFilterBarElement,
+  MsPullToRefreshElement,
+  MsSwipeActionElement,
+  registerFeedCompositeElements,
+} from './components/feedComposite';
+import {
   MsCheckboxElement,
   MsInputElement,
   MsNumberInputElement,
@@ -122,6 +133,7 @@ export {
   MsCalendarSchedulerElement,
   MsCapabilityMatrixElement,
   MsCardElement,
+  MsChatThreadElement,
   MsCheckboxElement,
   MsConfigProviderElement,
   MsCopyButtonElement,
@@ -137,16 +149,22 @@ export {
   MsEyeDropperElement,
   MsFormDesignerElement,
   MsHardwareBridgeElement,
+  MsInfiniteScrollElement,
   MsInputElement,
   MsJsonInspectorElement,
   MsKanbanBoardElement,
   MsKbdElement,
   MsLinkElement,
+  MsMasonryElement,
+  MsNotificationCenterElement,
   MsNumberInputElement,
   MsOpfsDriveElement,
+  MsOrgChartElement,
   MsPaginationElement,
   MsPopoverElement,
+  MsProFilterBarElement,
   MsProgressElement,
+  MsPullToRefreshElement,
   MsQueryBuilderElement,
   MsRadioGroupElement,
   MsRateElement,
@@ -160,6 +178,7 @@ export {
   MsSpinnerElement,
   MsStatisticElement,
   MsStepsElement,
+  MsSwipeActionElement,
   MsSwitchElement,
   MsTabSyncElement,
   MsTabsElement,
@@ -177,6 +196,7 @@ export {
   registerDisplayElements,
   registerExtendedElements,
   registerFeedbackElements,
+  registerFeedCompositeElements,
   registerInputElements,
   registerNavigationElements,
   registerProviderElements,
@@ -200,6 +220,7 @@ export function registerAll(): void {
   registerParityLayoutElements();
   registerParityFormElements();
   registerParityNavDataElements();
+  registerFeedCompositeElements();
 }
 
 declare global {
@@ -214,6 +235,7 @@ declare global {
     'ms-calendar-scheduler': MsCalendarSchedulerElement;
     'ms-capability-matrix': MsCapabilityMatrixElement;
     'ms-card': MsCardElement;
+    'ms-chat-thread': MsChatThreadElement;
     'ms-checkbox': MsCheckboxElement;
     'ms-config-provider': MsConfigProviderElement;
     'ms-copy-button': MsCopyButtonElement;
@@ -229,16 +251,22 @@ declare global {
     'ms-eye-dropper': MsEyeDropperElement;
     'ms-form-designer': MsFormDesignerElement;
     'ms-hardware-bridge': MsHardwareBridgeElement;
+    'ms-infinite-scroll': MsInfiniteScrollElement;
     'ms-input': MsInputElement;
     'ms-json-inspector': MsJsonInspectorElement;
     'ms-kanban-board': MsKanbanBoardElement;
     'ms-kbd': MsKbdElement;
     'ms-link': MsLinkElement;
+    'ms-masonry': MsMasonryElement;
+    'ms-notification-center': MsNotificationCenterElement;
     'ms-number-input': MsNumberInputElement;
     'ms-opfs-drive': MsOpfsDriveElement;
+    'ms-org-chart': MsOrgChartElement;
     'ms-pagination': MsPaginationElement;
     'ms-popover': MsPopoverElement;
+    'ms-pro-filter-bar': MsProFilterBarElement;
     'ms-progress': MsProgressElement;
+    'ms-pull-to-refresh': MsPullToRefreshElement;
     'ms-query-builder': MsQueryBuilderElement;
     'ms-radio-group': MsRadioGroupElement;
     'ms-rate': MsRateElement;
@@ -252,6 +280,7 @@ declare global {
     'ms-spinner': MsSpinnerElement;
     'ms-statistic': MsStatisticElement;
     'ms-steps': MsStepsElement;
+    'ms-swipe-action': MsSwipeActionElement;
     'ms-switch': MsSwitchElement;
     'ms-tab-sync': MsTabSyncElement;
     'ms-tabs': MsTabsElement;

@@ -41,10 +41,25 @@ describe('派生预设(ember/verdant/solar/mono)', () => {
 });
 
 describe('presetThemes / presetFamilies(画廊数据源)', () => {
-  it('共 6 家族 × 明暗 = 12 套', () => {
-    expect(presetThemes.length).toBe(12);
+  it('共 14 家族 × 明暗 = 28 套', () => {
+    expect(presetThemes.length).toBe(28);
     expect(new Set(presetThemes.map((t) => t.meta.name))).toEqual(
-      new Set(['arcane', 'frost', 'ember', 'verdant', 'solar', 'mono']),
+      new Set([
+        'arcane',
+        'frost',
+        'ember',
+        'verdant',
+        'solar',
+        'mono',
+        'cyber',
+        'sakura',
+        'ocean',
+        'forest',
+        'royal',
+        'sunset',
+        'lavender',
+        'coffee',
+      ]),
     );
   });
 

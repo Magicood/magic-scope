@@ -393,3 +393,103 @@
     display: none;
   }
 }
+
+/* —— 等高卡片、14 家族主题条、自定义裁剪绑定条与对称双栏 —— */
+.lm-eq-card {
+  block-size: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.lm-card-body--compact {
+  grid-template-rows: auto;
+  align-content: start;
+}
+
+.lm-balanced-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (max-width: 920px) {
+  .lm-balanced-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.lm-kpi-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+@media (max-width: 720px) {
+  .lm-kpi-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.lm-theme-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr));
+  gap: 0.4rem;
+}
+
+.lm-theme-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.5rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-color-surface-sunken);
+  color: var(--ms-color-fg-muted);
+  font: inherit;
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+
+.lm-theme-chip[data-active] {
+  border-color: var(--ms-color-primary);
+  color: var(--ms-color-fg);
+  background: color-mix(in oklch, var(--ms-color-primary) 14%, var(--ms-color-surface));
+}
+
+.lm-theme-chip__dot {
+  inline-size: 0.6rem;
+  block-size: 0.6rem;
+  border-radius: var(--ms-radius-full);
+  flex: 0 0 auto;
+}
+
+.lm-swipe-prod {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.lm-custom-bind {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+@media (max-width: 720px) {
+  .lm-custom-bind {
+    grid-template-columns: 1fr;
+  }
+}
+
+.lm-custom-bind__img {
+  inline-size: 76px;
+  block-size: 76px;
+  border-radius: var(--ms-radius-md);
+  border: 1px solid var(--ms-color-border-strong);
+  object-fit: cover;
+}

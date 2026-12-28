@@ -64,12 +64,118 @@ export function setFx(fx: FxPref, target?: HTMLElement): void {
   (target ?? document.documentElement).dataset.msFx = fx;
 }
 
-/** 用 View Transitions 平滑包裹一次切换;不支持或用户偏好 reduce 时直接执行。 */
-export function withViewTransition(mutate: () => void): void {
+export type RadiusScalePreset = 'sharp' | 'default' | 'rounded' | 'pill';
+export type FontPreset = 'sans' | 'serif' | 'mono';
+export type SurfaceStylePreset = 'aurora' | 'solid' | 'outline' | 'neon';
+
+export interface CustomTokenOverrides {
+  /** 圆角几何档位：锐利 / 默认 / 柔和 / 胶囊。 */
+  readonly radiusScale?: RadiusScalePreset | undefined;
+  /** 字体风格预设：现代无衬线 / 出版衬线 / 极客等宽。 */
+  readonly fontPreset?: FontPreset | undefined;
+  /** 表面材质预设：极光玻璃 / 实体卡片 / 线框极简 / 霓虹高光。 */
+  readonly surfaceStyle?: SurfaceStylePreset | undefined;
+  /** 连续辉光强度倍率（0 ~ 1.6）。 */
+  readonly glowIntensity?: number | undefined;
+}
+
+const RADIUS_PRESETS: Record<RadiusScalePreset, { sm: string; md: string; lg: string }> = {
+  sharp: { sm: '0px', md: '2px', lg: '4px' },
+  default: { sm: '0.375rem', md: '0.5rem', lg: '0.75rem' },
+  rounded: { sm: '0.55rem', md: '0.85rem', lg: '1.25rem' },
+  pill: { sm: '0.75rem', md: '1.25rem', lg: '1.75rem' },
+};
+
+const FONT_PRESETS: Record<FontPreset, string> = {
+  sans: '"Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif',
+  serif: 'Georgia, "Noto Serif SC", "Songti SC", "Times New Roman", serif',
+  mono: '"JetBrains Mono", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
+};
+
+/** 运行时覆写圆角、字族、材质与连续辉光，支撑主题自定义工坊实时生效。 */
+export function applyCustomTokens(
+  overrides: CustomTokenOverrides,
+  target: HTMLElement = document.documentElement,
+): void {
+  if (overrides.radiusScale) {
+    const r = RADIUS_PRESETS[overrides.radiusScale];
+    target.style.setProperty('--ms-radius-sm', r.sm);
+    target.style.setProperty('--ms-radius-md', r.md);
+    target.style.setProperty('--ms-radius-lg', r.lg);
+  }
+  if (overrides.fontPreset) {
+    target.style.setProperty('--ms-font-sans', FONT_PRESETS[overrides.fontPreset]);
+  }
+  if (overrides.surfaceStyle) {
+    target.dataset.msSurface = overrides.surfaceStyle;
+  }
+  if (typeof overrides.glowIntensity === 'number' && Number.isFinite(overrides.glowIntensity)) {
+    target.style.setProperty(
+      '--ms-fx-glow',
+      String(Math.max(0, Math.min(1.6, overrides.glowIntensity))),
+    );
+  }
+}
+
+/** 清除运行时自定义覆写，恢复当前主题默认值。 */
+export function resetCustomTokens(target: HTMLElement = document.documentElement): void {
+  for (const prop of [
+    '--ms-radius-sm',
+    '--ms-radius-md',
+    '--ms-radius-lg',
+    '--ms-font-sans',
+    '--ms-fx-glow',
+  ]) {
+    target.style.removeProperty(prop);
+  }
+  delete target.dataset.msSurface;
+}
+
+/**
+ * 用 View Transitions 平滑包裹一次切换：
+ * - 传入点击坐标 `{ x, y }` 时呈现从点击处全屏扩散的圆形波纹过渡；
+ * - 不支持或用户偏好 reduce 时直接静默执行。
+ */
+export function withViewTransition(
+  mutate: () => void,
+  origin?: { x: number; y: number } | undefined,
+): void {
   const reduce =
     typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (typeof document.startViewTransition === 'function' && !reduce) {
-    document.startViewTransition(mutate);
+    const root = document.documentElement;
+    if (origin) {
+      root.dataset.msVt = 'ripple';
+    }
+    const vt = document.startViewTransition(mutate);
+    if (origin && vt.ready) {
+      const endRadius = Math.hypot(
+        Math.max(origin.x, window.innerWidth - origin.x),
+        Math.max(origin.y, window.innerHeight - origin.y),
+      );
+      void vt.ready
+        .then(() => {
+          root.animate(
+            {
+              clipPath: [
+                `circle(0px at ${origin.x}px ${origin.y}px)`,
+                `circle(${Math.ceil(endRadius)}px at ${origin.x}px ${origin.y}px)`,
+              ],
+            },
+            {
+              duration: 520,
+              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              pseudoElement: '::view-transition-new(root)',
+            },
+          );
+        })
+        .catch(() => {});
+      void vt.finished
+        .finally(() => {
+          delete root.dataset.msVt;
+        })
+        .catch(() => {});
+    }
   } else {
     mutate();
   }

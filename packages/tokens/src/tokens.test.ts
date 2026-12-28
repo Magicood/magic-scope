@@ -19,7 +19,8 @@ describe('contract / roles', () => {
 });
 
 describe('themes', () => {
-  it('所有预设主题都填满契约(assertValidTheme 不抛)', () => {
+  it('所有 14 家族 28 套预设主题都填满契约(assertValidTheme 不抛)', () => {
+    expect(presetThemes.length).toBe(28);
     for (const theme of presetThemes) {
       expect(() => assertValidTheme(theme)).not.toThrow();
     }

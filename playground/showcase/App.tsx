@@ -12,6 +12,7 @@ import { CommonEvents } from './pages/CommonEvents';
 import { ComponentDocV2 } from './pages/ComponentDocV2';
 import { FrameworkStudio } from './pages/FrameworkStudio';
 import { FullstackLab } from './pages/FullstackLab';
+import { MotionStudio } from './pages/MotionStudio';
 import { ScenariosLab } from './pages/ScenariosLab';
 import { ThemeGallery } from './pages/ThemeGallery';
 import { Sidebar } from './Sidebar';
@@ -24,6 +25,7 @@ export const AI_ROUTE = '~ai';
 export const BROWSER_ROUTE = '~browser';
 export const SCENARIOS_ROUTE = '~scenarios';
 export const FULLSTACK_ROUTE = '~fullstack';
+export const MOTION_ROUTE = '~motion';
 export const GALLERY_ROUTE = '~theme';
 export const EVENTS_ROUTE = '~events';
 const SPECIAL_ROUTES = new Set([
@@ -32,6 +34,7 @@ const SPECIAL_ROUTES = new Set([
   BROWSER_ROUTE,
   SCENARIOS_ROUTE,
   FULLSTACK_ROUTE,
+  MOTION_ROUTE,
   GALLERY_ROUTE,
   EVENTS_ROUTE,
 ]);
@@ -156,9 +159,18 @@ export function App() {
         id: 'nav-scenarios',
         label: '高复杂度业务场景引擎',
         group: '核心实验室',
-        description: '14 大纯自研引擎：DataGrid · 看板 · 节点流 · 排程 · 裁剪 · 表单设计器',
+        description:
+          '22 大纯自研引擎：DataGrid · 下拉刷新 · 上拉加载 · 滑动操作 · 瀑布流 · 通知中心 · 对话流 · 组织架构',
         shortcut: ['G', 'P'],
         onSelect: () => go('#/~scenarios'),
+      },
+      {
+        id: 'nav-motion',
+        label: '动效与物理交互实验室',
+        group: '核心实验室',
+        description: '20 种 Reveal 动效重播、3D 光学倾斜、圆形波纹换肤与弹性手势沙箱',
+        shortcut: ['G', 'D'],
+        onSelect: () => go('#/~motion'),
       },
       {
         id: 'nav-fullstack',
@@ -182,7 +194,7 @@ export function App() {
         id: 'action-theme-family',
         label: '切换主题配色家族…',
         group: '外观与主题',
-        description: '钻取选择 6 大 OKLCH 极光配色家族',
+        description: '钻取选择 14 大 OKLCH 极光配色家族（28 套明暗主题）',
         children: presetFamilies.map((f) => ({
           id: `fam-${f.name}`,
           label: `${f.label} (${f.name})`,
@@ -239,6 +251,10 @@ export function App() {
           ) : special === FULLSTACK_ROUTE ? (
             <PageBoundary key="fullstack">
               <FullstackLab onOpenKeyConfig={() => openAiDrawer('channel')} />
+            </PageBoundary>
+          ) : special === MOTION_ROUTE ? (
+            <PageBoundary key="motion">
+              <MotionStudio />
             </PageBoundary>
           ) : special === GALLERY_ROUTE ? (
             <PageBoundary key="gallery">

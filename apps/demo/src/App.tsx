@@ -1,12 +1,13 @@
 import type { CommandWorkbenchItem } from '@magic-scope/core';
-import { AlertDialogHost, Toaster, toast } from '@magic-scope/react';
-import { CommandWorkbench } from '@magic-scope/react/scenarios';
+import { AlertDialogHost, Drawer, Toaster, toast } from '@magic-scope/react';
+import { CommandWorkbench, NotificationCenter } from '@magic-scope/react/scenarios';
 import { setTheme, withViewTransition } from '@magic-scope/tokens';
 import { presetFamilies } from '@magic-scope/tokens/themes';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { type AetherPrefs, ShellHeader } from './components/ShellHeader';
 import { LandingView } from './pages/LandingView';
 import { type WorkspaceSection, WorkspaceView } from './pages/WorkspaceView';
+import { AetherStoreProvider, useAetherStore } from './store/aetherStore';
 
 function readHashRoute(): string {
   const raw = window.location.hash.replace(/^#/, '');
@@ -14,22 +15,26 @@ function readHashRoute(): string {
 }
 
 function resolveSection(route: string): WorkspaceSection {
-  if (route.startsWith('/app/delivery')) return 'delivery';
-  if (route.startsWith('/app/topology')) return 'topology';
-  if (route.startsWith('/app/edge')) return 'edge';
   if (route.startsWith('/app/incidents')) return 'incidents';
+  if (route.startsWith('/app/topology')) return 'topology';
+  if (route.startsWith('/app/delivery')) return 'delivery';
+  if (route.startsWith('/app/edge')) return 'edge';
   return 'telemetry';
 }
 
-export function App() {
+function AetherAppInner() {
+  const store = useAetherStore();
   const [route, setRoute] = useState<string>(readHashRoute);
   const [cmdOpen, setCmdOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
   const [prefs, setPrefs] = useState<AetherPrefs>({
     family: 'arcane',
     scheme: 'dark',
     density: 'comfortable',
     motion: 'full',
     fx: 'subtle',
+    radiusScale: 'default',
+    surfaceStyle: 'aurora',
   });
 
   useEffect(() => {
@@ -59,51 +64,51 @@ export function App() {
     return [
       {
         id: 'go-home',
-        label: '返回能力总览首页',
+        label: '返回总览首页',
         group: '导航',
-        description: 'Aether Ops 平台概览、KPI 与屏幕取色换肤',
+        description: 'Aether Ops 实时态势概览与 14 家族换肤',
         shortcut: ['G', 'H'],
         onSelect: () => go('#/'),
       },
       {
         id: 'go-telemetry',
-        label: '万级节点监控与告警规则',
+        label: '万级监控与规则联动台',
         group: '指挥台工作区',
-        description: 'DataGrid 10,000 行 + QueryBuilder + Document PiP 盯盘',
+        description: 'QueryBuilder 实时过滤 10,000 行 DataGrid + 节点诊断抽屉',
         shortcut: ['G', 'T'],
         onSelect: () => go('#/app/telemetry'),
+      },
+      {
+        id: 'go-incidents',
+        label: '实时告警流与 AI Copilot 值班台',
+        group: '指挥台工作区',
+        description: 'PullToRefresh + InfiniteScroll + SwipeAction + OrgChart + ChatThread',
+        shortcut: ['G', 'I'],
+        onSelect: () => go('#/app/incidents'),
+      },
+      {
+        id: 'go-topology',
+        label: '金丝雀灰度向导、拓扑与配置 Diff',
+        group: '指挥台工作区',
+        description: 'Steps 放量向导 + FlowCanvas + DiffViewer + SplitWorkbench',
+        shortcut: ['G', 'F'],
+        onSelect: () => go('#/app/topology'),
       },
       {
         id: 'go-delivery',
         label: '敏捷发布看板与甘特排期',
         group: '指挥台工作区',
-        description: 'KanbanBoard WIP + GanttTimeline + CalendarScheduler',
+        description: '联动告警升级工单的 KanbanBoard + GanttTimeline + CalendarScheduler',
         shortcut: ['G', 'D'],
         onSelect: () => go('#/app/delivery'),
       },
       {
-        id: 'go-topology',
-        label: '拓扑编排、配置 Diff 与分屏终端',
-        group: '指挥台工作区',
-        description: 'FlowCanvas + DiffViewer + JsonInspector + SplitWorkbench',
-        shortcut: ['G', 'F'],
-        onSelect: () => go('#/app/topology'),
-      },
-      {
         id: 'go-edge',
-        label: '端侧浏览器前沿能力工具箱',
+        label: '浏览器前沿工具箱（28 项 API）',
         group: '指挥台工作区',
         description: 'WebGPU / AES-256-GCM / Passkey / 录屏 / OPFS / 外设桥接',
         shortcut: ['G', 'E'],
         onSelect: () => go('#/app/edge'),
-      },
-      {
-        id: 'go-incidents',
-        label: '故障复盘文档与零代码工单',
-        group: '指挥台工作区',
-        description: 'RichTextComposer + FormDesigner + FileUploadManager',
-        shortcut: ['G', 'I'],
-        onSelect: () => go('#/app/incidents'),
       },
       {
         id: 'toggle-scheme',
@@ -119,7 +124,7 @@ export function App() {
         id: 'switch-family',
         label: '切换 OKLCH 主题配色家族…',
         group: '主题外观',
-        description: '6 套预设色系实时切换',
+        description: '14 套预设色系（28 套明暗主题）实时切换',
         children: presetFamilies.map((f) => ({
           id: `fam-${f.name}`,
           label: `${f.label} (${f.name})`,
@@ -140,14 +145,21 @@ export function App() {
       <ShellHeader
         route={route}
         prefs={prefs}
+        unreadCount={store.unreadCount}
         onUpdatePrefs={updatePrefs}
         onOpenCommand={() => setCmdOpen(true)}
+        onOpenNotifications={() => setNotifOpen(true)}
       />
 
       {inWorkspace ? (
         <WorkspaceView section={resolveSection(route)} scheme={prefs.scheme} />
       ) : (
-        <LandingView scheme={prefs.scheme} onOpenCommand={() => setCmdOpen(true)} />
+        <LandingView
+          scheme={prefs.scheme}
+          family={prefs.family}
+          onSelectFamily={(name) => setPrefs((p) => ({ ...p, family: name }))}
+          onOpenCommand={() => setCmdOpen(true)}
+        />
       )}
 
       <footer className="ae-footer">
@@ -165,9 +177,46 @@ export function App() {
         </div>
       </footer>
 
+      <Drawer
+        open={notifOpen}
+        onOpenChange={setNotifOpen}
+        title="全局消息与告警中心"
+        side="end"
+        size="md"
+      >
+        <NotificationCenter
+          items={store.notifications}
+          dnd={store.dnd}
+          onToggleDnd={store.setDnd}
+          onMarkRead={store.markNotifRead}
+          onMarkAllRead={store.markAllNotifRead}
+          onDelete={store.deleteNotif}
+          onAction={(item) => {
+            store.markNotifRead(item.id);
+            setNotifOpen(false);
+            if (item.actionLabel === '查看看板') {
+              window.location.hash = '#/app/delivery';
+            } else if (item.actionLabel === '前往发布台') {
+              window.location.hash = '#/app/topology';
+            } else {
+              window.location.hash = '#/app/telemetry';
+              store.selectNodeById('NODE-00004');
+            }
+          }}
+        />
+      </Drawer>
+
       <CommandWorkbench open={cmdOpen} onOpenChange={setCmdOpen} items={commandItems} />
       <Toaster position="bottom-end" max={4} />
       <AlertDialogHost />
     </div>
+  );
+}
+
+export function App() {
+  return (
+    <AetherStoreProvider>
+      <AetherAppInner />
+    </AetherStoreProvider>
   );
 }

@@ -14,6 +14,7 @@ export interface DataGridProps<T extends Record<string, unknown>> {
   rowHeight?: number;
   height?: number;
   selectable?: boolean;
+  onRowClick?: (row: T) => void;
   onCellEdit?: (rowId: string, colKey: string, nextValue: string) => void;
   onBatchAction?: (selectedIds: string[]) => void;
   batchActionLabel?: string;
@@ -28,6 +29,7 @@ export function DataGrid<T extends Record<string, unknown>>({
   rowHeight = 38,
   height = 420,
   selectable = true,
+  onRowClick,
   onCellEdit,
   onBatchAction,
   batchActionLabel = '批量导出所选',
@@ -256,7 +258,13 @@ export function DataGrid<T extends Record<string, unknown>>({
                         .filter(Boolean)
                         .join(' ')}
                       style={{ inlineSize: `${w}px` }}
-                      title={col.editable ? `${valStr}（双击编辑）` : valStr}
+                      title={
+                        col.editable
+                          ? `${valStr}（双击编辑）`
+                          : onRowClick
+                            ? `${valStr}（点击查看详情）`
+                            : valStr
+                      }
                     >
                       {isEditingCell ? (
                         <input
@@ -279,6 +287,14 @@ export function DataGrid<T extends Record<string, unknown>>({
                           onDoubleClick={() =>
                             setEditing({ rowId: id, colKey: col.key, draft: valStr })
                           }
+                        >
+                          {valStr}
+                        </button>
+                      ) : onRowClick ? (
+                        <button
+                          type="button"
+                          className="ms-datagrid__sort-btn"
+                          onClick={() => onRowClick(row)}
                         >
                           {valStr}
                         </button>

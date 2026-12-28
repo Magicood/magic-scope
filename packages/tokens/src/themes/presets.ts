@@ -50,6 +50,62 @@ const mono = pair({
   neutral: '#18181B',
   accent: '#71717A',
 });
+const cyber = pair({
+  name: 'cyber',
+  label: '赛博',
+  primary: '#06B6D4', // 电光青
+  neutral: '#0F172A',
+  accent: '#EC4899', // 霓虹洋红
+});
+const sakura = pair({
+  name: 'sakura',
+  label: '樱绯',
+  primary: '#F43F5E', // 樱桃玫瑰红
+  neutral: '#271920',
+  accent: '#FB923C', // 暖橘点缀
+});
+const ocean = pair({
+  name: 'ocean',
+  label: '深海',
+  primary: '#2563EB', // 钴蓝深海
+  neutral: '#0F1B2D',
+  accent: '#14B8A6', // 青碧点缀
+});
+const forest = pair({
+  name: 'forest',
+  label: '松林',
+  primary: '#15803D', // 松针深绿
+  neutral: '#142219',
+  accent: '#CA8A04', // 苔金点缀
+});
+const royal = pair({
+  name: 'royal',
+  label: '皇家',
+  primary: '#4338CA', // 皇室靛蓝
+  neutral: '#17162B',
+  accent: '#D97706', // 鎏金点缀
+});
+const sunset = pair({
+  name: 'sunset',
+  label: '落日',
+  primary: '#EA580C', // 熔岩落日橙
+  neutral: '#261813',
+  accent: '#C026D3', // 晚霞紫点缀
+});
+const lavender = pair({
+  name: 'lavender',
+  label: '薰衣',
+  primary: '#6366F1', // 柔薰衣草蓝紫
+  neutral: '#1B1B2F',
+  accent: '#2DD4BF', // 薄荷青点缀
+});
+const coffee = pair({
+  name: 'coffee',
+  label: '醇咖',
+  primary: '#92400E', // 意式烘焙咖
+  neutral: '#221A15',
+  accent: '#C2410C', // 陶土暖棕
+});
 
 export const emberDark = ember.dark;
 export const emberLight = ember.light;
@@ -59,3 +115,19 @@ export const solarDark = solar.dark;
 export const solarLight = solar.light;
 export const monoDark = mono.dark;
 export const monoLight = mono.light;
+export const cyberDark = cyber.dark;
+export const cyberLight = cyber.light;
+export const sakuraDark = sakura.dark;
+export const sakuraLight = sakura.light;
+export const oceanDark = ocean.dark;
+export const oceanLight = ocean.light;
+export const forestDark = forest.dark;
+export const forestLight = forest.light;
+export const royalDark = royal.dark;
+export const royalLight = royal.light;
+export const sunsetDark = sunset.dark;
+export const sunsetLight = sunset.light;
+export const lavenderDark = lavender.dark;
+export const lavenderLight = lavender.light;
+export const coffeeDark = coffee.dark;
+export const coffeeLight = coffee.light;

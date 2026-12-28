@@ -1,3 +1,4 @@
+import { pickScreenColor } from '@magic-scope/browser';
 import {
   Alert,
   Avatar,
@@ -11,13 +12,79 @@ import {
   Switch,
   Tag,
 } from '@magic-scope/react';
-import { getTheme, presetFamilies, withViewTransition } from '@magic-scope/tokens';
+import {
+  applyCustomTokens,
+  applyTheme,
+  compileThemeToCss,
+  deriveTheme,
+  type FontPreset,
+  getTheme,
+  presetFamilies,
+  type RadiusScalePreset,
+  resetCustomTokens,
+  type SurfaceStylePreset,
+  withViewTransition,
+} from '@magic-scope/tokens';
 import * as MsVue from '@magic-scope/vue';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createApp, defineComponent, h, ref } from 'vue';
 import { type Scheme, setPrefs, type Tri, useThemePrefs } from '../core/themeState';
 import type { FrameworkId } from '../core/types';
 import { CodeBlock } from '../ui/CodeBlock';
+
+interface SavedCustomTheme {
+  id: string;
+  name: string;
+  primary: string;
+  accent: string;
+  neutral: string;
+  radiusScale: RadiusScalePreset;
+  surfaceStyle: SurfaceStylePreset;
+  fontPreset: FontPreset;
+  glowIntensity: number;
+}
+
+const CUSTOM_STORAGE_KEY = 'ms-custom-themes-v1';
+
+function hexToRgb(hex: string): [number, number, number] {
+  const clean = hex.replace('#', '').trim();
+  const full =
+    clean.length === 3
+      ? clean
+          .split('')
+          .map((c) => c + c)
+          .join('')
+      : clean.padEnd(6, '0').slice(0, 6);
+  const n = Number.parseInt(full, 16);
+  if (Number.isNaN(n)) return [124, 58, 237];
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function relativeLuminance(hex: string): number {
+  const [r, g, b] = hexToRgb(hex).map((v) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * (r ?? 0) + 0.7152 * (g ?? 0) + 0.0722 * (b ?? 0);
+}
+
+function contrastRatio(hexA: string, hexB: string): number {
+  const l1 = relativeLuminance(hexA);
+  const l2 = relativeLuminance(hexB);
+  const hi = Math.max(l1, l2);
+  const lo = Math.min(l1, l2);
+  return Number(((hi + 0.05) / (lo + 0.05)).toFixed(2));
+}
+
+function loadSavedThemes(): SavedCustomTheme[] {
+  try {
+    const raw = localStorage.getItem(CUSTOM_STORAGE_KEY);
+    if (raw) return JSON.parse(raw) as SavedCustomTheme[];
+  } catch {
+    /* noop */
+  }
+  return [];
+}
 
 function Seg<T extends string>({
   label,
@@ -107,7 +174,11 @@ function VueThemeSampler() {
                 'div',
                 { style: { display: 'grid', gap: '0.75rem', flex: 1, minInlineSize: '12rem' } },
                 [
-                  h(MsVue.Alert, { tone: 'info' }, () => 'Vue 3 组件实时跟随全局主题。'),
+                  h(
+                    MsVue.Alert,
+                    { tone: 'info' },
+                    () => 'Vue 3 组件实时跟随全局主题与自定义覆写。',
+                  ),
                   h(MsVue.Progress, { value: val.value }),
                   h(MsVue.Slider, {
                     modelValue: val.value,
@@ -165,7 +236,7 @@ function WcThemeSampler() {
             原生自定义元素直享全局 OKLCH CSS 变量，零框架运行时。
           </ms-card>
           <div style="display:grid;gap:0.75rem;flex:1;min-inline-size:12rem">
-            <ms-alert tone="info">Web Components 组件同步响应明暗与动效设置。</ms-alert>
+            <ms-alert tone="info">Web Components 组件同步响应明暗与自定义令牌。</ms-alert>
             <ms-progress value="66"></ms-progress>
             <ms-slider value="44" show-value></ms-slider>
           </div>
@@ -181,12 +252,183 @@ function WcThemeSampler() {
 
 const TRI_LABEL: Record<Tri, string> = { full: '全', subtle: '弱', off: '关' };
 
-/** 预设画廊:配色 × 明暗 × 动效 × 光影 四维正交,支持 React / Vue 3 / Web Components 同源实时采样。 */
+/** 预设画廊与主题自定义工坊：14 大预设家族（28 套明暗主题） + OKLCH 自定义色板/圆角/材质/字族/辉光/WCAG 对比度/本地保存与导出。 */
 export function ThemeGallery() {
   const prefs = useThemePrefs();
   const [fw, setFw] = useState<FrameworkId>('react');
+
+  // 自定义主题工坊状态
+  const [customActive, setCustomActive] = useState(false);
+  const [customPrimary, setCustomPrimary] = useState('#7C3AED');
+  const [customAccent, setCustomAccent] = useState('#EC4899');
+  const [customNeutral, setCustomNeutral] = useState('#1E1B2E');
+  const [radiusScale, setRadiusScale] = useState<RadiusScalePreset>('default');
+  const [surfaceStyle, setSurfaceStyle] = useState<SurfaceStylePreset>('aurora');
+  const [fontPreset, setFontPreset] = useState<FontPreset>('sans');
+  const [glowIntensity, setGlowIntensity] = useState(0.7);
+  const [themeLabelInput, setThemeLabelInput] = useState('');
+  const [savedThemes, setSavedThemes] = useState<SavedCustomTheme[]>(loadSavedThemes);
+  const [exportTab, setExportTab] = useState<'ts' | 'css' | 'json'>('ts');
+  const [copiedExport, setCopiedExport] = useState(false);
+
   const familyLabel = presetFamilies.find((f) => f.name === prefs.family)?.label ?? prefs.family;
   const themeExport = `${prefs.family}${prefs.scheme === 'dark' ? 'Dark' : 'Light'}`;
+
+  const safePrimary = /^#[0-9a-fA-F]{6}$/.test(customPrimary) ? customPrimary : '#7C3AED';
+  const safeAccent = /^#[0-9a-fA-F]{6}$/.test(customAccent) ? customAccent : '#EC4899';
+  const safeNeutral = /^#[0-9a-fA-F]{6}$/.test(customNeutral) ? customNeutral : '#1E1B2E';
+
+  const derivedCustom = useMemo(
+    () =>
+      deriveTheme({
+        name: 'custom',
+        label: '自定义主题',
+        scheme: prefs.scheme,
+        primary: safePrimary,
+        accent: safeAccent,
+        neutral: safeNeutral,
+      }),
+    [prefs.scheme, safeAccent, safeNeutral, safePrimary],
+  );
+
+  // 计算实时 WCAG 对比度（按钮文字对比度 + 正文背景对比度）
+  const bgProbeHex = prefs.scheme === 'dark' ? '#0D0E14' : '#FAFAFC';
+  const fgProbeHex = prefs.scheme === 'dark' ? '#F8FAFC' : '#111827';
+  const onPrimaryProbe = prefs.scheme === 'dark' ? '#09090F' : '#FFFFFF';
+  const primaryContrast = useMemo(
+    () => contrastRatio(customPrimary, onPrimaryProbe),
+    [customPrimary, onPrimaryProbe],
+  );
+  const textContrast = useMemo(
+    () => contrastRatio(fgProbeHex, bgProbeHex),
+    [bgProbeHex, fgProbeHex],
+  );
+
+  const applyLiveCustom = (
+    patch?: Partial<{
+      primary: string;
+      accent: string;
+      neutral: string;
+      radiusScale: RadiusScalePreset;
+      surfaceStyle: SurfaceStylePreset;
+      fontPreset: FontPreset;
+      glowIntensity: number;
+    }>,
+  ) => {
+    const p = patch?.primary ?? customPrimary;
+    const a = patch?.accent ?? customAccent;
+    const n = patch?.neutral ?? customNeutral;
+    const r = patch?.radiusScale ?? radiusScale;
+    const s = patch?.surfaceStyle ?? surfaceStyle;
+    const f = patch?.fontPreset ?? fontPreset;
+    const g = patch?.glowIntensity ?? glowIntensity;
+    setCustomActive(true);
+    const theme = deriveTheme({
+      name: 'custom',
+      label: '自定义主题',
+      scheme: prefs.scheme,
+      primary: p,
+      accent: a,
+      neutral: n,
+    });
+    applyTheme(theme);
+    applyCustomTokens({ radiusScale: r, surfaceStyle: s, fontPreset: f, glowIntensity: g });
+  };
+
+  const resetAllCustom = () => {
+    setCustomActive(false);
+    setRadiusScale('default');
+    setSurfaceStyle('aurora');
+    setFontPreset('sans');
+    setGlowIntensity(0.7);
+    resetCustomTokens();
+    setPrefs({ family: prefs.family, scheme: prefs.scheme });
+  };
+
+  const handleSaveCustom = () => {
+    const name = themeLabelInput.trim() || `我的灵感 ${savedThemes.length + 1}`;
+    const entry: SavedCustomTheme = {
+      id: `ct-${Date.now()}`,
+      name,
+      primary: customPrimary,
+      accent: customAccent,
+      neutral: customNeutral,
+      radiusScale,
+      surfaceStyle,
+      fontPreset,
+      glowIntensity,
+    };
+    const next = [entry, ...savedThemes].slice(0, 8);
+    setSavedThemes(next);
+    setThemeLabelInput('');
+    try {
+      localStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      /* noop */
+    }
+  };
+
+  const handleDeleteSaved = (id: string) => {
+    const next = savedThemes.filter((t) => t.id !== id);
+    setSavedThemes(next);
+    try {
+      localStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      /* noop */
+    }
+  };
+
+  const exportSnippet = useMemo(() => {
+    if (exportTab === 'css') {
+      return compileThemeToCss(derivedCustom);
+    }
+    if (exportTab === 'json') {
+      return JSON.stringify(
+        {
+          scheme: prefs.scheme,
+          primary: customPrimary,
+          accent: customAccent,
+          neutral: customNeutral,
+          radiusScale,
+          surfaceStyle,
+          fontPreset,
+          glowIntensity,
+        },
+        null,
+        2,
+      );
+    }
+    return `import { applyTheme, applyCustomTokens, deriveTheme, registerProperties } from '@magic-scope/tokens';
+
+registerProperties();
+
+const myTheme = deriveTheme({
+  name: 'brand-custom',
+  scheme: '${prefs.scheme}',
+  primary: '${customPrimary}',
+  accent: '${customAccent}',
+  neutral: '${customNeutral}',
+});
+
+applyTheme(myTheme);
+applyCustomTokens({
+  radiusScale: '${radiusScale}',
+  surfaceStyle: '${surfaceStyle}',
+  fontPreset: '${fontPreset}',
+  glowIntensity: ${glowIntensity},
+});`;
+  }, [
+    customAccent,
+    customNeutral,
+    customPrimary,
+    derivedCustom,
+    exportTab,
+    fontPreset,
+    glowIntensity,
+    prefs.scheme,
+    radiusScale,
+    surfaceStyle,
+  ]);
 
   const themeSources = {
     react: `import { applyTheme, registerProperties } from '@magic-scope/tokens';
@@ -241,36 +483,46 @@ registerAll();
         <div className="sc-view__crumb">
           主题 Theme
           <span className="sc-badge-src" title="配色数据源自 @magic-scope/tokens presetFamilies">
-            预设源自 tokens
+            14 家族 · 28 预设 + 自由工坊
           </span>
           <span className="sc-badge-fw">React · Vue 3 · Web Components</span>
         </div>
-        <h1 className="sc-h1">预设画廊 Theme Gallery</h1>
+        <h1 className="sc-h1">预设画廊 & 主题自定义工坊</h1>
         <p className="sc-summary">
-          配色 × 明暗 × 动效 × 光影,四个维度彼此正交,任意组合即时预览,整站同步换肤。
-        </p>
-        <p className="sc-desc">
-          选一套配色,下面的 React / Vue 3 / Web Components 采样器与整个展示站随之换肤,经 View
-          Transitions 平滑过渡。偏好会记住,刷新后保持。
+          14 大 OKLCH 广色域配色家族（28 套明暗预设）×
+          自由调色/圆角/材质/字族/连续辉光工坊，点击任意色卡从鼠标处圆形波纹全站换肤。
         </p>
       </header>
 
       <section className="sc-section">
-        <h2 className="sc-h2">配色 Palette</h2>
+        <div className="sc-section__head">
+          <h2 className="sc-h2">14 大极光预设家族（28 套明暗主题）</h2>
+          {customActive ? (
+            <Button size="sm" variant="outline" onClick={resetAllCustom}>
+              恢复预设默认
+            </Button>
+          ) : null}
+        </div>
         <div className="sc-swatches">
           {presetFamilies.map((f) => {
             const t = getTheme(f.name, prefs.scheme);
             const primary = t?.color.primary ?? '#888';
             const hexMatch = primary.match(/#[0-9A-Fa-f]{6}/);
-            const hexLabel = hexMatch ? hexMatch[0].toUpperCase() : primary;
+            const hexLabel = hexMatch ? hexMatch[0].toUpperCase() : f.name;
             return (
               <button
                 key={f.name}
                 type="button"
                 className="sc-swatch"
-                data-active={prefs.family === f.name ? '' : undefined}
-                aria-pressed={prefs.family === f.name}
-                onClick={() => withViewTransition(() => setPrefs({ family: f.name }))}
+                data-active={!customActive && prefs.family === f.name ? '' : undefined}
+                aria-pressed={!customActive && prefs.family === f.name}
+                onClick={(e) => {
+                  setCustomActive(false);
+                  withViewTransition(() => setPrefs({ family: f.name }), {
+                    x: e.clientX,
+                    y: e.clientY,
+                  });
+                }}
               >
                 <span className="sc-swatch__preview" style={{ background: t?.color.bg ?? '#111' }}>
                   <span style={{ background: primary }} />
@@ -320,11 +572,284 @@ registerAll();
           />
           <p className="sc-gallery__active" aria-live="polite">
             <span>当前</span>
-            <code>{familyLabel}</code>
+            <code>{customActive ? '自定义工坊' : familyLabel}</code>
             <code>{prefs.scheme === 'dark' ? '暗' : '亮'}</code>
             <code>动效 {TRI_LABEL[prefs.motion]}</code>
             <code>光影 {TRI_LABEL[prefs.fx]}</code>
           </p>
+        </div>
+      </section>
+
+      {/* —— 主题自定义工坊 —— */}
+      <section className="sc-section">
+        <div className="sc-section__head">
+          <h2 className="sc-h2">主题自定义工坊 Theme Customizer Studio</h2>
+          <div className="sc-section__tools">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={async () => {
+                const picked = await pickScreenColor();
+                if (picked?.hex) {
+                  setCustomPrimary(picked.hex);
+                  applyLiveCustom({ primary: picked.hex });
+                }
+              }}
+            >
+              ◎ 屏幕吸管取主色
+            </Button>
+            <Button size="sm" variant="outline" onClick={resetAllCustom}>
+              重置为默认
+            </Button>
+          </div>
+        </div>
+
+        <div className="sc-customizer">
+          <div className="sc-customizer__panel">
+            <div className="sc-customizer__colors">
+              <label className="sc-color-slot">
+                <span>品牌主色 Primary</span>
+                <div className="sc-color-slot__row">
+                  <input
+                    type="color"
+                    value={customPrimary}
+                    onChange={(e) => {
+                      setCustomPrimary(e.target.value);
+                      applyLiveCustom({ primary: e.target.value });
+                    }}
+                  />
+                  <input
+                    type="text"
+                    value={customPrimary}
+                    onChange={(e) => {
+                      setCustomPrimary(e.target.value);
+                      if (/^#[0-9a-fA-F]{6}$/.test(e.target.value)) {
+                        applyLiveCustom({ primary: e.target.value });
+                      }
+                    }}
+                  />
+                </div>
+              </label>
+
+              <label className="sc-color-slot">
+                <span>强调辅色 Accent</span>
+                <div className="sc-color-slot__row">
+                  <input
+                    type="color"
+                    value={customAccent}
+                    onChange={(e) => {
+                      setCustomAccent(e.target.value);
+                      applyLiveCustom({ accent: e.target.value });
+                    }}
+                  />
+                  <input
+                    type="text"
+                    value={customAccent}
+                    onChange={(e) => {
+                      setCustomAccent(e.target.value);
+                      if (/^#[0-9a-fA-F]{6}$/.test(e.target.value)) {
+                        applyLiveCustom({ accent: e.target.value });
+                      }
+                    }}
+                  />
+                </div>
+              </label>
+
+              <label className="sc-color-slot">
+                <span>中性底色 Neutral</span>
+                <div className="sc-color-slot__row">
+                  <input
+                    type="color"
+                    value={customNeutral}
+                    onChange={(e) => {
+                      setCustomNeutral(e.target.value);
+                      applyLiveCustom({ neutral: e.target.value });
+                    }}
+                  />
+                  <input
+                    type="text"
+                    value={customNeutral}
+                    onChange={(e) => {
+                      setCustomNeutral(e.target.value);
+                      if (/^#[0-9a-fA-F]{6}$/.test(e.target.value)) {
+                        applyLiveCustom({ neutral: e.target.value });
+                      }
+                    }}
+                  />
+                </div>
+              </label>
+            </div>
+
+            <div className="sc-customizer__dials">
+              <Seg<RadiusScalePreset>
+                label="圆角几何"
+                value={radiusScale}
+                options={[
+                  ['sharp', '锐利'],
+                  ['default', '默认'],
+                  ['rounded', '柔和'],
+                  ['pill', '胶囊'],
+                ]}
+                onChange={(v) => {
+                  setRadiusScale(v);
+                  applyLiveCustom({ radiusScale: v });
+                }}
+              />
+              <Seg<SurfaceStylePreset>
+                label="表面材质"
+                value={surfaceStyle}
+                options={[
+                  ['aurora', '极光'],
+                  ['solid', '实体'],
+                  ['outline', '线框'],
+                  ['neon', '霓虹'],
+                ]}
+                onChange={(v) => {
+                  setSurfaceStyle(v);
+                  applyLiveCustom({ surfaceStyle: v });
+                }}
+              />
+              <Seg<FontPreset>
+                label="字体风格"
+                value={fontPreset}
+                options={[
+                  ['sans', '无衬线'],
+                  ['serif', '衬线'],
+                  ['mono', '等宽'],
+                ]}
+                onChange={(v) => {
+                  setFontPreset(v);
+                  applyLiveCustom({ fontPreset: v });
+                }}
+              />
+            </div>
+
+            <div className="sc-customizer__glow">
+              <div className="sc-motion-ctrl__top">
+                <span>连续辉光强度 Glow Intensity</span>
+                <code>{Math.round(glowIntensity * 100)}%</code>
+              </div>
+              <Slider
+                min={0}
+                max={160}
+                step={5}
+                value={Math.round(glowIntensity * 100)}
+                onValueChange={(v) => {
+                  const next = Number((v / 100).toFixed(2));
+                  setGlowIntensity(next);
+                  applyLiveCustom({ glowIntensity: next });
+                }}
+                aria-label="辉光强度"
+              />
+            </div>
+
+            <div className="sc-customizer__wcag">
+              <div className="sc-wcag-item">
+                <span>主色按钮对比度</span>
+                <strong>{primaryContrast}:1</strong>
+                <Badge tone={primaryContrast >= 4.5 ? 'success' : 'warning'} variant="solid">
+                  {primaryContrast >= 7 ? 'AAA' : primaryContrast >= 4.5 ? 'AA' : '偏低'}
+                </Badge>
+              </div>
+              <div className="sc-wcag-item">
+                <span>正文画布对比度</span>
+                <strong>{textContrast}:1</strong>
+                <Badge tone="success" variant="solid">
+                  AAA
+                </Badge>
+              </div>
+            </div>
+
+            <div className="sc-customizer__save">
+              <Input
+                value={themeLabelInput}
+                placeholder="给这套自定义主题命名（如：星云蓝绿）…"
+                onChange={(e) => setThemeLabelInput(e.target.value)}
+              />
+              <Button size="sm" onClick={handleSaveCustom}>
+                保存到本地主题
+              </Button>
+            </div>
+
+            {savedThemes.length > 0 ? (
+              <div className="sc-saved-themes">
+                {savedThemes.map((st) => (
+                  <div key={st.id} className="sc-saved-chip">
+                    <button
+                      type="button"
+                      className="sc-saved-chip__apply"
+                      onClick={() => {
+                        setCustomPrimary(st.primary);
+                        setCustomAccent(st.accent);
+                        setCustomNeutral(st.neutral);
+                        setRadiusScale(st.radiusScale);
+                        setSurfaceStyle(st.surfaceStyle);
+                        setFontPreset(st.fontPreset);
+                        setGlowIntensity(st.glowIntensity);
+                        applyLiveCustom(st);
+                      }}
+                    >
+                      <span className="sc-saved-chip__dot" style={{ background: st.primary }} />
+                      <span>{st.name}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="sc-saved-chip__del"
+                      aria-label={`删除 ${st.name}`}
+                      onClick={() => handleDeleteSaved(st.id)}
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+              </div>
+            ) : null}
+          </div>
+
+          <div className="sc-customizer__export">
+            <div className="sc-section__head">
+              <strong>一键导出自定义主题</strong>
+              <div className="sc-section__tools">
+                <fieldset className="sc-seg2" aria-label="导出格式">
+                  {(
+                    [
+                      ['ts', 'TypeScript'],
+                      ['css', 'CSS Variables'],
+                      ['json', 'JSON'],
+                    ] as const
+                  ).map(([k, lab]) => (
+                    <button
+                      key={k}
+                      type="button"
+                      className="sc-seg2__btn"
+                      data-active={exportTab === k ? '' : undefined}
+                      onClick={() => setExportTab(k)}
+                    >
+                      {lab}
+                    </button>
+                  ))}
+                </fieldset>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard?.writeText(exportSnippet);
+                      setCopiedExport(true);
+                      setTimeout(() => setCopiedExport(false), 1400);
+                    } catch {
+                      /* noop */
+                    }
+                  }}
+                >
+                  {copiedExport ? '已复制 ✓' : '复制代码'}
+                </Button>
+              </div>
+            </div>
+            <pre className="sc-export-pre">
+              <code>{exportSnippet}</code>
+            </pre>
+          </div>
         </div>
       </section>
 
@@ -390,11 +915,11 @@ registerAll();
               <Card variant="elevated" style={{ maxInlineSize: '15rem' }}>
                 <strong>示例卡片</strong>
                 <p style={{ margin: '0.4rem 0 0', color: 'var(--ms-color-fg-muted)' }}>
-                  卡片表面与文字会随主题换肤。
+                  卡片表面、圆角、字族与辉光实时跟随上方自定义工坊。
                 </p>
               </Card>
               <div style={{ display: 'grid', gap: '0.75rem', flex: 1, minInlineSize: '12rem' }}>
-                <Alert variant="info">提示组件会随配色变化。</Alert>
+                <Alert variant="info">提示组件会随配色与材质实时变化。</Alert>
                 <Progress value={66} />
                 <Slider defaultValue={40} showValue aria-label="采样滑块" />
               </div>

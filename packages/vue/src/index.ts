@@ -13,6 +13,7 @@ export * from './components/dataParity';
 export * from './components/display';
 export * from './components/extended';
 export * from './components/feedback';
+export * from './components/feedComposite';
 export * from './components/formsParity';
 export * from './components/inputs';
 export * from './components/layoutParity';

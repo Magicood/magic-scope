@@ -554,3 +554,213 @@
     display: none;
   }
 }
+
+/* —— 等高卡片、对称双栏、通知角标与诊断抽屉补充样式 —— */
+.ae-hero__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.ae-section {
+  display: grid;
+  gap: 1rem;
+}
+
+.ae-eq-card {
+  block-size: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.ae-card-pad--kpi {
+  block-size: 100%;
+  grid-template-rows: 1fr auto;
+}
+
+.ae-card-pad--feature {
+  block-size: 100%;
+  grid-template-rows: auto auto 1fr auto;
+}
+
+.ae-card-pad--stretch {
+  block-size: 100%;
+  align-content: start;
+}
+
+.ae-card-foot {
+  padding-block-start: 0.25rem;
+}
+
+.ae-balanced-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: stretch;
+}
+
+@media (max-width: 920px) {
+  .ae-balanced-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ae-theme-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.2rem, 1fr));
+  gap: 0.45rem;
+}
+
+.ae-theme-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.36rem 0.55rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-color-surface-sunken);
+  color: var(--ms-color-fg-muted);
+  font: inherit;
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+
+.ae-theme-pill[data-active] {
+  border-color: var(--ms-color-primary);
+  color: var(--ms-color-fg);
+  background: color-mix(in oklch, var(--ms-color-primary) 14%, var(--ms-color-surface));
+}
+
+.ae-theme-pill__dot {
+  inline-size: 0.65rem;
+  block-size: 0.65rem;
+  border-radius: var(--ms-radius-full);
+  flex: 0 0 auto;
+}
+
+.ae-mini-incidents {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.ae-mini-inc {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-color-surface-sunken);
+  font-size: 0.8rem;
+}
+
+.ae-mini-inc__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ae-mini-inc__time {
+  font-family: var(--ms-font-mono);
+  font-size: 0.72rem;
+  color: var(--ms-color-fg-subtle);
+}
+
+.ae-bell-btn {
+  position: relative;
+}
+
+.ae-bell-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 1.2rem;
+  padding: 0.05rem 0.35rem;
+  border-radius: var(--ms-radius-full);
+  background: var(--ms-color-danger);
+  color: var(--ms-color-on-danger);
+  font-family: var(--ms-font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.ae-swatch-grid--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.ae-custom-color-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.ae-custom-color-row input[type="color"] {
+  inline-size: 2rem;
+  block-size: 1.8rem;
+  border: 1px solid var(--ms-color-border-strong);
+  border-radius: var(--ms-radius-sm);
+  background: transparent;
+  cursor: pointer;
+}
+
+.ae-inc-row {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.ae-inc-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-family: var(--ms-font-mono);
+  font-size: 0.72rem;
+  color: var(--ms-color-fg-subtle);
+}
+
+.ae-inline-link {
+  border: 0;
+  background: transparent;
+  color: var(--ms-color-primary);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}
+
+.ae-diag-stack {
+  display: grid;
+  gap: 0.95rem;
+}
+
+.ae-diag-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.ae-spark-card {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-color-surface-sunken);
+}
+
+.ae-sparkline {
+  inline-size: 100%;
+  block-size: auto;
+  display: block;
+}
+
+.ae-diag-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

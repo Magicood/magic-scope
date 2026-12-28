@@ -1,15 +1,22 @@
 import type {
+  ChatMessage,
+  FilterFieldDef,
+  FilterValues,
   FlowEdge,
   FlowNode,
   GanttTask,
   GridColumnDef,
   KanbanColumnData,
+  NotificationItem,
+  OrgNode,
   QueryFieldDef,
   QueryRuleGroup,
+  SavedFilterView,
   WorkbenchLayoutNode,
 } from '@magic-scope/core';
 import {
   CalendarScheduler,
+  ChatThread,
   DataGrid,
   DiffViewer,
   FileUploadManager,
@@ -17,11 +24,18 @@ import {
   FormDesigner,
   GanttTimeline,
   ImageCropper,
+  InfiniteScroll,
   JsonInspector,
   KanbanBoard,
+  Masonry,
+  NotificationCenter,
+  OrgChart,
+  ProFilterBar,
+  PullToRefresh,
   QueryBuilder,
   RichTextComposer,
   SplitWorkbench,
+  SwipeAction,
 } from '@magic-scope/react/scenarios';
 import * as MsVue from '@magic-scope/vue';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -32,6 +46,14 @@ import { UsageGuidePanel } from '../ui/UsageGuidePanel';
 
 type ScenarioTab =
   | 'datagrid'
+  | 'pullrefresh'
+  | 'infinitescroll'
+  | 'swipeaction'
+  | 'masonry'
+  | 'notifications'
+  | 'chat'
+  | 'filterbar'
+  | 'orgchart'
   | 'kanban'
   | 'flow'
   | 'diff'
@@ -416,6 +438,17 @@ function VueScenariosStage({ rows }: { rows: TelemetryRow[] }) {
             }),
             h(MsVue.GanttTimeline, { initialTasks: GANTT_TASKS }),
             h(MsVue.JsonInspector, { initialValue: SAMPLE_JSON_DOC }),
+            h(
+              MsVue.PullToRefresh,
+              {
+                onRefresh: async () => {
+                  await new Promise((r) => setTimeout(r, 300));
+                },
+              },
+              () => h('p', { class: 'ms-browser-sub' }, 'Vue 3 弹性下拉刷新区域（拖拽或点按钮）'),
+            ),
+            h(MsVue.NotificationCenter, { items: DEMO_NOTIFICATIONS, title: 'Vue 3 通知中心' }),
+            h(MsVue.OrgChart, { root: DEMO_ORG_ROOT, title: 'Vue 3 组织架构图' }),
           ]);
       },
     });
@@ -469,6 +502,15 @@ function WcScenariosStage({ rows }: { rows: TelemetryRow[] }) {
     jsonEl.setAttribute('data', JSON.stringify(SAMPLE_JSON_DOC));
     stack.appendChild(jsonEl);
 
+    stack.appendChild(document.createElement('ms-pull-to-refresh'));
+    stack.appendChild(document.createElement('ms-infinite-scroll'));
+    stack.appendChild(document.createElement('ms-swipe-action'));
+    stack.appendChild(document.createElement('ms-masonry'));
+    stack.appendChild(document.createElement('ms-notification-center'));
+    stack.appendChild(document.createElement('ms-chat-thread'));
+    stack.appendChild(document.createElement('ms-pro-filter-bar'));
+    stack.appendChild(document.createElement('ms-org-chart'));
+
     el.appendChild(stack);
     return () => {
       el.innerHTML = '';
@@ -477,35 +519,237 @@ function WcScenariosStage({ rows }: { rows: TelemetryRow[] }) {
   return <div ref={hostRef} />;
 }
 
+const DEMO_NOTIFICATIONS: NotificationItem[] = [
+  {
+    id: 'sn-1',
+    title: '新加坡边缘集群延迟波动',
+    message: 'sg-edge-04 过去 2 分钟 P99 升至 192ms，建议切换备用回源节点。',
+    category: 'alert',
+    time: '刚刚',
+    read: false,
+    tone: 'danger',
+    actionLabel: '一键切换',
+  },
+  {
+    id: 'sn-2',
+    title: '金丝雀灰度 50% 健康检查通过',
+    message: '核心网关 v4.3.0 零 5xx 报错，等待审批放量至 100%。',
+    category: 'system',
+    time: '5 分钟前',
+    read: false,
+    tone: 'success',
+  },
+  {
+    id: 'sn-3',
+    title: '@林澈 在发布单中提及了你',
+    message: '请复核本次 OKLCH 28 套主题的移动端对比度报告。',
+    category: 'mention',
+    time: '22 分钟前',
+    read: true,
+    tone: 'info',
+  },
+];
+
+const DEMO_FILTER_FIELDS: FilterFieldDef[] = [
+  {
+    key: 'region',
+    label: '区域',
+    type: 'select',
+    options: [
+      { value: 'all', label: '全部区域' },
+      { value: '华东-上海', label: '华东-上海' },
+      { value: '亚太-新加坡', label: '亚太-新加坡' },
+      { value: '欧洲-法兰克福', label: '欧洲-法兰克福' },
+    ],
+  },
+  {
+    key: 'status',
+    label: '运行态',
+    type: 'select',
+    options: [
+      { value: 'all', label: '全部状态' },
+      { value: '健康', label: '健康' },
+      { value: '波动', label: '波动' },
+      { value: '降级', label: '降级' },
+    ],
+  },
+  {
+    key: 'owner',
+    label: '负责人',
+    type: 'text',
+    placeholder: '如：林澈',
+    advanced: true,
+  },
+];
+
+const DEMO_ORG_ROOT: OrgNode = {
+  id: 'org-vp',
+  name: '林远 · 平台架构总监',
+  title: 'VP of Infrastructure',
+  department: '基础架构部',
+  status: 'oncall',
+  badge: 'L1 值班',
+  children: [
+    {
+      id: 'org-fe',
+      name: '苏衡 · 设计系统负责人',
+      title: 'Staff UI Architect',
+      department: '体验工程组',
+      status: 'online',
+      badge: '3 框架',
+      children: [
+        { id: 'org-tok', name: '陈墨', title: 'Tokens & OKLCH 引擎', status: 'online' },
+        { id: 'org-mot', name: '沈宁', title: '动效与物理手势', status: 'busy' },
+      ],
+    },
+    {
+      id: 'org-sre',
+      name: '周宁 · 稳定性总控',
+      title: 'Principal SRE',
+      department: '边缘网关组',
+      status: 'oncall',
+      badge: '99.99%',
+    },
+  ],
+};
+
+const DEMO_MASONRY_CARDS = [
+  {
+    id: 'm1',
+    title: 'OKLCH 28 套主题',
+    tag: 'Tokens',
+    h: 120,
+    desc: '全色域感知均匀派生，暗亮无缝切换。',
+  },
+  {
+    id: 'm2',
+    title: '弹性下拉刷新物理引擎',
+    tag: 'Gesture',
+    h: 175,
+    desc: '指数阻尼橡胶拉伸手感，桌面鼠标拖拽与移动端触屏同源响应，支持 4 状态机自动回弹。',
+  },
+  {
+    id: 'm3',
+    title: 'IntersectionObserver 上拉加载',
+    tag: 'Feed',
+    h: 140,
+    desc: '零滚动事件抖动，自带错误重试与计数底栏。',
+  },
+  {
+    id: 'm4',
+    title: '滑动操作项 SwipeAction',
+    tag: 'Touch',
+    h: 155,
+    desc: '支持左右双侧动作槽、速度惯性吸附与防误触点击关闭。',
+  },
+  {
+    id: 'm5',
+    title: '万级虚拟 DataGrid',
+    tag: 'Data',
+    h: 130,
+    desc: 'O(1) 视口裁剪，万行筛选丝滑零掉帧。',
+  },
+  {
+    id: 'm6',
+    title: 'AI 协同对话流 ChatThread',
+    tag: 'Composite',
+    h: 165,
+    desc: '流式输入光标、一键复制代码段与行内业务执行按钮。',
+  },
+];
+
 export function ScenariosLab({ onOpenCommand }: { onOpenCommand: () => void }) {
   const [fw, setFw] = useState<FrameworkId>('react');
   const [tab, setTab] = useState<ScenarioTab>('datagrid');
   const initialRows = useMemo(() => buildTenThousandRows(), []);
   const [rows, setRows] = useState<TelemetryRow[]>(initialRows);
 
+  // 新增 8 个组件的交互演示态
+  const [ptrFeed, setPtrFeed] = useState([
+    '网关节点 #108 延迟 11ms · 同步成功',
+    '灰度策略 #REL-432 健康检查通过',
+    '审计日志已完成增量归档',
+  ]);
+  const [infCount, setInfCount] = useState(6);
+  const [infLoading, setInfLoading] = useState(false);
+  const [swipeItems, setSwipeItems] = useState([
+    { id: 'sw1', title: '高优告警 · 华东边缘节点连接数 > 85%', pinned: false },
+    { id: 'sw2', title: '发布审批 · 极光设计系统 v0.4.0 变更清单', pinned: true },
+    { id: 'sw3', title: '性能报告 · 首屏 LCP 降至 480ms', pinned: false },
+  ]);
+  const [notifications, setNotifications] = useState<NotificationItem[]>(DEMO_NOTIFICATIONS);
+  const [dnd, setDnd] = useState(false);
+  const [chatMsgs, setChatMsgs] = useState<ChatMessage[]>([
+    {
+      id: 'cm1',
+      role: 'assistant',
+      author: 'MagicScope Ops Copilot',
+      content:
+        '已接入集群实时遥测。你可以点击下方快捷指令或直接提问，我支持输出代码并提供行内一键执行动作。',
+      time: '14:30',
+      actions: [{ id: 'check', label: '巡检延迟最高节点', tone: 'primary' }],
+    },
+  ]);
+  const [filterKeyword, setFilterKeyword] = useState('');
+  const [filterValues, setFilterValues] = useState<FilterValues>({});
+  const [savedViews, setSavedViews] = useState<SavedFilterView[]>([
+    {
+      id: 'v1',
+      name: '亚太降级节点',
+      keyword: '',
+      values: { region: '亚太-新加坡', status: '降级' },
+    },
+  ]);
+  const [selectedOrg, setSelectedOrg] = useState<OrgNode>(DEMO_ORG_ROOT);
+
+  const filteredPreview = useMemo(() => {
+    return rows.slice(0, 120).filter((r) => {
+      if (filterKeyword.trim()) {
+        const q = filterKeyword.trim().toLowerCase();
+        if (!`${r.id} ${r.service} ${r.region} ${r.owner}`.toLowerCase().includes(q)) return false;
+      }
+      if (
+        filterValues.region &&
+        filterValues.region !== 'all' &&
+        r.region !== filterValues.region
+      ) {
+        return false;
+      }
+      if (
+        filterValues.status &&
+        filterValues.status !== 'all' &&
+        r.status !== filterValues.status
+      ) {
+        return false;
+      }
+      if (filterValues.owner && !r.owner.includes(filterValues.owner)) return false;
+      return true;
+    });
+  }, [filterKeyword, filterValues, rows]);
+
   return (
     <article className="sc-view sc-lab">
       <header className="sc-studio-hero">
         <div className="sc-studio-hero__badge">
           <span className="sc-studio-hero__dot" aria-hidden="true" />
-          @magic-scope/core/scenarios · 14 大纯自研复合场景引擎
+          @magic-scope/core/scenarios · 22 大纯自研复合场景与手势引擎
         </div>
         <h1 className="sc-studio-hero__title">
           不止基础控件，
-          <span className="sc-studio-hero__accent">覆盖 14 大高复杂度复合工程场景</span>
+          <span className="sc-studio-hero__accent">覆盖 22 大高复杂度复合与手势场景</span>
         </h1>
         <p className="sc-studio-hero__desc">
-          全部虚拟滚动切片、DAG 防环拓扑图、LCS 词级 Diff、块级 Markdown 编辑器、嵌套 SQL
-          查询器、甘特排期、JSONPath 审查、IDE 分屏、周视图防重叠排程、Canvas
-          图片裁剪、分片秒传与低代码表单设计器均 100% 逐行手写于 <code>@magic-scope/core</code>
-          ，零第三方包装并同步提供 React / Vue 3 / Web Components 三框架适配。
+          包含下拉刷新、上拉加载、滑动操作、响应式瀑布流、通知中心、AI
+          对话流、多维筛选栏、组织架构图，以及万级虚拟表格、DAG 节点流、LCS
+          Diff、甘特图、排程、裁剪与表单设计器，全部 100% 自研并提供 React / Vue 3 / Web Components
+          三框架适配。
         </p>
 
         <div className="sc-studio-bar">
           <fieldset className="sc-studio-modes" aria-label="场景实验室框架切换">
             {(
               [
-                ['react', 'React 完整实验室 (14)'],
+                ['react', 'React 完整实验室 (22)'],
                 ['vue', 'Vue 3 原生版'],
                 ['wc', 'Web Components 原生版'],
               ] as const
@@ -527,6 +771,14 @@ export function ScenariosLab({ onOpenCommand }: { onOpenCommand: () => void }) {
               {(
                 [
                   ['datagrid', '万级网格'],
+                  ['pullrefresh', '下拉刷新'],
+                  ['infinitescroll', '上拉加载'],
+                  ['swipeaction', '滑动操作'],
+                  ['masonry', '瀑布流'],
+                  ['notifications', '通知中心'],
+                  ['chat', '对话流'],
+                  ['filterbar', '高级筛选'],
+                  ['orgchart', '组织架构'],
                   ['kanban', '敏捷看板'],
                   ['flow', '节点流'],
                   ['diff', '代码对比'],
@@ -576,6 +828,217 @@ export function ScenariosLab({ onOpenCommand }: { onOpenCommand: () => void }) {
                   );
                 }}
               />
+            </div>
+          )}
+
+          {tab === 'pullrefresh' && (
+            <div className="sc-lab-stack">
+              <PullToRefresh
+                onRefresh={async () => {
+                  await new Promise((r) => setTimeout(r, 420));
+                  setPtrFeed((prev) => [
+                    `实时增量拉取 · ${new Date().toLocaleTimeString()}`,
+                    ...prev.slice(0, 6),
+                  ]);
+                }}
+              >
+                <div className="sc-physics-list">
+                  {ptrFeed.map((entry) => (
+                    <div key={entry} className="sc-physics-item">
+                      {entry}
+                    </div>
+                  ))}
+                </div>
+              </PullToRefresh>
+            </div>
+          )}
+
+          {tab === 'infinitescroll' && (
+            <div className="sc-lab-stack">
+              <InfiniteScroll
+                hasMore={infCount < 24}
+                loading={infLoading}
+                itemCount={infCount}
+                totalCount={24}
+                onLoadMore={async () => {
+                  setInfLoading(true);
+                  await new Promise((r) => setTimeout(r, 380));
+                  setInfCount((c) => Math.min(24, c + 6));
+                  setInfLoading(false);
+                }}
+              >
+                {rows.slice(0, infCount).map((row) => (
+                  <div key={row.id} className="sc-physics-item">
+                    <strong>{row.id}</strong> · {row.service} · {row.region} · P99 {row.p99Ms}ms
+                  </div>
+                ))}
+              </InfiniteScroll>
+            </div>
+          )}
+
+          {tab === 'swipeaction' && (
+            <div className="sc-lab-stack">
+              {swipeItems.map((item) => (
+                <SwipeAction
+                  key={item.id}
+                  leftActions={[
+                    { key: 'pin', label: item.pinned ? '取消置顶' : '置顶', tone: 'primary' },
+                  ]}
+                  rightActions={[
+                    { key: 'read', label: '标已读', tone: 'success' },
+                    { key: 'delete', label: '删除', tone: 'danger' },
+                  ]}
+                  onAction={(key) => {
+                    if (key === 'delete') {
+                      setSwipeItems((prev) => prev.filter((x) => x.id !== item.id));
+                    } else if (key === 'pin') {
+                      setSwipeItems((prev) =>
+                        prev.map((x) => (x.id === item.id ? { ...x, pinned: !x.pinned } : x)),
+                      );
+                    }
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem' }}>
+                    <strong>
+                      {item.pinned ? '📌 ' : ''}
+                      {item.title}
+                    </strong>
+                    <span className="ms-browser-sub">← 左右拖拽操作 →</span>
+                  </div>
+                </SwipeAction>
+              ))}
+            </div>
+          )}
+
+          {tab === 'masonry' && (
+            <div className="sc-lab-stack">
+              <Masonry
+                items={DEMO_MASONRY_CARDS}
+                minColumnWidth={240}
+                maxColumns={3}
+                estimateHeight={(it) => it.h}
+                renderItem={(it) => (
+                  <div
+                    className="ms-cap-matrix"
+                    style={{ minBlockSize: `${it.h}px`, justifyContent: 'space-between' }}
+                  >
+                    <div>
+                      <span className="sc-motion-card__cat">{it.tag}</span>
+                      <h3 className="ms-browser-title">{it.title}</h3>
+                      <p className="ms-browser-sub" style={{ marginBlockStart: '0.35rem' }}>
+                        {it.desc}
+                      </p>
+                    </div>
+                  </div>
+                )}
+              />
+            </div>
+          )}
+
+          {tab === 'notifications' && (
+            <div className="sc-lab-stack">
+              <NotificationCenter
+                items={notifications}
+                dnd={dnd}
+                onToggleDnd={setDnd}
+                onMarkRead={(id) =>
+                  setNotifications((prev) =>
+                    prev.map((n) => (n.id === id ? { ...n, read: true } : n)),
+                  )
+                }
+                onMarkAllRead={() =>
+                  setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
+                }
+                onDelete={(id) => setNotifications((prev) => prev.filter((n) => n.id !== id))}
+              />
+            </div>
+          )}
+
+          {tab === 'chat' && (
+            <div className="sc-lab-stack">
+              <ChatThread
+                messages={chatMsgs}
+                quickPrompts={['排查 P99 最高的服务节点', '生成下拉刷新接入代码']}
+                onSend={(text) => {
+                  const now = new Date().toLocaleTimeString();
+                  setChatMsgs((prev) => [
+                    ...prev,
+                    {
+                      id: `u-${Date.now()}`,
+                      role: 'user',
+                      author: '工程师',
+                      content: text,
+                      time: now,
+                    },
+                    {
+                      id: `a-${Date.now() + 1}`,
+                      role: 'assistant',
+                      author: 'MagicScope Ops Copilot',
+                      content: `已分析「${text}」：当前集群共 ${rows.length.toLocaleString()} 个节点在线，推荐开启边缘弹性扩容策略。`,
+                      time: now,
+                      code: `<PullToRefresh onRefresh={syncNodes}>\n  <InfiniteScroll hasMore={hasMore} onLoadMore={nextPage}>\n    {items.map(renderRow)}\n  </InfiniteScroll>\n</PullToRefresh>`,
+                      actions: [{ id: 'apply', label: '立即执行巡检', tone: 'success' }],
+                    },
+                  ]);
+                }}
+                onActionClick={(_msg, act) => {
+                  setChatMsgs((prev) => [
+                    ...prev,
+                    {
+                      id: `sys-${Date.now()}`,
+                      role: 'system',
+                      author: 'system',
+                      content: `✓ 已执行行内指令「${act.label}」`,
+                      time: new Date().toLocaleTimeString(),
+                    },
+                  ]);
+                }}
+              />
+            </div>
+          )}
+
+          {tab === 'filterbar' && (
+            <div className="sc-lab-stack">
+              <ProFilterBar
+                fields={DEMO_FILTER_FIELDS}
+                keyword={filterKeyword}
+                values={filterValues}
+                resultCount={filteredPreview.length}
+                savedViews={savedViews}
+                onKeywordChange={setFilterKeyword}
+                onValuesChange={setFilterValues}
+                onSaveView={(name) =>
+                  setSavedViews((prev) => [
+                    ...prev,
+                    { id: `sv-${Date.now()}`, name, keyword: filterKeyword, values: filterValues },
+                  ])
+                }
+                onApplyView={(v) => {
+                  setFilterKeyword(v.keyword);
+                  setFilterValues(v.values);
+                }}
+              />
+              <div className="sc-physics-list">
+                {filteredPreview.slice(0, 6).map((r) => (
+                  <div key={r.id} className="sc-physics-item">
+                    <strong>{r.id}</strong> · {r.service} · {r.region} · {r.status} · 负责人{' '}
+                    {r.owner}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {tab === 'orgchart' && (
+            <div className="sc-lab-stack">
+              <OrgChart
+                root={DEMO_ORG_ROOT}
+                selectedId={selectedOrg.id}
+                onSelect={(node) => setSelectedOrg(node)}
+              />
+              <p className="ms-browser-sub">
+                当前选中节点：<strong>{selectedOrg.name}</strong>（{selectedOrg.title}）
+              </p>
             </div>
           )}
 

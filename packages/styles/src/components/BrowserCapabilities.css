@@ -163,15 +163,15 @@
 }
 .ms-cap-matrix__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(15.5rem, 100%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(13.5rem, 100%), 1fr));
   gap: var(--ms-space-2);
 }
 .ms-cap-matrix__card {
   display: flex;
   flex-direction: column;
-  gap: 0.28rem;
+  gap: 0.24rem;
   min-inline-size: 0;
-  padding: 0.65rem 0.78rem;
+  padding: 0.54rem 0.7rem;
   border: 1px solid var(--ms-color-border);
   border-radius: var(--ms-radius-md);
   background: var(--ms-color-surface-sunken);
@@ -285,7 +285,7 @@
 }
 .ms-eyedropper__spaces {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(15.5rem, 100%), 1fr));
   gap: var(--ms-space-2);
 }
 .ms-eyedropper__code {
@@ -293,22 +293,27 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding: 0.42rem 0.65rem;
+  padding: 0.44rem 0.68rem;
   border: 1px solid var(--ms-color-border);
   border-radius: var(--ms-radius-md);
   background: var(--ms-color-surface-sunken);
   color: var(--ms-color-fg);
   font: inherit;
   font-family: var(--ms-font-mono);
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   cursor: pointer;
   min-inline-size: 0;
   text-align: start;
 }
 .ms-eyedropper__code span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.ms-eyedropper__code strong {
+  flex: 0 0 auto;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: var(--ms-color-fg-muted);
 }
 @media (hover: hover) {
   .ms-eyedropper__code:hover {

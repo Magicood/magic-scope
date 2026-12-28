@@ -481,6 +481,186 @@ const schema = exportFormJsonSchema(store.getState().title, store.getState().fie
     },
   },
 
+  pullrefresh: {
+    id: 'guide-pullrefresh',
+    title: 'PullToRefresh · 橡皮筋阻尼下拉刷新引擎',
+    summary:
+      '基于指数阻尼物理曲线（computePullResistance）实现 4 态下拉刷新，同时支持移动端触屏与桌面端鼠标向下拖拽，并内置无障碍快捷刷新按钮。',
+    apis: [
+      { name: 'onRefresh', type: '() => Promise<void> | void', desc: '松开后触发的异步刷新回调' },
+      { name: 'threshold / maxPull', type: 'number', desc: '触发阈值（默认 68px）与最大阻尼距离' },
+    ],
+    sources: {
+      react: `import { PullToRefresh } from '@magic-scope/react/scenarios';
+
+<PullToRefresh onRefresh={async () => await fetchLatest()}>
+  {items.map((item) => <Row key={item.id} data={item} />)}
+</PullToRefresh>`,
+      vue: `<script setup lang="ts">
+import { PullToRefresh } from '@magic-scope/vue';
+</script>
+<template>
+  <PullToRefresh :on-refresh="fetchLatest"><RowList /></PullToRefresh>
+</template>`,
+      wc: `<ms-pull-to-refresh hint="下拉同步最新日志"></ms-pull-to-refresh>`,
+      headless: `import { computePullResistance } from '@magic-scope/core';
+const physics = computePullResistance(140, 68, 124);`,
+    },
+  },
+
+  infinitescroll: {
+    id: 'guide-infinitescroll',
+    title: 'InfiniteScroll · 上拉加载更多（哨兵观测 + 错误重试）',
+    summary:
+      '利用 IntersectionObserver 监听底部哨兵自动加载下一页，彻底避免 scroll 事件高频重排；内置加载中、网络失败一键重试与已加载计数。',
+    apis: [
+      { name: 'hasMore / loading / error', type: 'boolean / string', desc: '分页状态与错误态' },
+      { name: 'onLoadMore', type: '() => Promise<void> | void', desc: '加载下一页回调' },
+    ],
+    sources: {
+      react: `import { InfiniteScroll } from '@magic-scope/react/scenarios';
+
+<InfiniteScroll hasMore={hasMore} loading={loading} itemCount={items.length} onLoadMore={loadNext}>
+  {items.map((item) => <Card key={item.id}>{item.title}</Card>)}
+</InfiniteScroll>`,
+      vue: `<InfiniteScroll :has-more="hasMore" :loading="loading" :on-load-more="loadNext"><List /></InfiniteScroll>`,
+      wc: `<ms-infinite-scroll total="24" page-size="6"></ms-infinite-scroll>`,
+    },
+  },
+
+  swipeaction: {
+    id: 'guide-swipeaction',
+    title: 'SwipeAction · 左右滑动操作项（阻尼吸附）',
+    summary:
+      '支持左右双侧动作槽、橡皮筋越界阻尼与速度惯性吸附，适配触屏与桌面端指针水平滑动，常用于告警处置、消息归档与购物车快操。',
+    apis: [
+      {
+        name: 'leftActions / rightActions',
+        type: 'SwipeActionItem[]',
+        desc: '左右两侧操作按钮定义',
+      },
+      { name: 'onAction', type: '(key: string) => void', desc: '点击某项操作后的回调' },
+    ],
+    sources: {
+      react: `import { SwipeAction } from '@magic-scope/react/scenarios';
+
+<SwipeAction rightActions={[{ key: 'delete', label: '删除', tone: 'danger' }]} onAction={handleAction}>
+  <div>滑动我试试</div>
+</SwipeAction>`,
+      vue: `<SwipeAction :right-actions="actions" @action="handleAction"><div>滑动项</div></SwipeAction>`,
+      wc: `<ms-swipe-action label="向左滑动执行操作"></ms-swipe-action>`,
+    },
+  },
+
+  masonry: {
+    id: 'guide-masonry',
+    title: 'Masonry · 响应式最短列均衡瀑布流',
+    summary:
+      '基于 ResizeObserver 自适应计算列数，并采用最短列贪心分桶算法（distributeMasonry）均衡各列视觉高度，杜绝瀑布流高低失衡。',
+    apis: [
+      {
+        name: 'items / renderItem',
+        type: 'T[] / (item, i) => ReactNode',
+        desc: '数据源与卡片渲染器',
+      },
+      { name: 'minColumnWidth / maxColumns', type: 'number', desc: '响应式最小列宽与最大列数' },
+    ],
+    sources: {
+      react: `import { Masonry } from '@magic-scope/react/scenarios';
+
+<Masonry items={cards} minColumnWidth={260} maxColumns={4} renderItem={(c) => <Card>{c.title}</Card>} />`,
+      vue: `<Masonry :items="cards" :columns="3" />`,
+      wc: `<ms-masonry columns="3"></ms-masonry>`,
+    },
+  },
+
+  notifications: {
+    id: 'guide-notifications',
+    title: 'NotificationCenter · 消息通知中心',
+    summary:
+      '内置未读角标实时统计、分类标签过滤（全部/未读/告警/系统/提及）、免打扰开关、单条/批量已读与业务直达动作按钮。',
+    apis: [
+      { name: 'items', type: 'NotificationItem[]', desc: '通知列表数据' },
+      {
+        name: 'onMarkRead / onMarkAllRead / onAction',
+        type: 'Callback',
+        desc: '状态流转与业务联动回调',
+      },
+    ],
+    sources: {
+      react: `import { NotificationCenter } from '@magic-scope/react/scenarios';
+
+<NotificationCenter items={items} onMarkRead={markRead} onMarkAllRead={markAll} />`,
+      vue: `<NotificationCenter :items="items" @mark-read="markRead" @mark-all-read="markAll" />`,
+      wc: `<ms-notification-center title="告警通知中心"></ms-notification-center>`,
+    },
+  },
+
+  chat: {
+    id: 'guide-chat',
+    title: 'ChatThread · AI 与协同业务对话流',
+    summary:
+      '面向 AI 副驾驶与运维/客服协同场景，内置多角色气泡、流式输入光标、代码块一键复制、快捷提示词与可触发真实业务状态变更的行内动作按钮。',
+    apis: [
+      {
+        name: 'messages / onSend',
+        type: 'ChatMessage[] / (text) => void',
+        desc: '消息流与发送回调',
+      },
+      { name: 'onActionClick', type: '(msg, action) => void', desc: '点击消息内嵌业务按钮回调' },
+    ],
+    sources: {
+      react: `import { ChatThread } from '@magic-scope/react/scenarios';
+
+<ChatThread messages={messages} quickPrompts={['诊断延迟']} onSend={send} onActionClick={execAction} />`,
+      vue: `<ChatThread :messages="messages" @send="send" />`,
+      wc: `<ms-chat-thread title="运维对话流"></ms-chat-thread>`,
+    },
+  },
+
+  filterbar: {
+    id: 'guide-filterbar',
+    title: 'ProFilterBar · 高级多维筛选与自定义视图保存',
+    summary:
+      '集实时关键词检索、多维下拉条件、可折叠高级筛选项、已选标签一键清除与用户自定义筛选视图保存/切换于一体。',
+    apis: [
+      {
+        name: 'fields / keyword / values',
+        type: 'FilterFieldDef[] / string / Record',
+        desc: '受控筛选条件',
+      },
+      {
+        name: 'savedViews / onSaveView / onApplyView',
+        type: 'SavedFilterView[]',
+        desc: '自定义快捷视图持久化能力',
+      },
+    ],
+    sources: {
+      react: `import { ProFilterBar } from '@magic-scope/react/scenarios';
+
+<ProFilterBar fields={fields} keyword={kw} values={vals} onKeywordChange={setKw} onValuesChange={setVals} />`,
+      vue: `<ProFilterBar :fields="fields" v-model:keyword="kw" v-model:values="vals" />`,
+      wc: `<ms-pro-filter-bar></ms-pro-filter-bar>`,
+    },
+  },
+
+  orgchart: {
+    id: 'guide-orgchart',
+    title: 'OrgChart · 交互式组织架构与值班决策树',
+    summary:
+      '支持任意层级树形折叠展开、缩放画布、在线/值班/忙碌状态指示与节点选中详情联动，适用于组织架构与 SRE 升级链路展示。',
+    apis: [
+      { name: 'root / selectedId / onSelect', type: 'OrgNode', desc: '根节点树与节点点击联动' },
+    ],
+    sources: {
+      react: `import { OrgChart } from '@magic-scope/react/scenarios';
+
+<OrgChart root={orgRoot} selectedId={sel?.id} onSelect={setSel} />`,
+      vue: `<OrgChart :root="orgRoot" @select="onSelect" />`,
+      wc: `<ms-org-chart title="值班升级链路"></ms-org-chart>`,
+    },
+  },
+
   command: {
     id: 'guide-command',
     title: 'CommandWorkbench · 全局 ⌘K 多层级模糊命令台',

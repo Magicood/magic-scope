@@ -50,7 +50,16 @@ export function Sidebar({ activeId, query }: SidebarProps) {
             data-active={activeId === '~scenarios' ? '' : undefined}
           >
             <span>⬡ 复杂场景引擎</span>
-            <span className="sc-navgroup__count">14</span>
+            <span className="sc-navgroup__count">22</span>
+          </a>
+          <a
+            href="#/~motion"
+            className="sc-navlink sc-navlink--studio"
+            aria-current={activeId === '~motion' ? 'page' : undefined}
+            data-active={activeId === '~motion' ? '' : undefined}
+          >
+            <span>✧ 动效与物理交互</span>
+            <span className="sc-navgroup__count">20</span>
           </a>
           <a
             href="#/~fullstack"
@@ -66,8 +75,8 @@ export function Sidebar({ activeId, query }: SidebarProps) {
             aria-current={activeId === '~theme' ? 'page' : undefined}
             data-active={activeId === '~theme' ? '' : undefined}
           >
-            <span>◐ 主题画廊</span>
-            <span className="sc-navgroup__count">12</span>
+            <span>◐ 主题与自定义</span>
+            <span className="sc-navgroup__count">28</span>
           </a>
           <a
             href="#/~events"

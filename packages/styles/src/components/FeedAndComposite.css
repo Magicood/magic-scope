@@ -1,0 +1,917 @@
+/* ============================================================================
+ * Feed Mechanics & Composite Modules
+ * 涵盖:PullToRefresh / InfiniteScroll / SwipeAction / Masonry /
+ *      NotificationCenter / ChatThread / ProFilterBar / OrgChart
+ * ============================================================================ */
+
+/* —— PullToRefresh 下拉刷新 —— */
+.ms-ptr {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  min-inline-size: 0;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-lg);
+  background: var(--ms-color-surface);
+  overflow: hidden;
+  box-sizing: border-box;
+  font-family: var(--ms-font-sans);
+  color: var(--ms-color-fg);
+}
+.ms-ptr__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ms-space-2);
+  padding: 0.45rem 0.85rem;
+  border-block-end: 1px solid var(--ms-color-border);
+  background: var(--ms-color-surface-sunken);
+  font-size: 0.76rem;
+  color: var(--ms-color-fg-muted);
+}
+.ms-ptr__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.24rem 0.62rem;
+  border: 1px solid var(--ms-color-border-strong);
+  border-radius: var(--ms-radius-full);
+  background: var(--ms-color-surface-raised);
+  color: var(--ms-color-fg);
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color var(--ms-dur-fast) var(--ms-ease-standard);
+}
+@media (hover: hover) {
+  .ms-ptr__trigger:hover:not(:disabled) {
+    border-color: var(--ms-color-primary);
+  }
+}
+.ms-ptr__trigger:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.ms-ptr__indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  overflow: hidden;
+  background: color-mix(in oklch, var(--ms-color-primary) 7%, var(--ms-color-surface-sunken));
+  color: var(--ms-color-fg-muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+  transition: block-size var(--ms-dur-fast) var(--ms-ease-out);
+}
+.ms-ptr[data-dragging] .ms-ptr__indicator {
+  transition: none;
+}
+.ms-ptr__spinner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  color: var(--ms-color-primary);
+  transition: transform var(--ms-dur-fast) var(--ms-ease-standard);
+}
+.ms-ptr[data-state="ready"] .ms-ptr__spinner {
+  transform: rotate(180deg);
+}
+.ms-ptr[data-state="refreshing"] .ms-ptr__spinner {
+  animation: ms-ptr-spin 0.85s linear infinite;
+}
+@keyframes ms-ptr-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.ms-ptr__body {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  padding: var(--ms-space-3);
+  cursor: grab;
+  user-select: none;
+}
+.ms-ptr[data-dragging] .ms-ptr__body {
+  cursor: grabbing;
+}
+
+/* —— InfiniteScroll 上拉加载更多 —— */
+.ms-inf {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ms-space-3);
+  inline-size: 100%;
+  min-inline-size: 0;
+  font-family: var(--ms-font-sans);
+  color: var(--ms-color-fg);
+}
+.ms-inf__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ms-space-2);
+  min-inline-size: 0;
+}
+.ms-inf__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ms-space-3);
+  padding: var(--ms-space-3) var(--ms-space-4);
+  border: 1px dashed var(--ms-color-border);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-color-surface-sunken);
+  font-size: 0.8rem;
+  color: var(--ms-color-fg-muted);
+}
+.ms-inf__meta {
+  font-family: var(--ms-font-mono);
+  font-size: 0.74rem;
+  color: var(--ms-color-fg-subtle);
+}
+.ms-inf__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.34rem 0.85rem;
+  border: 1px solid var(--ms-color-border-strong);
+  border-radius: var(--ms-radius-full);
+  background: var(--ms-color-surface-raised);
+  color: var(--ms-color-fg);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color var(--ms-dur-fast) var(--ms-ease-standard),
+    background-color var(--ms-dur-fast) var(--ms-ease-standard);
+}
+@media (hover: hover) {
+  .ms-inf__btn:hover:not(:disabled) {
+    border-color: var(--ms-color-primary);
+    color: var(--ms-color-primary);
+  }
+}
+.ms-inf__btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.ms-inf__error {
+  color: var(--ms-color-danger);
+  font-weight: 500;
+}
+.ms-inf__sentinel {
+  block-size: 2px;
+  inline-size: 100%;
+}
+
+/* —— SwipeAction 滑动操作项 —— */
+.ms-swipe {
+  position: relative;
+  inline-size: 100%;
+  min-inline-size: 0;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-color-surface-sunken);
+  overflow: hidden;
+  touch-action: pan-y;
+  font-family: var(--ms-font-sans);
+  box-sizing: border-box;
+}
+.ms-swipe__tray {
+  position: absolute;
+  inset-block: 0;
+  display: flex;
+  align-items: stretch;
+  z-index: 1;
+}
+.ms-swipe__tray--left {
+  inset-block: 0;
+  inset-inline-start: 0;
+}
+.ms-swipe__tray--right {
+  inset-block: 0;
+  inset-inline-end: 0;
+}
+.ms-swipe__act {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.75rem;
+  border: 0;
+  background: var(--ms-color-surface-raised);
+  color: var(--ms-color-fg);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ms-swipe__act--primary {
+  background: var(--ms-color-primary);
+  color: var(--ms-color-on-primary);
+}
+.ms-swipe__act--success {
+  background: var(--ms-color-success);
+  color: var(--ms-color-on-success);
+}
+.ms-swipe__act--warning {
+  background: var(--ms-color-warning);
+  color: var(--ms-color-on-warning);
+}
+.ms-swipe__act--danger {
+  background: var(--ms-color-danger);
+  color: var(--ms-color-on-danger);
+}
+.ms-swipe__content {
+  position: relative;
+  z-index: 2;
+  background: var(--ms-color-surface);
+  color: var(--ms-color-fg);
+  padding: var(--ms-space-3);
+  transition: transform var(--ms-dur-base) var(--ms-ease-out);
+  cursor: grab;
+  user-select: none;
+}
+.ms-swipe[data-dragging] .ms-swipe__content {
+  transition: none;
+  cursor: grabbing;
+}
+
+/* —— Masonry 响应式均衡瀑布流 —— */
+.ms-masonry {
+  display: grid;
+  align-items: start;
+  inline-size: 100%;
+  min-inline-size: 0;
+  box-sizing: border-box;
+}
+.ms-masonry__col {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+.ms-masonry__item {
+  min-inline-size: 0;
+}
+
+/* —— NotificationCenter 消息通知中心 —— */
+.ms-notif {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ms-space-3);
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: var(--ms-space-4);
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-lg);
+  background: var(--ms-color-surface);
+  background-image: var(--ms-surface-sheen);
+  box-shadow:
+    inset 0 1px 0 var(--ms-specular),
+    var(--ms-shadow-sm);
+  color: var(--ms-color-fg);
+  font-family: var(--ms-font-sans);
+  box-sizing: border-box;
+}
+.ms-notif__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ms-space-2);
+}
+.ms-notif__title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.ms-notif__title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 600;
+}
+.ms-notif__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 1.35rem;
+  padding: 0.08rem 0.42rem;
+  border-radius: var(--ms-radius-full);
+  background: var(--ms-color-primary);
+  color: var(--ms-color-on-primary);
+  font-family: var(--ms-font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.ms-notif__actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.ms-notif__tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.28rem 0.62rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-color-surface-raised);
+  color: var(--ms-color-fg-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.ms-notif__tool-btn[data-active] {
+  border-color: var(--ms-color-warning);
+  color: var(--ms-color-warning);
+  background: color-mix(in oklch, var(--ms-color-warning) 12%, var(--ms-color-surface));
+}
+.ms-notif__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding-block-end: var(--ms-space-2);
+  border-block-end: 1px solid var(--ms-color-border);
+}
+.ms-notif__tab {
+  padding: 0.28rem 0.68rem;
+  border: 1px solid transparent;
+  border-radius: var(--ms-radius-full);
+  background: transparent;
+  color: var(--ms-color-fg-muted);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.ms-notif__tab[data-active] {
+  border-color: var(--ms-color-primary);
+  background: color-mix(in oklch, var(--ms-color-primary) 14%, var(--ms-color-surface));
+  color: var(--ms-color-fg);
+}
+.ms-notif__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ms-space-2);
+  max-block-size: 24rem;
+  overflow-y: auto;
+}
+.ms-notif__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.65rem;
+  padding: 0.68rem 0.78rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-color-surface-sunken);
+  transition: border-color var(--ms-dur-fast) var(--ms-ease-standard);
+}
+.ms-notif__item[data-unread] {
+  border-color: color-mix(in oklch, var(--ms-color-primary) 42%, var(--ms-color-border));
+  background: color-mix(in oklch, var(--ms-color-primary) 6%, var(--ms-color-surface));
+}
+.ms-notif__dot {
+  margin-block-start: 0.36rem;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: var(--ms-radius-full);
+  background: var(--ms-color-info);
+}
+.ms-notif__dot--success {
+  background: var(--ms-color-success);
+}
+.ms-notif__dot--warning {
+  background: var(--ms-color-warning);
+}
+.ms-notif__dot--danger {
+  background: var(--ms-color-danger);
+}
+.ms-notif__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  min-inline-size: 0;
+}
+.ms-notif__item-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.ms-notif__item-title {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ms-color-fg);
+}
+.ms-notif__time {
+  flex: 0 0 auto;
+  font-family: var(--ms-font-mono);
+  font-size: 0.7rem;
+  color: var(--ms-color-fg-subtle);
+}
+.ms-notif__msg {
+  margin: 0;
+  font-size: 0.79rem;
+  line-height: 1.48;
+  color: var(--ms-color-fg-muted);
+}
+.ms-notif__item-ops {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.ms-notif__mini-btn {
+  padding: 0.22rem 0.5rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-sm);
+  background: var(--ms-color-surface-raised);
+  color: var(--ms-color-fg);
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+.ms-notif__empty {
+  padding: var(--ms-space-6);
+  text-align: center;
+  font-size: 0.84rem;
+  color: var(--ms-color-fg-muted);
+}
+
+/* —— ChatThread AI / 协同对话流 —— */
+.ms-chat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ms-space-3);
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: var(--ms-space-4);
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-lg);
+  background: var(--ms-color-surface);
+  background-image: var(--ms-surface-sheen);
+  box-shadow:
+    inset 0 1px 0 var(--ms-specular),
+    var(--ms-shadow-sm);
+  color: var(--ms-color-fg);
+  font-family: var(--ms-font-sans);
+  box-sizing: border-box;
+}
+.ms-chat__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ms-space-2);
+  padding-block-end: var(--ms-space-2);
+  border-block-end: 1px solid var(--ms-color-border);
+}
+.ms-chat__title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.ms-chat__sub {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--ms-color-fg-muted);
+}
+.ms-chat__stream {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ms-space-3);
+  max-block-size: 24rem;
+  overflow-y: auto;
+  padding-inline-end: 0.25rem;
+}
+.ms-chat__msg {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  max-inline-size: 88%;
+}
+.ms-chat__msg--user {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+.ms-chat__msg--assistant {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+.ms-chat__msg--system {
+  align-self: center;
+  align-items: center;
+  max-inline-size: 100%;
+}
+.ms-chat__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.72rem;
+  color: var(--ms-color-fg-subtle);
+}
+.ms-chat__bubble {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-color-surface-sunken);
+  color: var(--ms-color-fg);
+  font-size: 0.84rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ms-chat__msg--user .ms-chat__bubble {
+  border-color: color-mix(in oklch, var(--ms-color-primary) 45%, var(--ms-color-border));
+  background: color-mix(in oklch, var(--ms-color-primary) 14%, var(--ms-color-surface));
+}
+.ms-chat__msg--system .ms-chat__bubble {
+  padding: 0.28rem 0.72rem;
+  border-radius: var(--ms-radius-full);
+  font-size: 0.75rem;
+  color: var(--ms-color-fg-muted);
+}
+.ms-chat__cursor {
+  display: inline-block;
+  inline-size: 0.48rem;
+  block-size: 0.95em;
+  margin-inline-start: 0.2rem;
+  vertical-align: -0.14em;
+  background: var(--ms-color-primary);
+  animation: ms-chat-blink 0.9s steps(1) infinite;
+}
+@keyframes ms-chat-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.ms-chat__code-wrap {
+  inline-size: 100%;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-color-bg);
+  overflow: hidden;
+}
+.ms-chat__code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.3rem 0.6rem;
+  border-block-end: 1px solid var(--ms-color-border);
+  font-family: var(--ms-font-mono);
+  font-size: 0.7rem;
+  color: var(--ms-color-fg-muted);
+}
+.ms-chat__code {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  font-family: var(--ms-font-mono);
+  font-size: 0.76rem;
+  line-height: 1.5;
+  overflow-x: auto;
+}
+.ms-chat__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.ms-chat__chip {
+  padding: 0.28rem 0.68rem;
+  border: 1px solid var(--ms-color-border-strong);
+  border-radius: var(--ms-radius-full);
+  background: var(--ms-color-surface-raised);
+  color: var(--ms-color-fg);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.ms-chat__chip--primary {
+  border-color: var(--ms-color-primary);
+  background: color-mix(in oklch, var(--ms-color-primary) 16%, var(--ms-color-surface));
+  color: var(--ms-color-fg);
+}
+.ms-chat__chip--success {
+  border-color: var(--ms-color-success);
+  color: var(--ms-color-success);
+}
+.ms-chat__chip--danger {
+  border-color: var(--ms-color-danger);
+  color: var(--ms-color-danger);
+}
+.ms-chat__composer {
+  display: flex;
+  align-items: center;
+  gap: var(--ms-space-2);
+  padding-block-start: var(--ms-space-2);
+  border-block-start: 1px solid var(--ms-color-border);
+}
+.ms-chat__input {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--ms-color-border-strong);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-color-surface-sunken);
+  color: var(--ms-color-fg);
+  font: inherit;
+  font-size: 0.84rem;
+}
+.ms-chat__send {
+  flex: 0 0 auto;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--ms-color-primary);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-color-primary);
+  color: var(--ms-color-on-primary);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ms-chat__send:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* —— ProFilterBar 高级多维筛选组合栏 —— */
+.ms-filterbar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ms-space-3);
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: var(--ms-space-4);
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-lg);
+  background: var(--ms-color-surface);
+  color: var(--ms-color-fg);
+  font-family: var(--ms-font-sans);
+  box-sizing: border-box;
+}
+.ms-filterbar__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ms-space-2);
+}
+.ms-filterbar__search {
+  flex: 1 1 14rem;
+  min-inline-size: 0;
+  padding: 0.46rem 0.75rem;
+  border: 1px solid var(--ms-color-border-strong);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-color-surface-sunken);
+  color: var(--ms-color-fg);
+  font: inherit;
+  font-size: 0.84rem;
+}
+.ms-filterbar__field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.ms-filterbar__label {
+  font-size: 0.76rem;
+  color: var(--ms-color-fg-muted);
+  white-space: nowrap;
+}
+.ms-filterbar__control {
+  padding: 0.42rem 0.65rem;
+  border: 1px solid var(--ms-color-border-strong);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-color-surface-sunken);
+  color: var(--ms-color-fg);
+  font: inherit;
+  font-size: 0.82rem;
+}
+.ms-filterbar__btn {
+  padding: 0.42rem 0.75rem;
+  border: 1px solid var(--ms-color-border-strong);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-color-surface-raised);
+  color: var(--ms-color-fg);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.ms-filterbar__btn[data-active] {
+  border-color: var(--ms-color-primary);
+  color: var(--ms-color-primary);
+}
+.ms-filterbar__count {
+  margin-inline-start: auto;
+  font-family: var(--ms-font-mono);
+  font-size: 0.76rem;
+  color: var(--ms-color-fg-muted);
+}
+.ms-filterbar__tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.ms-filterbar__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.58rem;
+  border: 1px solid color-mix(in oklch, var(--ms-color-primary) 42%, var(--ms-color-border));
+  border-radius: var(--ms-radius-full);
+  background: color-mix(in oklch, var(--ms-color-primary) 12%, var(--ms-color-surface));
+  color: var(--ms-color-fg);
+  font: inherit;
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+.ms-filterbar__views {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding-block-start: var(--ms-space-2);
+  border-block-start: 1px solid var(--ms-color-border);
+}
+.ms-filterbar__view-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.62rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-full);
+  background: var(--ms-color-surface-sunken);
+  color: var(--ms-color-fg-muted);
+  font: inherit;
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .ms-filterbar__view-pill:hover {
+    border-color: var(--ms-color-primary);
+    color: var(--ms-color-fg);
+  }
+}
+
+/* —— OrgChart 交互式组织架构 / 决策树图 —— */
+.ms-org {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ms-space-3);
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: var(--ms-space-4);
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-lg);
+  background: var(--ms-color-surface);
+  color: var(--ms-color-fg);
+  font-family: var(--ms-font-sans);
+  box-sizing: border-box;
+}
+.ms-org__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ms-space-2);
+}
+.ms-org__title {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 600;
+}
+.ms-org__controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.ms-org__ctrl-btn {
+  padding: 0.24rem 0.56rem;
+  border: 1px solid var(--ms-color-border-strong);
+  border-radius: var(--ms-radius-sm);
+  background: var(--ms-color-surface-raised);
+  color: var(--ms-color-fg);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.ms-org__canvas {
+  overflow-x: auto;
+  padding: var(--ms-space-3) var(--ms-space-2);
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-color-surface-sunken);
+}
+.ms-org__tree {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  min-inline-size: 100%;
+  transform-origin: top center;
+  transition: transform var(--ms-dur-fast) var(--ms-ease-out);
+}
+.ms-org__branch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.ms-org__node {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-inline-size: 10.5rem;
+  max-inline-size: 13.5rem;
+  padding: 0.62rem 0.78rem;
+  border: 1px solid var(--ms-color-border-strong);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-color-surface);
+  color: var(--ms-color-fg);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  box-shadow: var(--ms-shadow-sm);
+  transition:
+    border-color var(--ms-dur-fast) var(--ms-ease-standard),
+    box-shadow var(--ms-dur-fast) var(--ms-ease-standard);
+}
+.ms-org__node[data-selected] {
+  border-color: var(--ms-color-primary);
+  box-shadow: 0 0 0 2px color-mix(in oklch, var(--ms-color-primary) 28%, transparent);
+}
+.ms-org__node-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+.ms-org__node-name {
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+.ms-org__status {
+  inline-size: 0.48rem;
+  block-size: 0.48rem;
+  border-radius: var(--ms-radius-full);
+  background: var(--ms-color-fg-subtle);
+}
+.ms-org__status--online {
+  background: var(--ms-color-success);
+}
+.ms-org__status--oncall {
+  background: var(--ms-color-primary);
+}
+.ms-org__status--busy {
+  background: var(--ms-color-warning);
+}
+.ms-org__node-title {
+  font-size: 0.74rem;
+  color: var(--ms-color-fg-muted);
+}
+.ms-org__node-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-block-start: 0.2rem;
+  font-size: 0.68rem;
+  color: var(--ms-color-fg-subtle);
+}
+.ms-org__toggle {
+  margin-block-start: 0.35rem;
+  padding: 0.12rem 0.5rem;
+  border: 1px solid var(--ms-color-border-strong);
+  border-radius: var(--ms-radius-full);
+  background: var(--ms-color-surface-raised);
+  color: var(--ms-color-fg-muted);
+  font: inherit;
+  font-size: 0.68rem;
+  cursor: pointer;
+}
+.ms-org__children {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--ms-space-3);
+  margin-block-start: var(--ms-space-3);
+  padding-block-start: var(--ms-space-3);
+  border-block-start: 1px solid var(--ms-color-border-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ms-ptr[data-state="refreshing"] .ms-ptr__spinner,
+  .ms-chat__cursor {
+    animation: none;
+  }
+}
+[data-ms-motion="off"] .ms-ptr[data-state="refreshing"] .ms-ptr__spinner,
+[data-ms-motion="off"] .ms-chat__cursor {
+  animation: none;
+}
