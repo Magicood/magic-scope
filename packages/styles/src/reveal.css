@@ -14,14 +14,14 @@
  * 焦点环永不接乘子(可达性铁律);只动 transform / opacity / filter / clip-path(合成层友好)。 */
 
 :root {
-  --ms-reveal-distance: 32px;
-  --ms-reveal-duration: calc(520ms * var(--ms-motion-scale, 1));
+  --ms-reveal-distance: 36px;
+  --ms-reveal-duration: calc(560ms * var(--ms-motion-scale, 1));
   --ms-reveal-delay: 0ms;
-  --ms-reveal-ease: var(--ms-ease-emphasized, cubic-bezier(0.22, 1, 0.36, 1));
+  --ms-reveal-ease: var(--ms-ease-emphasized, cubic-bezier(0.22, 1.18, 0.36, 1));
   --ms-reveal-stagger: 65ms;
-  --ms-reveal-blur: 14px;
-  --ms-reveal-scale: 0.9;
-  --ms-reveal-scale-out: 1.09;
+  --ms-reveal-blur: 18px;
+  --ms-reveal-scale: 0.78;
+  --ms-reveal-scale-out: 1.22;
 }
 
 /* View Transitions 圆形波纹全屏换肤模式 */
@@ -116,11 +116,12 @@ html[data-ms-surface="neon"] .ms-button[data-variant="solid"] {
 }
 
 [data-ms-reveal="rotate"]:not([data-ms-inview]) {
-  transform: rotate(calc(-6deg * var(--ms-motion-scale, 1))) scale(var(--_scale));
+  transform: rotate(calc(-14deg * var(--ms-motion-scale, 1))) scale(var(--_scale));
 }
 
 [data-ms-reveal="blur"]:not([data-ms-inview]) {
   filter: blur(var(--_blur));
+  transform: scale(calc(1 - 0.05 * var(--ms-motion-scale, 1)));
 }
 
 [data-ms-reveal="clip-up"]:not([data-ms-inview]) {

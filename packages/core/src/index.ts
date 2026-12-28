@@ -14,5 +14,6 @@ export * from './placement';
 export { resolveControlled } from './resolveControlled';
 export * from './reveal';
 export * from './scenarios';
+export * from './spring';
 export { createStore, type Store, type WritableStore } from './store';
 export { clamp, cx, getInitials, nextId } from './util';

@@ -245,7 +245,27 @@ export const KanbanBoard = defineComponent({
                   col.cards.map((card) =>
                     h('article', { key: card.id, class: 'ms-kanban__card' }, [
                       h('div', { class: 'ms-kanban__card-title' }, card.title),
+                      card.description
+                        ? h('p', { class: 'ms-kanban__card-desc' }, card.description)
+                        : null,
                       h('div', { class: 'ms-kanban__card-foot' }, [
+                        h('div', { class: 'ms-kanban__tags' }, [
+                          card.priority
+                            ? h(
+                                'span',
+                                {
+                                  class: [
+                                    'ms-kanban__tag',
+                                    `ms-kanban__priority--${card.priority}`,
+                                  ],
+                                },
+                                card.priority,
+                              )
+                            : null,
+                          ...(card.tags ?? []).map((tag) =>
+                            h('span', { key: tag, class: 'ms-kanban__tag' }, tag),
+                          ),
+                        ]),
                         h('div', { class: 'ms-kanban__move-btns' }, [
                           prev
                             ? h(
@@ -316,6 +336,25 @@ export const FlowCanvas = defineComponent({
             'button',
             { type: 'button', class: 'ms-flow__btn', onClick: () => store.autoLayout() },
             '自动布局',
+          ),
+          h(
+            'button',
+            {
+              type: 'button',
+              class: 'ms-flow__btn',
+              onClick: () => {
+                const idx = state.value.nodes.length + 1;
+                store.addNode({
+                  id: `vue-n-${idx}`,
+                  title: `扩展节点 #${idx}`,
+                  subtitle: 'Vue 3 DAG 引擎',
+                  kind: 'process',
+                  x: 80 + ((idx * 140) % 520),
+                  y: 60 + ((idx * 64) % 200),
+                });
+              },
+            },
+            '+ 添加节点',
           ),
         ]),
         h('div', { class: 'ms-flow__stage' }, [

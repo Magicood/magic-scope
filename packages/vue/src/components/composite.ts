@@ -14,11 +14,16 @@ import {
   computeGanttLayout,
   createRichEditorStore,
   type EditorBlock,
+  type EditorBlockType,
   evaluateQueryGroup,
   flattenJsonTree,
   GANTT_ROW_HEIGHT,
   type GanttTask,
+  type GanttZoomScale,
+  getOperatorsForField,
   type QueryFieldDef,
+  type QueryNode,
+  type QueryOperator,
   type QueryRuleGroup,
   updateQueryTree,
 } from '@magic-scope/core';
@@ -204,16 +209,36 @@ export const RichTextComposer = defineComponent({
   props: {
     initialBlocks: {
       type: Array as PropType<ReadonlyArray<EditorBlock>>,
-      default: () => [{ id: 'v1', type: 'heading1', text: 'Vue 3 块级编辑器' }],
+      default: () => [
+        { id: 'v1', type: 'heading1', text: 'magic-scope Vue 3 块级协作文档' },
+        {
+          id: 'v2',
+          type: 'paragraph',
+          text: '支持结构化块类型切换、待办勾选、撤销重做与实时 Markdown 导出。',
+        },
+        { id: 'v3', type: 'callout', text: '与 React / Web Components 100% 共享无头文档状态机。' },
+        { id: 'v4', type: 'todo', text: '完成三框架 22 大复杂场景对齐', checked: true },
+        { id: 'v5', type: 'code', text: "import { RichTextComposer } from '@magic-scope/vue';" },
+      ],
     },
   },
   setup(props) {
     const store = createRichEditorStore(props.initialBlocks);
     const state = ref(store.getState());
+    const showMd = ref(false);
     const unsub = store.subscribe(() => {
       state.value = store.getState();
     });
     onBeforeUnmount(unsub);
+    const blockTypes: readonly { value: EditorBlockType; label: string }[] = [
+      { value: 'heading1', label: 'H1' },
+      { value: 'heading2', label: 'H2' },
+      { value: 'paragraph', label: '正文' },
+      { value: 'quote', label: '引用' },
+      { value: 'callout', label: '提示' },
+      { value: 'todo', label: '待办' },
+      { value: 'code', label: '代码' },
+    ];
     return () =>
       h('section', { class: 'ms-editor' }, [
         h('div', { class: 'ms-editor__bar' }, [
@@ -227,10 +252,25 @@ export const RichTextComposer = defineComponent({
                   store.insertAfter(state.value.activeBlockId, {
                     id: `v-${Date.now()}`,
                     type: 'paragraph',
-                    text: '新增段落块',
+                    text: '新增正文块…',
                   }),
               },
               '+ 段落',
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                class: 'ms-editor__btn',
+                onClick: () =>
+                  store.insertAfter(state.value.activeBlockId, {
+                    id: `v-${Date.now()}`,
+                    type: 'todo',
+                    text: '新增待办任务项',
+                    checked: false,
+                  }),
+              },
+              '+ 待办',
             ),
             h(
               'button',
@@ -242,26 +282,101 @@ export const RichTextComposer = defineComponent({
               },
               '↶ 撤销',
             ),
+            h(
+              'button',
+              {
+                type: 'button',
+                class: 'ms-editor__btn',
+                disabled: !state.value.canRedo,
+                onClick: () => store.redo(),
+              },
+              '↷ 重做',
+            ),
           ]),
-        ]),
-        h(
-          'div',
-          { class: 'ms-editor__canvas' },
-          state.value.blocks.map((b) =>
-            h('div', { key: b.id, class: ['ms-editor__block', `ms-editor__block--${b.type}`] }, [
-              h('span', { class: 'ms-editor__type-select' }, b.type),
-              h('input', {
-                type: 'text',
-                class: 'ms-editor__input',
-                value: b.text,
-                onInput: (e: Event) =>
-                  store.updateBlock(b.id, { text: (e.target as HTMLInputElement).value }),
-              }),
-            ]),
+          h(
+            'button',
+            {
+              type: 'button',
+              class: 'ms-editor__btn',
+              'data-active': showMd.value ? '' : undefined,
+              onClick: () => {
+                showMd.value = !showMd.value;
+              },
+            },
+            showMd.value ? '返回编辑' : 'Markdown 预览',
           ),
-        ),
+        ]),
+        showMd.value
+          ? h(
+              'pre',
+              { class: 'ms-mcp-console__pre', style: { margin: '0.75rem' } },
+              blocksToMarkdown(state.value.blocks),
+            )
+          : h(
+              'div',
+              { class: 'ms-editor__canvas' },
+              state.value.blocks.map((b) =>
+                h(
+                  'div',
+                  {
+                    key: b.id,
+                    class: ['ms-editor__block', `ms-editor__block--${b.type}`],
+                    'data-active': state.value.activeBlockId === b.id ? '' : undefined,
+                    onClick: () => store.setActive(b.id),
+                  },
+                  [
+                    h(
+                      'select',
+                      {
+                        class: 'ms-editor__type-select',
+                        value: b.type,
+                        onChange: (e: Event) =>
+                          store.updateBlock(b.id, {
+                            type: (e.target as HTMLSelectElement).value as EditorBlockType,
+                          }),
+                      },
+                      blockTypes.map((bt) =>
+                        h('option', { key: bt.value, value: bt.value }, bt.label),
+                      ),
+                    ),
+                    h('div', { style: { display: 'flex', alignItems: 'center', gap: '0.4rem' } }, [
+                      b.type === 'todo'
+                        ? h('input', {
+                            type: 'checkbox',
+                            checked: Boolean(b.checked),
+                            onChange: (e: Event) =>
+                              store.updateBlock(b.id, {
+                                checked: (e.target as HTMLInputElement).checked,
+                              }),
+                          })
+                        : null,
+                      h('input', {
+                        type: 'text',
+                        class: 'ms-editor__input',
+                        value: b.text,
+                        onInput: (e: Event) =>
+                          store.updateBlock(b.id, { text: (e.target as HTMLInputElement).value }),
+                      }),
+                    ]),
+                    h(
+                      'button',
+                      {
+                        type: 'button',
+                        class: 'ms-editor__btn',
+                        onClick: () => store.removeBlock(b.id),
+                      },
+                      '×',
+                    ),
+                  ],
+                ),
+              ),
+            ),
         h('div', { class: 'ms-editor__footer' }, [
-          h('span', null, `Markdown 长度：${blocksToMarkdown(state.value.blocks).length}`),
+          h(
+            'span',
+            null,
+            `${state.value.blocks.length} 个结构块 · Markdown ${blocksToMarkdown(state.value.blocks).length} 字符`,
+          ),
         ]),
       ]);
   },
@@ -283,9 +398,12 @@ export const QueryBuilder = defineComponent({
     const matches = computed(() =>
       props.sampleRecords.filter((r) => evaluateQueryGroup(group.value, r)),
     );
-    return () =>
-      h('section', { class: 'ms-query' }, [
-        h('div', { class: 'ms-query__group' }, [
+
+    const renderGroup = (g: QueryRuleGroup, isRoot: boolean): ReturnType<typeof h> =>
+      h(
+        'div',
+        { key: g.id, class: ['ms-query__group', g.combinator === 'OR' && 'ms-query__group--or'] },
+        [
           h('div', { class: 'ms-query__group-head' }, [
             h(
               'button',
@@ -293,28 +411,194 @@ export const QueryBuilder = defineComponent({
                 type: 'button',
                 class: 'ms-query__comb',
                 onClick: () => {
-                  group.value = updateQueryTree(group.value, group.value.id, (n) =>
+                  group.value = updateQueryTree(group.value, g.id, (n) =>
                     n.kind === 'group'
                       ? { ...n, combinator: n.combinator === 'AND' ? 'OR' : 'AND' }
                       : n,
                   );
                 },
               },
-              group.value.combinator,
+              g.combinator,
             ),
+            h('div', { class: 'ms-query__actions' }, [
+              h(
+                'button',
+                {
+                  type: 'button',
+                  class: 'ms-query__btn',
+                  onClick: () => {
+                    const firstField = props.fields[0];
+                    if (!firstField) return;
+                    group.value = updateQueryTree(group.value, g.id, (n) =>
+                      n.kind === 'group'
+                        ? {
+                            ...n,
+                            children: [
+                              ...n.children,
+                              {
+                                kind: 'rule',
+                                id: `r-${Date.now()}`,
+                                field: firstField.key,
+                                operator:
+                                  getOperatorsForField(firstField.type)[0]?.value ?? 'equals',
+                                value: firstField.options?.[0] ?? '',
+                              },
+                            ],
+                          }
+                        : n,
+                    );
+                  },
+                },
+                '+ 条件',
+              ),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  class: 'ms-query__btn',
+                  onClick: () => {
+                    group.value = updateQueryTree(group.value, g.id, (n) =>
+                      n.kind === 'group'
+                        ? {
+                            ...n,
+                            children: [
+                              ...n.children,
+                              {
+                                kind: 'group',
+                                id: `g-${Date.now()}`,
+                                combinator: g.combinator === 'AND' ? 'OR' : 'AND',
+                                children: [],
+                              },
+                            ],
+                          }
+                        : n,
+                    );
+                  },
+                },
+                '+ 子条件组',
+              ),
+              !isRoot
+                ? h(
+                    'button',
+                    {
+                      type: 'button',
+                      class: 'ms-query__btn',
+                      onClick: () => {
+                        group.value = updateQueryTree(group.value, g.id, () => null);
+                      },
+                    },
+                    '移除组',
+                  )
+                : null,
+            ]),
           ]),
-        ]),
+          ...g.children.map((child: QueryNode) => {
+            if (child.kind === 'group') return renderGroup(child, false);
+            const fieldDef = props.fields.find((f) => f.key === child.field) ?? props.fields[0];
+            const ops = getOperatorsForField(fieldDef?.type ?? 'string');
+            return h('div', { key: child.id, class: 'ms-query__rule' }, [
+              h(
+                'select',
+                {
+                  class: 'ms-query__select',
+                  value: child.field,
+                  onChange: (e: Event) => {
+                    const nextKey = (e.target as HTMLSelectElement).value;
+                    const nf = props.fields.find((f) => f.key === nextKey);
+                    group.value = updateQueryTree(group.value, child.id, (n) =>
+                      n.kind === 'rule'
+                        ? {
+                            ...n,
+                            field: nextKey,
+                            operator:
+                              getOperatorsForField(nf?.type ?? 'string')[0]?.value ?? 'equals',
+                            value: nf?.options?.[0] ?? '',
+                          }
+                        : n,
+                    );
+                  },
+                },
+                props.fields.map((f) => h('option', { key: f.key, value: f.key }, f.label)),
+              ),
+              h(
+                'select',
+                {
+                  class: 'ms-query__select',
+                  value: child.operator,
+                  onChange: (e: Event) => {
+                    const op = (e.target as HTMLSelectElement).value as QueryOperator;
+                    group.value = updateQueryTree(group.value, child.id, (n) =>
+                      n.kind === 'rule' ? { ...n, operator: op } : n,
+                    );
+                  },
+                },
+                ops.map((o) => h('option', { key: o.value, value: o.value }, o.label)),
+              ),
+              fieldDef?.type === 'enum' && fieldDef.options
+                ? h(
+                    'select',
+                    {
+                      class: 'ms-query__select',
+                      value: child.value,
+                      onChange: (e: Event) => {
+                        const v = (e.target as HTMLSelectElement).value;
+                        group.value = updateQueryTree(group.value, child.id, (n) =>
+                          n.kind === 'rule' ? { ...n, value: v } : n,
+                        );
+                      },
+                    },
+                    fieldDef.options.map((opt) => h('option', { key: opt, value: opt }, opt)),
+                  )
+                : h('input', {
+                    type: fieldDef?.type === 'number' ? 'number' : 'text',
+                    class: 'ms-query__input',
+                    value: child.value,
+                    onInput: (e: Event) => {
+                      const v = (e.target as HTMLInputElement).value;
+                      group.value = updateQueryTree(group.value, child.id, (n) =>
+                        n.kind === 'rule' ? { ...n, value: v } : n,
+                      );
+                    },
+                  }),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  class: 'ms-query__btn',
+                  onClick: () => {
+                    group.value = updateQueryTree(group.value, child.id, () => null);
+                  },
+                },
+                '×',
+              ),
+            ]);
+          }),
+        ],
+      );
+
+    return () =>
+      h('section', { class: 'ms-query' }, [
+        renderGroup(group.value, true),
         h(
           'pre',
           { class: 'ms-query__sql' },
           `SELECT * FROM services WHERE ${sql.value || '1 = 1'};`,
         ),
         props.sampleRecords.length > 0
-          ? h(
-              'p',
-              { class: 'ms-browser-sub' },
-              `命中 ${matches.value.length} / ${props.sampleRecords.length} 条`,
-            )
+          ? h('div', { class: 'ms-query__matches' }, [
+              h(
+                'span',
+                { class: 'ms-browser-sub' },
+                `实时命中 ${matches.value.length} / ${props.sampleRecords.length} 条：`,
+              ),
+              ...matches.value.map((rec, i) =>
+                h(
+                  'span',
+                  { key: i, class: 'ms-query__match-chip' },
+                  String(rec.name ?? rec.service ?? i),
+                ),
+              ),
+            ])
           : null,
       ]);
   },
@@ -326,15 +610,51 @@ export const GanttTimeline = defineComponent({
     initialTasks: { type: Array as PropType<ReadonlyArray<GanttTask>>, required: true },
   },
   setup(props) {
-    const layout = computed(() => computeGanttLayout(props.initialTasks, 'day', 20));
+    const scale = ref<GanttZoomScale>('day');
+    const totalDays = 20;
+    const layout = computed(() => computeGanttLayout(props.initialTasks, scale.value, totalDays));
     return () =>
       h('section', { class: 'ms-gantt' }, [
+        h('div', { class: 'ms-gantt__bar' }, [
+          h('strong', null, `Vue 3 甘特排期轴 · ${props.initialTasks.length} 项里程碑`),
+          h('div', { class: 'ms-gantt__controls' }, [
+            h(
+              'button',
+              {
+                type: 'button',
+                class: 'ms-gantt__btn',
+                'data-active': scale.value === 'day' ? '' : undefined,
+                onClick: () => {
+                  scale.value = 'day';
+                },
+              },
+              '按天',
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                class: 'ms-gantt__btn',
+                'data-active': scale.value === 'week' ? '' : undefined,
+                onClick: () => {
+                  scale.value = 'week';
+                },
+              },
+              '按周',
+            ),
+          ]),
+        ]),
         h('div', { class: 'ms-gantt__body' }, [
           h('div', { class: 'ms-gantt__sidebar' }, [
-            h('div', { class: 'ms-gantt__side-head' }, '任务'),
+            h('div', { class: 'ms-gantt__side-head' }, '里程碑任务'),
             ...props.initialTasks.map((t) =>
               h('div', { key: t.id, class: 'ms-gantt__side-row' }, [
                 h('span', { class: 'ms-gantt__task-name' }, t.title),
+                h(
+                  'span',
+                  { class: 'ms-gantt__task-meta' },
+                  `${t.group ?? '主干'} · ${t.progress}%`,
+                ),
               ]),
             ),
           ]),
@@ -342,10 +662,29 @@ export const GanttTimeline = defineComponent({
             h(
               'div',
               {
+                class: 'ms-gantt__timeline-head',
+                style: { inlineSize: `${layout.value.totalWidth}px` },
+              },
+              Array.from({ length: totalDays }, (_, i) =>
+                h(
+                  'div',
+                  {
+                    key: i,
+                    class: 'ms-gantt__day-cell',
+                    style: { inlineSize: `${layout.value.dayWidth}px` },
+                  },
+                  `D${i + 1}`,
+                ),
+              ),
+            ),
+            h(
+              'div',
+              {
                 class: 'ms-gantt__grid',
                 style: {
                   inlineSize: `${layout.value.totalWidth}px`,
                   blockSize: `${layout.value.totalHeight}px`,
+                  backgroundSize: `${layout.value.dayWidth}px 100%`,
                 },
               },
               layout.value.bars.map((bar) =>
@@ -357,10 +696,20 @@ export const GanttTimeline = defineComponent({
                     style: {
                       insetBlockStart: `${bar.rowIndex * GANTT_ROW_HEIGHT + 8}px`,
                       insetInlineStart: `${bar.leftPx}px`,
-                      inlineSize: `${bar.widthPx}px`,
+                      inlineSize: `${Math.max(56, bar.widthPx)}px`,
                     },
                   },
-                  [h('span', { class: 'ms-gantt__task-label' }, bar.task.title)],
+                  [
+                    h('div', {
+                      class: 'ms-gantt__task-progress',
+                      style: { inlineSize: `${bar.task.progress}%` },
+                    }),
+                    h(
+                      'span',
+                      { class: 'ms-gantt__task-label' },
+                      `${bar.task.title} · ${bar.task.progress}%`,
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -377,8 +726,36 @@ export const JsonInspector = defineComponent({
   },
   setup(props) {
     const query = ref('');
-    const expanded = ref(new Set<string>(['$']));
+    const expanded = ref(new Set<string>(['$', '$.theme', '$.packages']));
+    const copied = ref('');
     const tree = computed(() => flattenJsonTree(props.initialValue, expanded.value, query.value));
+
+    const togglePath = (path: string) => {
+      const next = new Set(expanded.value);
+      if (next.has(path)) next.delete(path);
+      else next.add(path);
+      expanded.value = next;
+    };
+
+    const expandAll = () => {
+      const all = new Set<string>(['$']);
+      const walk = (v: unknown, p: string) => {
+        if (Array.isArray(v)) {
+          all.add(p);
+          v.forEach((it, idx) => {
+            walk(it, `${p}[${idx}]`);
+          });
+        } else if (v && typeof v === 'object') {
+          all.add(p);
+          for (const [k, val] of Object.entries(v)) {
+            walk(val, `${p}.${k}`);
+          }
+        }
+      };
+      walk(props.initialValue, '$');
+      expanded.value = all;
+    };
+
     return () =>
       h('section', { class: 'ms-json' }, [
         h('div', { class: 'ms-json__bar' }, [
@@ -386,16 +763,31 @@ export const JsonInspector = defineComponent({
             type: 'search',
             class: 'ms-json__search',
             value: query.value,
-            placeholder: '搜索 JSON…',
+            placeholder: '按 Key 或 Value 检索 JSON…',
             onInput: (e: Event) => {
               query.value = (e.target as HTMLInputElement).value;
             },
           }),
+          h('div', { class: 'ms-json__tools' }, [
+            h('button', { type: 'button', class: 'ms-json__btn', onClick: expandAll }, '全部展开'),
+            h(
+              'button',
+              {
+                type: 'button',
+                class: 'ms-json__btn',
+                onClick: () => {
+                  expanded.value = new Set(['$']);
+                },
+              },
+              '折叠',
+            ),
+          ]),
         ]),
         h(
           'div',
           { class: 'ms-json__tree' },
           tree.value.rows.map((r) => {
+            const isOpen = expanded.value.has(r.path);
             const displayVal =
               r.type === 'object'
                 ? `{${r.childCount} keys}`
@@ -409,11 +801,44 @@ export const JsonInspector = defineComponent({
               {
                 key: r.path,
                 class: 'ms-json__row',
-                style: { paddingInlineStart: `${0.7 + r.depth * 1.15}rem` },
+                'data-matched': r.matched ? '' : undefined,
+                style: { paddingInlineStart: `${0.6 + r.depth * 1.15}rem` },
               },
               [
-                h('span', { class: 'ms-json__key' }, `${r.keyName}: `),
-                h('span', { class: `ms-json__val--${r.type}` }, displayVal),
+                h('div', { class: 'ms-json__main' }, [
+                  r.expandable
+                    ? h(
+                        'button',
+                        {
+                          type: 'button',
+                          class: 'ms-json__toggle',
+                          onClick: () => togglePath(r.path),
+                        },
+                        isOpen ? '▾' : '▸',
+                      )
+                    : h('span', { class: 'ms-json__toggle' }, ' '),
+                  h('span', { class: 'ms-json__key' }, `${r.keyName}:`),
+                  h(
+                    'span',
+                    { class: r.expandable ? 'ms-json__summary' : `ms-json__val--${r.type}` },
+                    displayVal,
+                  ),
+                ]),
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    class: 'ms-json__path-btn',
+                    onClick: () => {
+                      void navigator.clipboard?.writeText(r.path);
+                      copied.value = r.path;
+                      setTimeout(() => {
+                        if (copied.value === r.path) copied.value = '';
+                      }, 1000);
+                    },
+                  },
+                  copied.value === r.path ? '已复制 ✓' : r.path,
+                ),
               ],
             );
           }),

@@ -1,8 +1,10 @@
 import { listOpfsFiles, probeHardwareCapabilities, writeOpfsFile } from '@magic-scope/browser';
 import {
+  type CalendarEventItem,
   createFormDesignerStore,
   DEFAULT_DESIGNER_FIELDS,
   exportFormJsonSchema,
+  type FormFieldKind,
   formatMinutesLabel,
   layoutDayEvents,
 } from '@magic-scope/core';
@@ -61,50 +63,137 @@ export class MsOpfsDriveElement extends MsElement {
 }
 
 export class MsCalendarSchedulerElement extends MsElement {
+  private _events: CalendarEventItem[] = [
+    {
+      id: 'w1',
+      title: 'WC 架构对齐评审',
+      dayIndex: 0,
+      startMinute: 540,
+      durationMinutes: 90,
+      tone: 'primary',
+    },
+    {
+      id: 'w2',
+      title: '并发泳道布局走查',
+      dayIndex: 0,
+      startMinute: 570,
+      durationMinutes: 60,
+      tone: 'accent',
+    },
+    {
+      id: 'w3',
+      title: 'MCP 集成回归验证',
+      dayIndex: 1,
+      startMinute: 660,
+      durationMinutes: 90,
+      tone: 'success',
+    },
+    {
+      id: 'w4',
+      title: '极光动效压测',
+      dayIndex: 3,
+      startMinute: 840,
+      durationMinutes: 90,
+      tone: 'warning',
+    },
+  ];
+
   protected render(): void {
-    const events = [
-      {
-        id: 'w1',
-        title: 'WC 架构对齐',
-        dayIndex: 0,
-        startMinute: 540,
-        durationMinutes: 90,
-        tone: 'primary' as const,
-      },
-      {
-        id: 'w2',
-        title: '并发任务示例',
-        dayIndex: 0,
-        startMinute: 570,
-        durationMinutes: 60,
-        tone: 'accent' as const,
-      },
+    const days = ['周一', '周二', '周三', '周四', '周五'];
+    const hours = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
+
+    const addBtn = hEl(
+      'button',
+      { type: 'button', class: 'ms-scheduler__btn ms-scheduler__btn--primary' },
+      '+ 新增排程',
+    );
+    addBtn.addEventListener('click', () => {
+      this._events = [
+        ...this._events,
+        {
+          id: `w-${Date.now()}`,
+          title: `新增排程 #${this._events.length + 1}`,
+          dayIndex: this._events.length % 5,
+          startMinute: 600,
+          durationMinutes: 60,
+          tone: 'warning',
+        },
+      ];
+      this.render();
+    });
+
+    const gridKids: HTMLElement[] = [
+      hEl('div', { class: 'ms-scheduler__head-cell' }, '时段'),
+      ...days.map((d) => hEl('div', { class: 'ms-scheduler__head-cell' }, d)),
+      hEl(
+        'div',
+        { class: 'ms-scheduler__gutter' },
+        hours.map((hr) =>
+          hEl('div', { class: 'ms-scheduler__hour-label' }, `${String(hr).padStart(2, '0')}:00`),
+        ),
+      ),
     ];
-    const positioned = layoutDayEvents(events, 8, 18);
+
+    days.forEach((_, dayIdx) => {
+      const positioned = layoutDayEvents(
+        this._events.filter((e) => e.dayIndex === dayIdx),
+        8,
+        18,
+      );
+      const colKids: HTMLElement[] = hours.map((hr) => {
+        const slot = hEl('button', { type: 'button', class: 'ms-scheduler__slot-btn' });
+        slot.addEventListener('click', () => {
+          this._events = [
+            ...this._events,
+            {
+              id: `w-${Date.now()}`,
+              title: `快捷日程 ${hr}:00`,
+              dayIndex: dayIdx,
+              startMinute: hr * 60,
+              durationMinutes: 60,
+              tone: 'primary',
+            },
+          ];
+          this.render();
+        });
+        return slot;
+      });
+      for (const pos of positioned) {
+        colKids.push(
+          hEl(
+            'article',
+            {
+              class: 'ms-scheduler__event',
+              'data-tone': pos.event.tone ?? 'primary',
+              style: `inset-block-start:${pos.topPct}%;block-size:${pos.heightPct}%;inset-inline-start:calc(${(pos.lane * 100) / pos.laneCount}% + 2px);inline-size:calc(${100 / pos.laneCount}% - 4px)`,
+            },
+            [
+              hEl('div', { class: 'ms-scheduler__event-title' }, pos.event.title),
+              hEl(
+                'div',
+                { class: 'ms-scheduler__event-time' },
+                `${formatMinutesLabel(pos.event.startMinute)}–${formatMinutesLabel(pos.event.startMinute + pos.event.durationMinutes)}`,
+              ),
+            ],
+          ),
+        );
+      }
+      gridKids.push(hEl('div', { class: 'ms-scheduler__day-col' }, colKids));
+    });
+
     this.replaceChildren(
       hEl('section', { class: 'ms-scheduler' }, [
         hEl('div', { class: 'ms-scheduler__bar' }, [
-          hEl('h3', { class: 'ms-browser-title' }, 'Web Components 日程调度器'),
           hEl(
-            'span',
-            { class: 'ms-browser-sub' },
-            `周一并发自动分 ${positioned[0]?.laneCount ?? 1} 列`,
+            'h3',
+            { class: 'ms-browser-title' },
+            `Web Components 日程调度器（${this._events.length} 项）`,
           ),
+          addBtn,
         ]),
-        hEl(
-          'div',
-          { class: 'ms-hw-bridge__devices' },
-          positioned.map((p) =>
-            hEl('div', { class: 'ms-hw-bridge__device' }, [
-              hEl('strong', null, p.event.title),
-              hEl(
-                'span',
-                { class: 'ms-browser-sub' },
-                `${formatMinutesLabel(p.event.startMinute)} · 泳道 ${p.lane + 1}/${p.laneCount}`,
-              ),
-            ]),
-          ),
-        ),
+        hEl('div', { class: 'ms-scheduler__scroll' }, [
+          hEl('div', { class: 'ms-scheduler__grid' }, gridKids),
+        ]),
       ]),
     );
   }
@@ -112,29 +201,171 @@ export class MsCalendarSchedulerElement extends MsElement {
 
 export class MsFormDesignerElement extends MsElement {
   private _store = createFormDesignerStore(DEFAULT_DESIGNER_FIELDS, 'Web Components 表单设计器');
+  private _mode: 'design' | 'schema' = 'design';
 
   protected render(): void {
     const state = this._store.getState();
-    const addBtn = hEl(
+    const selected = state.fields.find((f) => f.id === state.selectedId) ?? null;
+
+    const designTab = hEl(
       'button',
-      { type: 'button', class: 'ms-form-designer__btn ms-form-designer__btn--primary' },
-      '+ 新增字段',
+      {
+        type: 'button',
+        class: 'ms-form-designer__btn',
+        'data-active': this._mode === 'design' ? '' : null,
+      },
+      '可视化编排',
     );
-    addBtn.addEventListener('click', () => {
-      this._store.addField('text');
+    designTab.addEventListener('click', () => {
+      this._mode = 'design';
       this.render();
     });
+    const schemaTab = hEl(
+      'button',
+      {
+        type: 'button',
+        class: 'ms-form-designer__btn',
+        'data-active': this._mode === 'schema' ? '' : null,
+      },
+      'JSON Schema',
+    );
+    schemaTab.addEventListener('click', () => {
+      this._mode = 'schema';
+      this.render();
+    });
+
+    const paletteKinds: readonly { kind: FormFieldKind; label: string }[] = [
+      { kind: 'text', label: '单行文本' },
+      { kind: 'number', label: '数值输入' },
+      { kind: 'select', label: '下拉选择' },
+      { kind: 'checkbox', label: '勾选开关' },
+      { kind: 'textarea', label: '多行文本' },
+      { kind: 'date', label: '日期选择' },
+    ];
+
+    const body =
+      this._mode === 'schema'
+        ? hEl(
+            'pre',
+            { class: 'ms-form-designer__schema' },
+            JSON.stringify(exportFormJsonSchema(state.title, state.fields), null, 2),
+          )
+        : hEl('div', { class: 'ms-form-designer__workspace' }, [
+            hEl('div', { class: 'ms-form-designer__panel' }, [
+              hEl('h4', { class: 'ms-form-designer__panel-title' }, '字段组件箱'),
+              ...paletteKinds.map((p) => {
+                const btn = hEl(
+                  'button',
+                  { type: 'button', class: 'ms-form-designer__palette-btn' },
+                  [hEl('span', {}, p.label), hEl('span', {}, '＋')],
+                );
+                btn.addEventListener('click', () => {
+                  this._store.addField(p.kind);
+                  this.render();
+                });
+                return btn;
+              }),
+            ]),
+            hEl('div', { class: 'ms-form-designer__panel' }, [
+              hEl('h4', { class: 'ms-form-designer__panel-title' }, '表单画布'),
+              ...state.fields.map((f) => {
+                const selBtn = hEl(
+                  'button',
+                  { type: 'button', class: 'ms-form-designer__select-btn' },
+                  `${f.label}${f.required ? ' *' : ''}`,
+                );
+                selBtn.addEventListener('click', () => {
+                  this._store.selectField(f.id);
+                  this.render();
+                });
+                const rmBtn = hEl(
+                  'button',
+                  { type: 'button', class: 'ms-form-designer__btn' },
+                  '删除',
+                );
+                rmBtn.addEventListener('click', () => {
+                  this._store.removeField(f.id);
+                  this.render();
+                });
+                const ctrl =
+                  f.kind === 'select'
+                    ? hEl(
+                        'select',
+                        { class: 'ms-form-designer__select' },
+                        (f.options ?? ['选项一']).map((o) => hEl('option', {}, o)),
+                      )
+                    : f.kind === 'textarea'
+                      ? hEl('textarea', {
+                          class: 'ms-form-designer__textarea',
+                          placeholder: f.placeholder ?? '',
+                        })
+                      : f.kind === 'checkbox'
+                        ? hEl('label', { class: 'ms-form-designer__check-row' }, [
+                            hEl('input', { type: 'checkbox', class: 'ms-form-designer__checkbox' }),
+                            f.label,
+                          ])
+                        : hEl('input', {
+                            type:
+                              f.kind === 'number' ? 'number' : f.kind === 'date' ? 'date' : 'text',
+                            class: 'ms-form-designer__input',
+                            placeholder: f.placeholder ?? '',
+                          });
+                return hEl(
+                  'div',
+                  {
+                    class: 'ms-form-designer__field',
+                    'data-selected': state.selectedId === f.id ? '' : null,
+                  },
+                  [hEl('div', { class: 'ms-form-designer__field-top' }, [selBtn, rmBtn]), ctrl],
+                );
+              }),
+            ]),
+            hEl('div', { class: 'ms-form-designer__panel' }, [
+              hEl('h4', { class: 'ms-form-designer__panel-title' }, '属性检查器'),
+              ...(selected
+                ? (() => {
+                    const labelInp = hEl('input', {
+                      type: 'text',
+                      class: 'ms-form-designer__input',
+                      value: selected.label,
+                    }) as HTMLInputElement;
+                    labelInp.addEventListener('change', () => {
+                      this._store.updateField(selected.id, { label: labelInp.value });
+                      this.render();
+                    });
+                    const reqBox = hEl('input', {
+                      type: 'checkbox',
+                      class: 'ms-form-designer__checkbox',
+                      checked: Boolean(selected.required),
+                    }) as HTMLInputElement;
+                    reqBox.addEventListener('change', () => {
+                      this._store.updateField(selected.id, { required: reqBox.checked });
+                      this.render();
+                    });
+                    return [
+                      labelInp,
+                      hEl('label', { class: 'ms-form-designer__check-row' }, [
+                        reqBox,
+                        '设为必填项',
+                      ]),
+                    ];
+                  })()
+                : [hEl('p', { class: 'ms-browser-sub' }, '点击画布字段编辑属性')]),
+              hEl(
+                'pre',
+                { class: 'ms-form-designer__schema', style: 'max-block-size:11rem;overflow:auto' },
+                JSON.stringify(exportFormJsonSchema(state.title, state.fields), null, 2),
+              ),
+            ]),
+          ]);
+
     this.replaceChildren(
       hEl('section', { class: 'ms-form-designer' }, [
         hEl('div', { class: 'ms-form-designer__head' }, [
           hEl('h3', { class: 'ms-browser-title' }, `${state.title}（${state.fields.length} 字段）`),
-          addBtn,
+          hEl('div', { class: 'ms-form-designer__tabs' }, [designTab, schemaTab]),
         ]),
-        hEl(
-          'pre',
-          { class: 'ms-form-designer__schema' },
-          JSON.stringify(exportFormJsonSchema(state.title, state.fields), null, 2),
-        ),
+        body,
       ]),
     );
   }

@@ -95,12 +95,22 @@
 .ms-list--custom-marker {
   list-style: none;
   padding-inline-start: 0;
+  inline-size: 100%;
 }
 .ms-list--custom-marker > .ms-list__item {
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: baseline;
   column-gap: 0.5em;
+}
+.ms-list--custom-marker > .ms-list__item:has(> .ms-swipe),
+.ms-list--custom-marker > .ms-list__item:has(> ms-swipe-action) {
+  display: block;
+  inline-size: 100%;
+}
+.ms-list--custom-marker > .ms-list__item > ms-swipe-action {
+  display: block;
+  inline-size: 100%;
 }
 /* inside 模式下自定义标记不另起列,随首行内嵌 */
 .ms-list--custom-marker.ms-list--marker-inside > .ms-list__item {

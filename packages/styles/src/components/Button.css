@@ -44,48 +44,51 @@
   pointer-events: none;
   background: radial-gradient(
     circle at var(--ms-rx, 50%) var(--ms-ry, 50%),
-    color-mix(in oklch, currentcolor 34%, transparent) 0%,
-    transparent 62%
+    color-mix(in oklch, currentcolor 46%, transparent) 0%,
+    color-mix(in oklch, currentcolor 18%, transparent) 38%,
+    transparent 68%
   );
   opacity: 0;
-  transform: scale(0.25);
+  transform: scale(0.18);
 }
 .ms-button--ripple[data-ms-rippling]::after {
-  animation: ms-button-ripple calc(520ms * var(--ms-motion-scale, 1)) cubic-bezier(0.16, 1, 0.3, 1)
+  animation: ms-button-ripple calc(580ms * var(--ms-motion-scale, 1)) cubic-bezier(0.16, 1, 0.3, 1)
     forwards;
 }
 @keyframes ms-button-ripple {
   0% {
-    opacity: 0.72;
-    transform: scale(0.2);
+    opacity: 0.85;
+    transform: scale(0.18);
   }
   100% {
     opacity: 0;
-    transform: scale(2.4);
+    transform: scale(2.6);
   }
 }
 
-/* —— 内置悬停极光扫光 shine（零额外 DOM，::before 斜向棱光划过） —— */
+/* —— 内置悬停极光扫光 shine（零额外 DOM，双道斜向镜面棱光划过） —— */
 .ms-button--shine {
   overflow: hidden;
 }
 .ms-button--shine::before {
   content: "";
   position: absolute;
-  inset-block: -20%;
-  inset-inline: -40%;
+  inset-block: -25%;
+  inset-inline: -45%;
   pointer-events: none;
   background: linear-gradient(
     112deg,
-    transparent 36%,
-    color-mix(in oklch, white 38%, transparent) 50%,
-    transparent 64%
+    transparent 30%,
+    color-mix(in oklch, white 18%, transparent) 41%,
+    color-mix(in oklch, white 52%, transparent) 50%,
+    color-mix(in oklch, white 18%, transparent) 59%,
+    transparent 70%
   );
-  transform: translateX(-110%);
+  transform: translateX(-115%);
 }
 @media (hover: hover) {
   .ms-button--shine:hover:not(:disabled)::before {
-    animation: ms-button-shine calc(680ms * var(--ms-motion-scale, 1))
+    animation: ms-button-shine calc(720ms * var(--ms-motion-scale, 1))
       cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
@@ -214,9 +217,10 @@
   }
 }
 
-/* —— active —— */
+/* —— active（弹性压缩，松开后配合 cubic-bezier 弹性回弹） —— */
 .ms-button:active:not(:disabled) {
-  transform: scale(calc(1 - 0.02 * var(--ms-motion-scale, 1)));
+  transform: scale(calc(1 - 0.035 * var(--ms-motion-scale, 1)));
+  transition-duration: 75ms;
 }
 .ms-button--solid:active:not(:disabled) {
   background-color: var(--ms-c-active);

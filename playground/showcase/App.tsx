@@ -42,6 +42,7 @@ const SPECIAL_ROUTES = new Set([
 function currentId(): string {
   const id = window.location.hash.replace(/^#\/?/, '');
   if (!id) return STUDIO_ROUTE;
+  if (id === '~themes') return GALLERY_ROUTE;
   if (SPECIAL_ROUTES.has(id)) return id;
   return findCatalog(id) ? id : STUDIO_ROUTE;
 }

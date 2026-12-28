@@ -251,7 +251,7 @@ export const ImageCropper = defineComponent({
   },
 });
 
-/* —— CommandWorkbench (Vue 3 内联/弹窗命令检索台) —— */
+/* —— CommandWorkbench (Vue 3 内联命令检索台) —— */
 export const CommandWorkbench = defineComponent({
   name: 'MsCommandWorkbench',
   props: {
@@ -264,39 +264,43 @@ export const CommandWorkbench = defineComponent({
     const lastHit = ref('输入关键词体验字符级模糊匹配（如 grid / theme / ai）');
 
     return () =>
-      h('section', { class: 'ms-cap-matrix' }, [
-        h('div', { class: 'ms-browser-head' }, [
-          h('div', [
-            h('h3', { class: 'ms-browser-title' }, 'Vue 3 模糊命令检索工作台 (⌘K)'),
-            h('p', { class: 'ms-browser-sub' }, lastHit.value),
-          ]),
+      h('section', { class: 'ms-cmd-wb', style: { inlineSize: '100%' } }, [
+        h('div', { class: 'ms-cmd-wb__header' }, [
+          h('input', {
+            type: 'search',
+            class: 'ms-cmd-wb__input',
+            value: query.value,
+            placeholder: '⌘K 检索组件、主题家族或场景命令…',
+            onInput: (e: Event) => {
+              query.value = (e.target as HTMLInputElement).value;
+            },
+          }),
+          h('span', { class: 'ms-browser-sub' }, lastHit.value),
         ]),
-        h('input', {
-          type: 'search',
-          class: 'ms-filterbar__search',
-          value: query.value,
-          placeholder: '检索组件、主题家族或场景命令…',
-          onInput: (e: Event) => {
-            query.value = (e.target as HTMLInputElement).value;
-          },
-        }),
         h(
           'div',
-          { style: { display: 'grid', gap: '0.4rem', maxBlockSize: '15rem', overflowY: 'auto' } },
-          results.value.slice(0, 8).map((r) =>
+          { class: 'ms-cmd-wb__list' },
+          results.value.slice(0, 8).map((r, i) =>
             h(
               'button',
               {
                 key: r.item.id,
                 type: 'button',
-                class: 'ms-fs-explorer__node',
+                class: 'ms-cmd-wb__item',
+                'data-active': i === 0 ? '' : undefined,
                 onClick: () => {
-                  lastHit.value = `已触发命令：${r.item.label}`;
+                  lastHit.value = `已触发：${r.item.label}`;
                   r.item.onSelect?.();
                   emit('select', r.item);
                 },
               },
-              `${r.item.group ? `[${r.item.group}] ` : ''}${r.item.label}`,
+              [
+                h('div', { class: 'ms-cmd-wb__item-main' }, [
+                  h('span', { class: 'ms-cmd-wb__item-label' }, r.item.label),
+                  r.item.group ? h('span', { class: 'ms-cmd-wb__item-desc' }, r.item.group) : null,
+                ]),
+                h('span', { class: 'ms-cmd-wb__keys' }, '↵'),
+              ],
             ),
           ),
         ),

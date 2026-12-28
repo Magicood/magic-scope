@@ -177,7 +177,7 @@ const KANBAN_COLUMNS: KanbanColumnData[] = [
       {
         id: 'k6',
         title: '极光工艺材质令牌体系',
-        description: '12 套 OKLCH 明暗主题与微高光棱线',
+        description: '28 套 OKLCH 明暗主题与微高光棱线',
         priority: 'low',
         tags: ['Tokens'],
       },
@@ -332,7 +332,7 @@ const GANTT_TASKS: GanttTask[] = [
   },
   {
     id: 'g3',
-    title: '25 项现代 Web API 封装',
+    title: '28 项现代 Web API 封装',
     group: '能力层',
     startDay: 6,
     durationDays: 6,
@@ -342,7 +342,7 @@ const GANTT_TASKS: GanttTask[] = [
   },
   {
     id: 'g4',
-    title: '14 大复杂复合场景组件',
+    title: '22 大复杂复合场景组件',
     group: '场景层',
     startDay: 9,
     durationDays: 7,
@@ -425,43 +425,62 @@ function VueScenariosStage({ tab, rows }: { tab: ScenarioTab; rows: TelemetryRow
       name: 'VueScenarioItemPanel',
       setup() {
         const ptrItems = ref([
-          'Vue 3 边缘节点同步 #108 · 11ms',
-          '灰度发布策略健康检查通过',
-          '向下拖拽或点右侧刷新按钮体验阻尼物理',
+          { id: '1', text: '网关节点 #108 延迟 11ms · 同步成功', meta: '华东-上海' },
+          { id: '2', text: '灰度策略 #REL-432 健康检查通过', meta: '亚太-新加坡' },
+          { id: '3', text: '审计日志已完成增量归档', meta: '华北-北京' },
         ]);
-        const infCount = ref(5);
-        const swipeMsg = ref('← 左右拖拽体验 Vue 3 滑动操作项 →');
+        const infCount = ref(6);
+        const infLoading = ref(false);
+        const swipeItems = ref([
+          { id: 'sw1', title: '高优告警 · 华东边缘节点连接数 > 85%', pinned: false },
+          { id: 'sw2', title: '发布审批 · 极光设计系统 v0.4.0 变更清单', pinned: true },
+          { id: 'sw3', title: '性能报告 · 首屏 LCP 降至 480ms', pinned: false },
+        ]);
         const notifs = ref<NotificationItem[]>([...DEMO_NOTIFICATIONS]);
+        const dnd = ref(false);
         const chatList = ref<ChatMessage[]>([
           {
             id: 'vc1',
             role: 'assistant',
-            author: 'Vue 3 Copilot',
-            content: '已就绪！点击快捷指令或发送消息体验 Vue 3 原生 ChatThread 对话流。',
+            author: 'Vue 3 Ops Copilot',
+            content:
+              '已接入集群实时遥测。你可以点击下方快捷指令或直接提问，我支持输出代码并提供行内一键执行动作。',
             time: '14:30',
-            actions: [{ id: 'ping', label: '执行集群巡检', tone: 'primary' }],
+            actions: [{ id: 'ping', label: '巡检延迟最高节点', tone: 'primary' }],
           },
         ]);
         const filterKw = ref('');
         const filterVals = ref<FilterValues>({});
-        const selectedOrgId = ref(DEMO_ORG_ROOT.id);
+        const savedViews = ref<SavedFilterView[]>([
+          {
+            id: 'v1',
+            name: '亚太降级节点',
+            keyword: '',
+            values: { region: '亚太-新加坡', status: '降级' },
+          },
+        ]);
+        const selectedOrg = ref<OrgNode>(DEMO_ORG_ROOT);
 
         return () => {
           switch (tab) {
             case 'datagrid':
               return h(MsVue.DataGrid, {
                 columns: GRID_COLUMNS,
-                rows: rows.slice(0, 2000),
-                height: 380,
+                rows,
+                height: 440,
               });
             case 'pullrefresh':
               return h(
                 MsVue.PullToRefresh,
                 {
                   onRefresh: async () => {
-                    await new Promise((r) => setTimeout(r, 320));
+                    await new Promise((r) => setTimeout(r, 360));
                     ptrItems.value = [
-                      `Vue 3 实时同步 · ${new Date().toLocaleTimeString()}`,
+                      {
+                        id: `${Date.now()}`,
+                        text: `实时增量拉取 · ${new Date().toLocaleTimeString()}`,
+                        meta: '刚刚同步',
+                      },
                       ...ptrItems.value.slice(0, 5),
                     ];
                   },
@@ -469,9 +488,12 @@ function VueScenariosStage({ tab, rows }: { tab: ScenarioTab; rows: TelemetryRow
                 () =>
                   h(
                     'div',
-                    { class: 'sc-physics-list' },
-                    ptrItems.value.map((line) =>
-                      h('div', { key: line, class: 'sc-physics-item' }, line),
+                    { class: 'ms-feed-list' },
+                    ptrItems.value.map((entry) =>
+                      h('div', { key: entry.id, class: 'ms-feed-item' }, [
+                        h('span', entry.text),
+                        h('span', { class: 'ms-feed-item__meta' }, entry.meta),
+                      ]),
                     ),
                   ),
               );
@@ -479,43 +501,73 @@ function VueScenariosStage({ tab, rows }: { tab: ScenarioTab; rows: TelemetryRow
               return h(
                 MsVue.InfiniteScroll,
                 {
-                  hasMore: infCount.value < 20,
+                  hasMore: infCount.value < 24,
+                  loading: infLoading.value,
                   itemCount: infCount.value,
-                  totalCount: 20,
+                  totalCount: 24,
+                  maxHeight: '21rem',
                   onLoadMore: async () => {
-                    await new Promise((r) => setTimeout(r, 260));
-                    infCount.value = Math.min(20, infCount.value + 5);
+                    infLoading.value = true;
+                    await new Promise((r) => setTimeout(r, 340));
+                    infCount.value = Math.min(24, infCount.value + 6);
+                    infLoading.value = false;
                   },
                 },
                 () =>
                   rows
                     .slice(0, infCount.value)
                     .map((r) =>
-                      h(
-                        'div',
-                        { key: r.id, class: 'sc-physics-item' },
-                        `${r.id} · ${r.service} · ${r.region} · P99 ${r.p99Ms}ms`,
-                      ),
+                      h('div', { key: r.id, class: 'ms-feed-item' }, [
+                        h('span', [h('strong', r.id), ` · ${r.service} · ${r.region}`]),
+                        h('span', { class: 'ms-feed-item__meta' }, `P99 ${r.p99Ms}ms`),
+                      ]),
                     ),
               );
             case 'swipeaction':
-              return h('div', { class: 'sc-lab-stack' }, [
-                h('p', { class: 'ms-browser-sub' }, swipeMsg.value),
-                h(
-                  MsVue.SwipeAction,
-                  {
-                    leftActions: [{ key: 'pin', label: '置顶', tone: 'primary' }],
-                    rightActions: [
-                      { key: 'mute', label: '静默', tone: 'warning' },
-                      { key: 'delete', label: '删除', tone: 'danger' },
-                    ],
-                    onAction: (key: string) => {
-                      swipeMsg.value = `Vue 3 SwipeAction 已触发：${key}`;
+              return h(
+                'div',
+                { class: 'sc-lab-stack' },
+                swipeItems.value.map((item) =>
+                  h(
+                    MsVue.SwipeAction,
+                    {
+                      key: item.id,
+                      leftActions: [
+                        { key: 'pin', label: item.pinned ? '取消置顶' : '置顶', tone: 'primary' },
+                      ],
+                      rightActions: [
+                        { key: 'read', label: '标已读', tone: 'success' },
+                        { key: 'delete', label: '删除', tone: 'danger' },
+                      ],
+                      onAction: (key: string) => {
+                        if (key === 'delete') {
+                          swipeItems.value = swipeItems.value.filter((x) => x.id !== item.id);
+                        } else if (key === 'pin') {
+                          swipeItems.value = swipeItems.value.map((x) =>
+                            x.id === item.id ? { ...x, pinned: !x.pinned } : x,
+                          );
+                        }
+                      },
                     },
-                  },
-                  () => h('div', 'Vue 3 告警事件 #INC-4092 · 向左/右拖动体验阻尼吸附'),
+                    () =>
+                      h(
+                        'div',
+                        {
+                          style: {
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            gap: '0.5rem',
+                          },
+                        },
+                        [
+                          h('strong', `${item.pinned ? '📌 ' : ''}${item.title}`),
+                          h('span', { class: 'ms-browser-sub' }, '← 左右拖拽操作 →'),
+                        ],
+                      ),
+                  ),
                 ),
-              ]);
+              );
             case 'masonry':
               return h(
                 MsVue.Masonry,
@@ -525,17 +577,34 @@ function VueScenariosStage({ tab, rows }: { tab: ScenarioTab; rows: TelemetryRow
                 },
                 {
                   item: ({ item }: { item: (typeof DEMO_MASONRY_CARDS)[number] }) =>
-                    h('div', { class: 'ms-cap-matrix', style: { minBlockSize: `${item.h}px` } }, [
-                      h('span', { class: 'sc-motion-card__cat' }, item.tag),
-                      h('strong', null, item.title),
-                      h('p', { class: 'ms-browser-sub' }, item.desc),
-                    ]),
+                    h(
+                      'div',
+                      {
+                        class: 'ms-cap-matrix',
+                        style: { minBlockSize: `${item.h}px`, justifyContent: 'space-between' },
+                      },
+                      [
+                        h('div', [
+                          h('span', { class: 'sc-motion-card__cat' }, item.tag),
+                          h('h3', { class: 'ms-browser-title' }, item.title),
+                          h(
+                            'p',
+                            { class: 'ms-browser-sub', style: { marginBlockStart: '0.35rem' } },
+                            item.desc,
+                          ),
+                        ]),
+                      ],
+                    ),
                 },
               );
             case 'notifications':
               return h(MsVue.NotificationCenter, {
                 items: notifs.value,
                 title: 'Vue 3 消息通知中心',
+                dnd: dnd.value,
+                onToggleDnd: (v: boolean) => {
+                  dnd.value = v;
+                },
                 onMarkRead: (id: string) => {
                   notifs.value = notifs.value.map((n) => (n.id === id ? { ...n, read: true } : n));
                 },
@@ -545,12 +614,17 @@ function VueScenariosStage({ tab, rows }: { tab: ScenarioTab; rows: TelemetryRow
                 onDelete: (id: string) => {
                   notifs.value = notifs.value.filter((n) => n.id !== id);
                 },
+                onAction: (item: NotificationItem) => {
+                  notifs.value = notifs.value.map((n) =>
+                    n.id === item.id ? { ...n, read: true } : n,
+                  );
+                },
               });
             case 'chat':
               return h(MsVue.ChatThread, {
                 title: 'Vue 3 智能协同对话流',
                 messages: chatList.value,
-                quickPrompts: ['诊断高延迟节点', '生成 Vue 3 示例'],
+                quickPrompts: ['排查 P99 最高的服务节点', '生成下拉刷新接入代码'],
                 onSend: (text: string) => {
                   const t = new Date().toLocaleTimeString();
                   chatList.value = [
@@ -558,42 +632,123 @@ function VueScenariosStage({ tab, rows }: { tab: ScenarioTab; rows: TelemetryRow
                     {
                       id: `u-${Date.now()}`,
                       role: 'user',
-                      author: '开发者',
+                      author: '工程师',
                       content: text,
                       time: t,
                     },
                     {
                       id: `a-${Date.now() + 1}`,
                       role: 'assistant',
-                      author: 'Vue 3 Copilot',
-                      content: `已收到「${text}」，当前 22 个复合引擎在 Vue 3 下全部运行正常。`,
+                      author: 'Vue 3 Ops Copilot',
+                      content: `已分析「${text}」：当前集群共 ${rows.length.toLocaleString()} 个节点在线，推荐开启边缘弹性扩容策略。`,
                       time: t,
+                      code: `<PullToRefresh :on-refresh="syncNodes">\n  <InfiniteScroll :has-more="hasMore" :on-load-more="nextPage">\n    <div v-for="item in items" :key="item.id">{{ item.name }}</div>\n  </InfiniteScroll>\n</PullToRefresh>`,
+                      actions: [{ id: 'apply', label: '立即执行巡检', tone: 'success' }],
+                    },
+                  ];
+                },
+                onActionClick: (_m: ChatMessage, act: { label: string }) => {
+                  chatList.value = [
+                    ...chatList.value,
+                    {
+                      id: `sys-${Date.now()}`,
+                      role: 'system',
+                      author: 'system',
+                      content: `✓ 已执行行内指令「${act.label}」`,
+                      time: new Date().toLocaleTimeString(),
                     },
                   ];
                 },
               });
-            case 'filterbar':
-              return h(MsVue.ProFilterBar, {
-                fields: DEMO_FILTER_FIELDS,
-                keyword: filterKw.value,
-                values: filterVals.value,
-                resultCount: rows.length,
-                'onUpdate:keyword': (v: string) => {
-                  filterKw.value = v;
-                },
-                'onUpdate:values': (v: FilterValues) => {
-                  filterVals.value = v;
-                },
+            case 'filterbar': {
+              const filtered = rows.slice(0, 120).filter((r) => {
+                if (filterKw.value.trim()) {
+                  const q = filterKw.value.trim().toLowerCase();
+                  if (!`${r.id} ${r.service} ${r.region} ${r.owner}`.toLowerCase().includes(q)) {
+                    return false;
+                  }
+                }
+                if (
+                  filterVals.value.region &&
+                  filterVals.value.region !== 'all' &&
+                  r.region !== filterVals.value.region
+                ) {
+                  return false;
+                }
+                if (
+                  filterVals.value.status &&
+                  filterVals.value.status !== 'all' &&
+                  r.status !== filterVals.value.status
+                ) {
+                  return false;
+                }
+                if (filterVals.value.owner && !r.owner.includes(filterVals.value.owner)) {
+                  return false;
+                }
+                return true;
               });
+              return h('div', { class: 'sc-lab-stack' }, [
+                h(MsVue.ProFilterBar, {
+                  fields: DEMO_FILTER_FIELDS,
+                  keyword: filterKw.value,
+                  values: filterVals.value,
+                  savedViews: savedViews.value,
+                  resultCount: filtered.length,
+                  'onUpdate:keyword': (v: string) => {
+                    filterKw.value = v;
+                  },
+                  'onUpdate:values': (v: FilterValues) => {
+                    filterVals.value = v;
+                  },
+                  onSaveView: (name: string) => {
+                    savedViews.value = [
+                      ...savedViews.value,
+                      {
+                        id: `sv-${Date.now()}`,
+                        name,
+                        keyword: filterKw.value,
+                        values: { ...filterVals.value },
+                      },
+                    ];
+                  },
+                  onApplyView: (v: SavedFilterView) => {
+                    filterKw.value = v.keyword;
+                    filterVals.value = { ...v.values };
+                  },
+                }),
+                h(
+                  'div',
+                  { class: 'ms-feed-list' },
+                  filtered
+                    .slice(0, 6)
+                    .map((r) =>
+                      h('div', { key: r.id, class: 'ms-feed-item' }, [
+                        h('span', [
+                          h('strong', r.id),
+                          ` · ${r.service} · ${r.region} · ${r.status}`,
+                        ]),
+                        h('span', { class: 'ms-feed-item__meta' }, `负责人 ${r.owner}`),
+                      ]),
+                    ),
+                ),
+              ]);
+            }
             case 'orgchart':
-              return h(MsVue.OrgChart, {
-                root: DEMO_ORG_ROOT,
-                selectedId: selectedOrgId.value,
-                title: 'Vue 3 组织架构图',
-                onSelect: (node: OrgNode) => {
-                  selectedOrgId.value = node.id;
-                },
-              });
+              return h('div', { class: 'sc-lab-stack' }, [
+                h(MsVue.OrgChart, {
+                  root: DEMO_ORG_ROOT,
+                  selectedId: selectedOrg.value.id,
+                  title: 'Vue 3 组织架构图',
+                  onSelect: (node: OrgNode) => {
+                    selectedOrg.value = node;
+                  },
+                }),
+                h('p', { class: 'ms-browser-sub' }, [
+                  '当前选中节点：',
+                  h('strong', selectedOrg.value.name),
+                  `（${selectedOrg.value.title}）`,
+                ]),
+              ]);
             case 'kanban':
               return h(MsVue.KanbanBoard, { initialColumns: KANBAN_COLUMNS });
             case 'flow':
@@ -667,22 +822,41 @@ function WcScenariosStage({ tab, rows }: { tab: ScenarioTab; rows: TelemetryRow[
     };
 
     switch (tab) {
-      case 'datagrid':
-        mount('ms-data-grid', {
-          columns: JSON.stringify(GRID_COLUMNS.slice(0, 6)),
-          rows: JSON.stringify(rows.slice(0, 400)),
-          height: '360',
-        });
+      case 'datagrid': {
+        const grid = document.createElement('ms-data-grid') as HTMLElement & {
+          gridColumns?: GridColumnDef<TelemetryRow>[];
+          gridRows?: TelemetryRow[];
+        };
+        grid.setAttribute('height', '440');
+        grid.gridColumns = GRID_COLUMNS;
+        grid.gridRows = rows;
+        stack.appendChild(grid);
         break;
+      }
       case 'pullrefresh':
-        mount('ms-pull-to-refresh', { hint: 'Web Components 原生下拉刷新（拖拽或点按钮）' });
+        mount('ms-pull-to-refresh', { hint: '在列表区域向下拖拽，或点击右侧按钮刷新' });
         break;
       case 'infinitescroll':
-        mount('ms-infinite-scroll', { total: '20', 'page-size': '5' });
+        mount('ms-infinite-scroll', { total: '24', 'page-size': '6', 'max-height': '21rem' });
         break;
-      case 'swipeaction':
-        mount('ms-swipe-action', { label: '← Web Components 原生滑动操作项（支持鼠标拖动）' });
+      case 'swipeaction': {
+        const items = [
+          { label: '高优告警 · 华东边缘节点连接数 > 85%', pinned: false },
+          { label: '发布审批 · 极光设计系统 v0.4.0 变更清单', pinned: true },
+          { label: '性能报告 · 首屏 LCP 降至 480ms', pinned: false },
+        ];
+        for (const it of items) {
+          const sw = document.createElement('ms-swipe-action');
+          sw.setAttribute('label', it.label);
+          if (it.pinned) sw.setAttribute('pinned', '');
+          sw.addEventListener('ms-action', (ev) => {
+            const detail = (ev as CustomEvent<{ key: string }>).detail;
+            if (detail?.key === 'delete') sw.remove();
+          });
+          stack.appendChild(sw);
+        }
         break;
+      }
       case 'masonry':
         mount('ms-masonry', { columns: '3' });
         break;
@@ -1075,10 +1249,13 @@ export function ScenariosLab({ onOpenCommand }: { onOpenCommand: () => void }) {
                   ]);
                 }}
               >
-                <div className="sc-physics-list">
-                  {ptrFeed.map((entry) => (
-                    <div key={entry} className="sc-physics-item">
-                      {entry}
+                <div className="ms-feed-list">
+                  {ptrFeed.map((entry, idx) => (
+                    <div key={entry} className="ms-feed-item">
+                      <span>{entry}</span>
+                      <span className="ms-feed-item__meta">
+                        {idx === 0 ? '刚刚同步' : '已校验'}
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -1093,6 +1270,7 @@ export function ScenariosLab({ onOpenCommand }: { onOpenCommand: () => void }) {
                 loading={infLoading}
                 itemCount={infCount}
                 totalCount={24}
+                maxHeight="21rem"
                 onLoadMore={async () => {
                   setInfLoading(true);
                   await new Promise((r) => setTimeout(r, 380));
@@ -1101,8 +1279,11 @@ export function ScenariosLab({ onOpenCommand }: { onOpenCommand: () => void }) {
                 }}
               >
                 {rows.slice(0, infCount).map((row) => (
-                  <div key={row.id} className="sc-physics-item">
-                    <strong>{row.id}</strong> · {row.service} · {row.region} · P99 {row.p99Ms}ms
+                  <div key={row.id} className="ms-feed-item">
+                    <span>
+                      <strong>{row.id}</strong> · {row.service} · {row.region}
+                    </span>
+                    <span className="ms-feed-item__meta">P99 {row.p99Ms}ms</span>
                   </div>
                 ))}
               </InfiniteScroll>

@@ -4,7 +4,9 @@ import {
   computeLineDiff,
   computeVirtualWindow,
   createKanbanStore,
+  exportRowsToCsv,
   type GridColumnDef,
+  type GridSortSpec,
   getDiffStats,
   type KanbanColumnData,
   processGridRows,
@@ -178,6 +180,20 @@ export class MsKanbanBoardElement extends MsElement {
       const next = state.columns[idx + 1];
       const list = hEl('div', { class: 'ms-kanban__list' });
       for (const card of col.cards) {
+        const tagsEl = hEl('div', { class: 'ms-kanban__tags' });
+        if (card.priority) {
+          tagsEl.appendChild(
+            hEl(
+              'span',
+              { class: `ms-kanban__tag ms-kanban__priority--${card.priority}` },
+              card.priority,
+            ),
+          );
+        }
+        for (const tag of card.tags ?? []) {
+          tagsEl.appendChild(hEl('span', { class: 'ms-kanban__tag' }, tag));
+        }
+
         const moveBtns = hEl('div', { class: 'ms-kanban__move-btns' });
         if (prev) {
           const b = hEl('button', { type: 'button', class: 'ms-kanban__move' }, '←');
@@ -196,7 +212,8 @@ export class MsKanbanBoardElement extends MsElement {
         list.appendChild(
           hEl('article', { class: 'ms-kanban__card' }, [
             hEl('div', { class: 'ms-kanban__card-title' }, card.title),
-            hEl('div', { class: 'ms-kanban__card-foot' }, [moveBtns]),
+            card.description ? hEl('p', { class: 'ms-kanban__card-desc' }, card.description) : null,
+            hEl('div', { class: 'ms-kanban__card-foot' }, [tagsEl, moveBtns]),
           ]),
         );
       }
@@ -225,7 +242,7 @@ export class MsKanbanBoardElement extends MsElement {
     this.replaceChildren(
       hEl('section', { class: 'ms-kanban' }, [
         hEl('div', { class: 'ms-kanban__bar' }, [
-          hEl('span', { class: 'ms-browser-sub' }, 'Web Components 原生看板'),
+          hEl('span', { class: 'ms-browser-sub' }, 'Web Components 原生看板 · WIP 限制 + 撤销重做'),
           hEl('div', { class: 'ms-kanban__tools' }, [undoBtn, redoBtn]),
         ]),
         colsEl,
@@ -237,65 +254,135 @@ export class MsKanbanBoardElement extends MsElement {
 export class MsDataGridElement extends MsElement {
   static observedAttributes = ['columns', 'rows', 'height'];
   private _query = '';
+  private _sort: GridSortSpec | null = null;
+  private _scrollTop = 0;
+  private _propRows: ReadonlyArray<Record<string, unknown>> | null = null;
+  private _propCols: ReadonlyArray<GridColumnDef> | null = null;
+
+  set gridRows(v: ReadonlyArray<Record<string, unknown>>) {
+    this._propRows = v;
+    if (this.isConnected) this.render();
+  }
+
+  set gridColumns(v: ReadonlyArray<GridColumnDef>) {
+    this._propCols = v;
+    if (this.isConnected) this.render();
+  }
 
   protected render(): void {
-    const columns = this.json<GridColumnDef[]>('columns', []);
-    const rows = this.json<Record<string, unknown>[]>('rows', []);
-    const height = this.num('height', 300);
-    const processed = processGridRows(rows, columns, { query: this._query });
-    const win = computeVirtualWindow({
-      totalRows: processed.length,
-      rowHeight: 36,
-      viewportHeight: height,
-      scrollTop: 0,
-    });
-    const visible = processed.slice(win.startIndex, win.endIndex);
+    const columns = this._propCols ?? this.json<GridColumnDef[]>('columns', []);
+    const rows = this._propRows ?? this.json<Record<string, unknown>[]>('rows', []);
+    const height = this.num('height', 400);
+    const rowHeight = 38;
+    const processed = processGridRows(rows, columns, { query: this._query, sort: this._sort });
+
+    const metaEl = hEl('span', { class: 'ms-datagrid__meta' }, '');
+    const body = hEl('div', { class: 'ms-datagrid__body' });
+
+    const paintWindow = (list: ReadonlyArray<Record<string, unknown>>) => {
+      const win = computeVirtualWindow({
+        totalRows: list.length,
+        rowHeight,
+        viewportHeight: height,
+        scrollTop: this._scrollTop,
+      });
+      const visible = list.slice(win.startIndex, win.endIndex);
+      metaEl.textContent = `${list.length.toLocaleString()} 行 · 虚拟DOM ${visible.length} 行`;
+      body.style.blockSize = `${win.totalHeight}px`;
+      body.style.paddingBlockStart = `${win.offsetTop}px`;
+      const frag = document.createDocumentFragment();
+      for (const r of visible) {
+        const rowEl = hEl('div', { class: 'ms-datagrid__row', style: `block-size:${rowHeight}px` });
+        for (const c of columns) {
+          rowEl.appendChild(
+            hEl(
+              'div',
+              {
+                class: `ms-datagrid__cell${c.pinned ? ' ms-datagrid__cell--pinned' : ''}`,
+                style: `inline-size:${c.width ?? 140}px`,
+              },
+              String(r[c.key] ?? ''),
+            ),
+          );
+        }
+        frag.appendChild(rowEl);
+      }
+      body.replaceChildren(frag);
+    };
+
+    let currentList = processed;
+    paintWindow(currentList);
 
     const search = hEl('input', {
       type: 'search',
       class: 'ms-datagrid__search',
       value: this._query,
-      placeholder: '搜索数据…',
+      placeholder: '搜索表格数据…',
     }) as HTMLInputElement;
-    search.addEventListener('change', () => {
+    search.addEventListener('input', () => {
       this._query = search.value;
-      this.render();
+      this._scrollTop = 0;
+      viewport.scrollTop = 0;
+      currentList = processGridRows(rows, columns, { query: this._query, sort: this._sort });
+      paintWindow(currentList);
+    });
+
+    const csvBtn = hEl('button', { type: 'button', class: 'ms-datagrid__btn' }, '导出 CSV');
+    csvBtn.addEventListener('click', () => {
+      const csv = exportRowsToCsv(currentList, columns);
+      const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' });
+      const u = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = u;
+      a.download = 'magic-scope-wc-grid.csv';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(u), 300);
     });
 
     const head = hEl('div', { class: 'ms-datagrid__head', role: 'row' });
     for (const c of columns) {
-      head.appendChild(
-        hEl('div', { class: 'ms-datagrid__th', style: `inline-size:${c.width ?? 140}px` }, c.title),
-      );
+      const th = hEl('div', {
+        class: `ms-datagrid__th${c.pinned ? ' ms-datagrid__th--pinned' : ''}`,
+        style: `inline-size:${c.width ?? 140}px`,
+      });
+      if (c.sortable) {
+        const sortBtn = hEl('button', { type: 'button', class: 'ms-datagrid__sort-btn' }, [
+          hEl('span', {}, c.title),
+          hEl('span', {}, this._sort?.key === c.key ? (this._sort.dir === 'asc' ? '▲' : '▼') : '⇅'),
+        ]);
+        sortBtn.addEventListener('click', () => {
+          if (!this._sort || this._sort.key !== c.key) this._sort = { key: c.key, dir: 'asc' };
+          else if (this._sort.dir === 'asc') this._sort = { key: c.key, dir: 'desc' };
+          else this._sort = null;
+          this.render();
+        });
+        th.appendChild(sortBtn);
+      } else {
+        th.textContent = c.title;
+      }
+      head.appendChild(th);
     }
 
-    const body = hEl('div', { class: 'ms-datagrid__body' });
-    for (const r of visible) {
-      const rowEl = hEl('div', { class: 'ms-datagrid__row', style: 'block-size:36px' });
-      for (const c of columns) {
-        rowEl.appendChild(
-          hEl(
-            'div',
-            { class: 'ms-datagrid__cell', style: `inline-size:${c.width ?? 140}px` },
-            String(r[c.key] ?? ''),
-          ),
-        );
-      }
-      body.appendChild(rowEl);
-    }
+    const viewport = hEl(
+      'div',
+      { class: 'ms-datagrid__viewport', style: `max-block-size:${height}px` },
+      [head, body],
+    );
+    viewport.addEventListener('scroll', () => {
+      this._scrollTop = viewport.scrollTop;
+      paintWindow(currentList);
+    });
 
     this.replaceChildren(
       hEl('section', { class: 'ms-datagrid' }, [
         hEl('div', { class: 'ms-datagrid__toolbar' }, [
           search,
-          hEl('span', { class: 'ms-datagrid__meta' }, `${processed.length} 行`),
+          hEl('div', { class: 'ms-datagrid__actions' }, [metaEl, csvBtn]),
         ]),
-        hEl('div', { class: 'ms-datagrid__viewport', style: `max-block-size:${height}px` }, [
-          head,
-          body,
-        ]),
+        viewport,
       ]),
     );
+    viewport.scrollTop = this._scrollTop;
   }
 }
 

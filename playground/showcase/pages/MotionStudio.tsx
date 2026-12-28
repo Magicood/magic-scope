@@ -1,3 +1,10 @@
+import {
+  SPRING_PRESETS,
+  type SpringState,
+  sampleSpringCurve,
+  springToCssLinear,
+  stepSpringRK4,
+} from '@magic-scope/core';
 import type { RevealVariant } from '@magic-scope/react';
 import {
   Badge,
@@ -11,7 +18,9 @@ import {
   Statistic,
 } from '@magic-scope/react';
 import { withViewTransition } from '@magic-scope/tokens';
-import { useState } from 'react';
+import * as MsVue from '@magic-scope/vue';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { createApp, defineComponent, h, ref } from 'vue';
 import { setPrefs, type Tri, useThemePrefs } from '../core/themeState';
 import { CodeBlock } from '../ui/CodeBlock';
 
@@ -62,9 +71,149 @@ const EASING_OPTIONS = [
   { label: '线性等速 Linear', value: 'linear' },
 ] as const;
 
-/** 动效与物理交互实验室：所有动效与物理能力已原生融入 Card / Button / ScrollArea / List 等基础组件，每节附 React / Vue 3 / Web Components 可直接复制的接入代码。 */
+const MORPH_CARDS = [
+  {
+    id: 'aurora-oklch',
+    tag: 'COLOR SCIENCE',
+    title: 'OKLCH 28 套感知均匀色域',
+    metric: '14 家族 · 28 预设',
+    desc: '按亮度和色度均匀派生，保证明暗双模与所有组件对比度稳定通过 WCAG AA/AAA。',
+  },
+  {
+    id: 'rk4-spring',
+    tag: 'RK4 PHYSICS',
+    title: '四阶龙格-库塔弹簧物理引擎',
+    metric: '120 FPS · CSS linear()',
+    desc: '从真实物理刚度/阻尼/质量实时求解位移，并可一键编译为浏览器原生 CSS linear() 缓动。',
+  },
+  {
+    id: 'tri-framework',
+    tag: 'MULTI FRAMEWORK',
+    title: '三框架零偏差同源内核',
+    metric: 'React · Vue 3 · WC',
+    desc: '94 基础组件 + 22 复合场景 + 21 浏览器能力组件共享同一套无头状态机与 CSS 契约。',
+  },
+] as const;
+
+function VuePhysicsSandbox() {
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const el = hostRef.current;
+    if (!el) return;
+    const Panel = defineComponent({
+      name: 'VueMotionPhysicsSandbox',
+      setup() {
+        const items = ref([
+          'Vue 3 节点 #108 · 延迟 11ms',
+          'ScrollArea 内置阻尼下拉刷新激活',
+          '滚到底部自动触发上拉加载更多',
+          'Button / Card 光学微倾同步生效',
+          '原生无头引擎驱动，零外部依赖',
+        ]);
+        const loading = ref(false);
+        const swipeLog = ref('左右拖拽下方 Vue 3 List 列表项体验内置滑动操作');
+        return () =>
+          h('div', { class: 'sc-physics-grid' }, [
+            h(
+              MsVue.ScrollArea,
+              {
+                maxHeight: '250px',
+                style: {
+                  border: '1px solid var(--ms-color-border)',
+                  borderRadius: 'var(--ms-radius-lg)',
+                  background: 'var(--ms-color-surface)',
+                },
+                onRefresh: async () => {
+                  await new Promise((r) => setTimeout(r, 340));
+                  items.value = [
+                    `Vue 3 新鲜同步 · ${new Date().toLocaleTimeString()}`,
+                    ...items.value.slice(0, 12),
+                  ];
+                },
+                hasMore: items.value.length < 15,
+                loadingMore: loading.value,
+                onLoadMore: async () => {
+                  loading.value = true;
+                  await new Promise((r) => setTimeout(r, 320));
+                  const s = items.value.length + 1;
+                  items.value = [
+                    ...items.value,
+                    `Vue 3 历史归档 #${s}`,
+                    `Vue 3 历史归档 #${s + 1}`,
+                  ].slice(0, 15);
+                  loading.value = false;
+                },
+              },
+              () =>
+                h(
+                  'div',
+                  { class: 'ms-feed-list', style: { padding: '0.75rem' } },
+                  items.value.map((line) => h('div', { key: line, class: 'ms-feed-item' }, line)),
+                ),
+            ),
+            h('div', { class: 'sc-physics-swipe-box' }, [
+              h('p', { class: 'ms-browser-sub' }, swipeLog.value),
+              h(MsVue.List, {
+                items: [
+                  '告警事件 #INC-4092 · 亚太边缘延迟波动（Vue 3）',
+                  '发布单 #REL-2026.12 · 极光引擎 v0.4.0（Vue 3）',
+                ],
+                leftActions: [{ key: 'pin', label: '置顶', tone: 'primary' }],
+                rightActions: [
+                  { key: 'mute', label: '静默', tone: 'warning' },
+                  { key: 'delete', label: '删除', tone: 'danger' },
+                ],
+                onSwipeAction: (key: string) => {
+                  swipeLog.value = `Vue 3 List 触发滑动动作：${key}（${new Date().toLocaleTimeString()}）`;
+                },
+              }),
+            ]),
+          ]);
+      },
+    });
+    const app = createApp(Panel);
+    app.mount(el);
+    return () => {
+      app.unmount();
+      el.innerHTML = '';
+    };
+  }, []);
+  return <div ref={hostRef} />;
+}
+
+function WcPhysicsSandbox() {
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const el = hostRef.current;
+    if (!el) return;
+    el.innerHTML = `
+      <div class="sc-physics-grid">
+        <ms-scroll-area refreshable infinite max-height="250px"></ms-scroll-area>
+        <div class="sc-physics-swipe-box">
+          <p class="ms-browser-sub">左右拖拽下方原生 &lt;ms-list swipeable&gt; 列表项体验阻尼吸附</p>
+          <ms-list swipeable items='["告警事件 #INC-4092 · 亚太边缘延迟波动（WC）","发布单 #REL-2026.12 · 极光引擎 v0.4.0（WC）"]'></ms-list>
+        </div>
+      </div>
+    `;
+    return () => {
+      el.innerHTML = '';
+    };
+  }, []);
+  return <div ref={hostRef} />;
+}
+
+/** 动效与物理交互实验室：RK4 实时弹簧模拟器 + View Transitions 变形 + 20 种 Reveal 级联 + 基础组件光学微倾/水波纹 + 三框架下拉刷新/上拉加载/滑动操作。 */
 export function MotionStudio() {
   const prefs = useThemePrefs();
+  const [stiffness, setStiffness] = useState(320);
+  const [damping, setDamping] = useState(16);
+  const [mass, setMass] = useState(1);
+  const [targetPct, setTargetPct] = useState(78);
+  const [puckPct, setPuckPct] = useState(78);
+  const puckStateRef = useRef<SpringState>({ position: 78, velocity: 0 });
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const draggingPuckRef = useRef(false);
+
   const [duration, setDuration] = useState(720);
   const [distance, setDistance] = useState(40);
   const [stagger, setStagger] = useState(75);
@@ -74,6 +223,9 @@ export function MotionStudio() {
   const [groupOrder, setGroupOrder] = useState<'forward' | 'center' | 'reverse'>('center');
   const [groupEpoch, setGroupEpoch] = useState(1);
   const [statEpoch, setStatEpoch] = useState(1);
+  const [activeMorphId, setActiveMorphId] = useState<string>(MORPH_CARDS[0].id);
+  const [physicsFw, setPhysicsFw] = useState<'react' | 'vue' | 'wc'>('react');
+
   const [scrollItems, setScrollItems] = useState([
     '网关节点 #108 · 延迟 12ms',
     'OKLCH 28 套主题引擎就绪',
@@ -83,6 +235,62 @@ export function MotionStudio() {
   ]);
   const [swipeLog, setSwipeLog] = useState('左右拖拽下方 List.Item 列表项体验内置滑动操作');
 
+  // RK4 实时驱动弹簧滑块动画循环
+  useEffect(() => {
+    let raf = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min(0.032, (now - last) / 1000);
+      last = now;
+      if (!draggingPuckRef.current) {
+        const next = stepSpringRK4(
+          puckStateRef.current,
+          targetPct,
+          { stiffness, damping, mass },
+          dt,
+        );
+        puckStateRef.current = next;
+        setPuckPct(next.position);
+        if (Math.abs(targetPct - next.position) > 0.04 || Math.abs(next.velocity) > 0.08) {
+          raf = requestAnimationFrame(tick);
+        } else {
+          puckStateRef.current = { position: targetPct, velocity: 0 };
+          setPuckPct(targetPct);
+        }
+      }
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [damping, mass, stiffness, targetPct]);
+
+  const springCurve = useMemo(
+    () => sampleSpringCurve({ stiffness, damping, mass }, 48),
+    [stiffness, damping, mass],
+  );
+  const springCss = useMemo(
+    () => springToCssLinear({ stiffness, damping, mass }, 20),
+    [stiffness, damping, mass],
+  );
+
+  const svgPath = useMemo(() => {
+    const w = 320;
+    const ht = 110;
+    const pts = springCurve.points.map((v, i) => {
+      const x = (i / (springCurve.points.length - 1)) * w;
+      const y = ht - 18 - v * 68;
+      return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`;
+    });
+    return pts.join(' ');
+  }, [springCurve.points]);
+
+  const launchSpring = (nextTarget: number) => {
+    puckStateRef.current = {
+      position: puckStateRef.current.position,
+      velocity: nextTarget > puckStateRef.current.position ? 120 : -120,
+    };
+    setTargetPct(nextTarget);
+  };
+
   const replayOne = (v: RevealVariant) => {
     setItemEpochs((prev) => ({ ...prev, [v]: (prev[v] ?? 0) + 1 }));
   };
@@ -91,23 +299,40 @@ export function MotionStudio() {
     setGlobalEpoch((e) => e + 1);
   };
 
+  const springCode = {
+    react: `import { springToCssLinear, stepSpringRK4 } from '@magic-scope/core';
+
+// 1) 一键把当前弹簧参数编译为原生 CSS linear() 过渡：
+const { cssTransition } = springToCssLinear({
+  stiffness: ${stiffness},
+  damping: ${damping},
+  mass: ${mass},
+});
+// → "${springCss.cssTransition}"
+
+// 2) 或在 requestAnimationFrame 中实时 RK4 物理步进：
+state = stepSpringRK4(state, target, { stiffness: ${stiffness}, damping: ${damping}, mass: ${mass} }, dt);`,
+    vue: `<script setup lang="ts">
+import { springToCssLinear } from '@magic-scope/core';
+const spring = springToCssLinear({ stiffness: ${stiffness}, damping: ${damping}, mass: ${mass} });
+</script>
+
+<template>
+  <div :style="{ transition: spring.cssTransition }">弹性过渡元素</div>
+</template>`,
+    wc: `<script type="module">
+import { springToCssLinear } from '@magic-scope/core';
+const { cssTransition } = springToCssLinear({ stiffness: ${stiffness}, damping: ${damping}, mass: ${mass} });
+document.querySelector('.box').style.transition = cssTransition;
+</script>`,
+  };
+
   const revealCode = {
     react: `import { Reveal, Card } from '@magic-scope/react';
 
-// 1) 包裹任意内容使用 20 种入场动效
-<Reveal
-  variant="up"
-  duration={${duration}}
-  distance={${distance}}
-  ease="${ease}"
->
-  <Card>入场卡片</Card>
-</Reveal>
-
-// 2) 或者直接在基础 Card 上开启内置 reveal prop
-<Card reveal="zoom-in" spotlight tilt>
-  一行代码同时拥有入场 + 聚光灯 + 3D 微倾
-</Card>`,
+<Reveal variant="up" duration={${duration}} distance={${distance}} ease="${ease}">
+  <Card spotlight tilt>一行代码拥有入场 + 聚光灯 + 3D 微倾</Card>
+</Reveal>`,
     vue: `<script setup lang="ts">
 import { Reveal, Card } from '@magic-scope/vue';
 </script>
@@ -118,45 +343,16 @@ import { Reveal, Card } from '@magic-scope/vue';
   </Reveal>
 </template>`,
     wc: `<ms-reveal variant="up" duration="${duration}" distance="${distance}">
-  <ms-card spotlight tilt title="Web Components 动效卡片">
-    原生 Custom Element 直接支持动效与光学质感
-  </ms-card>
+  <ms-card spotlight tilt title="Web Components 动效卡片">原生自定义元素动效</ms-card>
 </ms-reveal>`,
-  };
-
-  const groupCode = {
-    react: `import { RevealGroup, Card, Statistic } from '@magic-scope/react';
-
-<RevealGroup variant="up" order="${groupOrder}" stagger={${stagger}}>
-  <Card>STEP 01 · OKLCH 令牌</Card>
-  <Card>STEP 02 · 容器查询</Card>
-  <Card>STEP 03 · 虚拟万行</Card>
-</RevealGroup>
-
-<Statistic title="组件与引擎总数" value={124} suffix="个" animateOnMount />`,
-    vue: `<script setup lang="ts">
-import { Reveal, Card, Statistic } from '@magic-scope/vue';
-</script>
-
-<template>
-  <Reveal variant="up" :stagger="${stagger}">
-    <Card>错峰入场卡片</Card>
-  </Reveal>
-  <Statistic title="组件与引擎总数" :value="124" suffix="个" />
-</template>`,
-    wc: `<ms-reveal variant="up" stagger="${stagger}">
-  <ms-card title="STEP 01">错峰入场内容</ms-card>
-</ms-reveal>
-<ms-statistic title="组件与引擎总数" value="124" suffix="个"></ms-statistic>`,
   };
 
   const opticalCode = {
     react: `import { Card, Button } from '@magic-scope/react';
 
-// 动效与光学能力已直接融入基础组件，开箱即用：
 <Card variant="elevated" tone="primary" interactive spotlight tilt>
-  <h3>移动鼠标感受 3D 光学微倾 + 指针聚光灯</h3>
-  <Button shine ripple>带悬停扫光与点击水波纹的按钮</Button>
+  <h3>双层聚光灯 + 高光棱边 + 3D 光学微倾</h3>
+  <Button shine ripple>点击看水波纹 · 悬停看镜面扫光</Button>
 </Card>`,
     vue: `<script setup lang="ts">
 import { Card, Button } from '@magic-scope/vue';
@@ -164,20 +360,19 @@ import { Card, Button } from '@magic-scope/vue';
 
 <template>
   <Card variant="elevated" tone="primary" interactive spotlight tilt>
-    <Button shine ripple>带扫光与点击水波纹</Button>
+    <Button shine ripple>点击看水波纹 · 悬停看扫光</Button>
   </Card>
 </template>`,
     wc: `<ms-card variant="elevated" tone="primary" interactive spotlight tilt title="光学微倾卡片">
-  <ms-button shine ripple>带扫光与点击水波纹</ms-button>
+  <ms-button shine ripple>点击看水波纹 · 悬停看扫光</ms-button>
 </ms-card>`,
   };
 
   const scrollSwipeCode = {
     react: `import { ScrollArea, List } from '@magic-scope/react';
 
-// 1) 基础 ScrollArea 直接内置下拉刷新 (onRefresh) + 上拉加载更多 (onLoadMore)
 <ScrollArea
-  style={{ blockSize: 220 }}
+  style={{ blockSize: 250 }}
   onRefresh={async () => await fetchLatest()}
   hasMore={items.length < 20}
   onLoadMore={async () => await loadNextPage()}
@@ -185,32 +380,27 @@ import { Card, Button } from '@magic-scope/vue';
   {items.map((item) => <div key={item}>{item}</div>)}
 </ScrollArea>
 
-// 2) 基础 List.Item 直接内置左右滑动操作栏
 <List marker="none">
   <List.Item
     leftActions={[{ key: 'pin', label: '置顶', tone: 'primary' }]}
     rightActions={[{ key: 'delete', label: '删除', tone: 'danger' }]}
-    onSwipeAction={(key) => console.log('触发滑动动作:', key)}
+    onSwipeAction={(key) => console.log(key)}
   >
-    告警事件 #INC-4092 · 向左/右滑动体验阻尼吸附
+    告警事件 #INC-4092 · 左右滑动体验阻尼吸附
   </List.Item>
 </List>`,
     vue: `<script setup lang="ts">
-import { PullToRefresh, InfiniteScroll, SwipeAction } from '@magic-scope/vue';
+import { ScrollArea, List } from '@magic-scope/vue';
 </script>
 
 <template>
-  <PullToRefresh :on-refresh="fetchLatest">
-    <InfiniteScroll :has-more="hasMore" :on-load-more="loadNext">
-      <SwipeAction :right-actions="[{ key: 'del', label: '删除', tone: 'danger' }]">
-        <div>滑动条目</div>
-      </SwipeAction>
-    </InfiniteScroll>
-  </PullToRefresh>
+  <ScrollArea max-height="250px" :on-refresh="fetchLatest" :has-more="hasMore" :on-load-more="loadNext">
+    <div v-for="item in items" :key="item" class="ms-feed-item">{{ item }}</div>
+  </ScrollArea>
+  <List :items="rows" :left-actions="[{ key: 'pin', label: '置顶', tone: 'primary' }]" :right-actions="[{ key: 'delete', label: '删除', tone: 'danger' }]" />
 </template>`,
-    wc: `<ms-pull-to-refresh hint="下拉刷新最新数据"></ms-pull-to-refresh>
-<ms-infinite-scroll total="20" page-size="5"></ms-infinite-scroll>
-<ms-swipe-action label="← 左滑操作"></ms-swipe-action>`,
+    wc: `<ms-scroll-area refreshable infinite max-height="250px"></ms-scroll-area>
+<ms-list swipeable items='["告警事件 #INC-4092","发布单 #REL-2026.12"]'></ms-list>`,
   };
 
   return (
@@ -218,22 +408,21 @@ import { PullToRefresh, InfiniteScroll, SwipeAction } from '@magic-scope/vue';
       <header className="sc-studio-hero">
         <div className="sc-studio-hero__badge">
           <span className="sc-studio-hero__dot" aria-hidden="true" />
-          原生融入基础组件 · Card / Button / ScrollArea / List / Reveal
+          RK4 物理弹簧引擎 · View Transitions · 光学微倾 · 三框架同步
         </div>
         <h1 className="sc-studio-hero__title">
-          动效与物理交互总览
-          <span className="sc-studio-hero__accent"> · 所见即所得，三框架代码直接复制</span>
+          动效与物理交互实验室
+          <span className="sc-studio-hero__accent"> · 真实物理手感，三框架同源可复制</span>
         </h1>
         <p className="sc-studio-hero__desc">
-          所有 3D 光学微倾、指针聚光灯、按钮水波纹与扫光、下拉刷新、上拉加载与滑动操作均已直接融入{' '}
-          <code>Card</code>、<code>Button</code>、<code>ScrollArea</code>、<code>List</code>{' '}
-          等基础组件，统一受全局 <code>data-ms-motion</code> / <code>data-ms-fx</code>{' '}
-          调制，下方每节均提供 React / Vue 3 / Web Components 接入代码。
+          自研四阶龙格-库塔弹簧物理引擎（可直接编译为原生 CSS <code>linear()</code>
+          ）、双层聚光灯高光棱边、3D 光学微倾、按钮水波纹扫光与手势阻尼全部内置在基础组件中，受全局{' '}
+          <code>data-ms-motion</code> / <code>data-ms-fx</code> 统一调制。
         </p>
 
         <div className="sc-motion-hero-actions">
           <Button shine onClick={replayAll}>
-            ▶ 全部重播 20 种动效
+            ▶ 级联重播 20 种入场动效
           </Button>
           <Button
             variant="outline"
@@ -245,7 +434,7 @@ import { PullToRefresh, InfiniteScroll, SwipeAction } from '@magic-scope/vue';
               });
             }}
           >
-            ◎ 从鼠标处触发圆形波纹切换{prefs.scheme === 'dark' ? '亮色' : '暗色'}
+            ◎ 从鼠标处圆形波纹切换{prefs.scheme === 'dark' ? '亮色' : '暗色'}
           </Button>
           <fieldset className="sc-seg2" aria-label="全局动效档位">
             <span className="sc-gallery__diallabel">全局动效</span>
@@ -273,11 +462,188 @@ import { PullToRefresh, InfiniteScroll, SwipeAction } from '@magic-scope/vue';
         </div>
       </header>
 
+      {/* 1. 实时 RK4 弹簧物理模拟器 */}
       <section className="sc-section">
         <div className="sc-section__head">
-          <h2 className="sc-h2">1. 20 种 Reveal 入场动效与实时曲线参数</h2>
+          <h2 className="sc-h2">1. 实时 RK4 弹簧物理模拟器 & CSS linear() 编译器</h2>
+          <div className="sc-section__tools">
+            {SPRING_PRESETS.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                className="sc-seg2__btn"
+                data-active={
+                  stiffness === p.stiffness && damping === p.damping && mass === p.mass
+                    ? ''
+                    : undefined
+                }
+                onClick={() => {
+                  setStiffness(p.stiffness);
+                  setDamping(p.damping);
+                  setMass(p.mass);
+                  launchSpring(targetPct > 50 ? 18 : 82);
+                }}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="sc-spring-lab">
+          <div className="sc-spring-lab__controls">
+            <div className="sc-motion-ctrl">
+              <div className="sc-motion-ctrl__top">
+                <span>刚度 Stiffness (k)</span>
+                <code>{stiffness}</code>
+              </div>
+              <Slider
+                min={80}
+                max={500}
+                step={10}
+                value={stiffness}
+                onValueChange={setStiffness}
+                aria-label="弹簧刚度"
+              />
+            </div>
+            <div className="sc-motion-ctrl">
+              <div className="sc-motion-ctrl__top">
+                <span>阻尼 Damping (c)</span>
+                <code>{damping}</code>
+              </div>
+              <Slider
+                min={6}
+                max={42}
+                step={1}
+                value={damping}
+                onValueChange={setDamping}
+                aria-label="弹簧阻尼"
+              />
+            </div>
+            <div className="sc-motion-ctrl">
+              <div className="sc-motion-ctrl__top">
+                <span>质量 Mass (m)</span>
+                <code>{mass.toFixed(1)} kg</code>
+              </div>
+              <Slider
+                min={0.5}
+                max={3}
+                step={0.1}
+                value={mass}
+                onValueChange={setMass}
+                aria-label="质量"
+              />
+            </div>
+            <div className="sc-spring-lab__stats">
+              <Badge tone="primary" variant="subtle">
+                收敛时长 {springCurve.durationMs}ms
+              </Badge>
+              <Badge tone="accent" variant="subtle">
+                最大过冲 +{springCurve.maxOvershoot}%
+              </Badge>
+            </div>
+          </div>
+
+          <div className="sc-spring-lab__stage">
+            <div className="sc-spring-lab__curve-box">
+              <svg
+                viewBox="0 0 320 110"
+                className="sc-spring-lab__svg"
+                role="img"
+                aria-label="RK4 弹簧位移响应曲线"
+              >
+                <line
+                  x1="0"
+                  y1="24"
+                  x2="320"
+                  y2="24"
+                  stroke="var(--ms-color-border-strong)"
+                  strokeDasharray="4 4"
+                />
+                <path
+                  d={svgPath}
+                  fill="none"
+                  stroke="var(--ms-color-primary)"
+                  strokeWidth="2.6"
+                  strokeLinecap="round"
+                />
+              </svg>
+              <span className="ms-browser-sub">
+                目标平衡线（虚线）与实时过冲振荡曲线 · 点击下方轨道任意位置或拖拽滑块释放体验弹跳
+              </span>
+            </div>
+
+            <div
+              ref={trackRef}
+              className="sc-spring-track"
+              onPointerDown={(e) => {
+                const rect = trackRef.current?.getBoundingClientRect();
+                if (!rect) return;
+                const pct = Math.max(8, Math.min(92, ((e.clientX - rect.left) / rect.width) * 100));
+                draggingPuckRef.current = true;
+                puckStateRef.current = { position: pct, velocity: 0 };
+                setPuckPct(pct);
+                try {
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                } catch {
+                  /* noop */
+                }
+              }}
+              onPointerMove={(e) => {
+                if (!draggingPuckRef.current) return;
+                const rect = trackRef.current?.getBoundingClientRect();
+                if (!rect) return;
+                const pct = Math.max(8, Math.min(92, ((e.clientX - rect.left) / rect.width) * 100));
+                const vel = (pct - puckStateRef.current.position) * 35;
+                puckStateRef.current = { position: pct, velocity: vel };
+                setPuckPct(pct);
+              }}
+              onPointerUp={(e) => {
+                if (!draggingPuckRef.current) return;
+                draggingPuckRef.current = false;
+                const rect = trackRef.current?.getBoundingClientRect();
+                if (!rect) return;
+                const pct = Math.max(8, Math.min(92, ((e.clientX - rect.left) / rect.width) * 100));
+                setTargetPct(pct);
+              }}
+            >
+              <div
+                className="sc-spring-track__target"
+                style={{ insetInlineStart: `${targetPct}%` }}
+              />
+              <div
+                className="sc-spring-track__puck"
+                style={{ insetInlineStart: `${Math.max(4, Math.min(96, puckPct))}%` }}
+              >
+                ✦
+              </div>
+            </div>
+
+            <div className="sc-spring-lab__btns">
+              <Button size="sm" variant="outline" onClick={() => launchSpring(16)}>
+                ← 弹向左侧
+              </Button>
+              <Button size="sm" shine onClick={() => launchSpring(targetPct > 50 ? 18 : 82)}>
+                ⚡ 来回发射测试
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => launchSpring(84)}>
+                弹向右侧 →
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        <div className="sc-motion-code">
+          <CodeBlock sources={springCode} defaultOpen />
+        </div>
+      </section>
+
+      {/* 2. 20 种 Reveal 入场动效与级联波浪 */}
+      <section className="sc-section">
+        <div className="sc-section__head">
+          <h2 className="sc-h2">2. 20 种 Reveal 入场动效与实时曲线参数</h2>
           <Button size="sm" variant="outline" onClick={replayAll}>
-            ↻ 同步重播全部卡片
+            ↻ 级联重播全部 20 项
           </Button>
         </div>
 
@@ -303,7 +669,7 @@ import { PullToRefresh, InfiniteScroll, SwipeAction } from '@magic-scope/vue';
               <code>{distance}px</code>
             </div>
             <Slider
-              min={12}
+              min={16}
               max={84}
               step={4}
               value={distance}
@@ -351,7 +717,7 @@ import { PullToRefresh, InfiniteScroll, SwipeAction } from '@magic-scope/vue';
         </div>
 
         <div className="sc-motion-grid">
-          {MOTION_DEMOS.map((demo) => {
+          {MOTION_DEMOS.map((demo, idx) => {
             const key = `${demo.variant}-${globalEpoch}-${itemEpochs[demo.variant] ?? 0}`;
             return (
               <div key={demo.variant} className="sc-motion-card">
@@ -374,6 +740,7 @@ import { PullToRefresh, InfiniteScroll, SwipeAction } from '@magic-scope/vue';
                     variant={demo.variant}
                     trigger="mount"
                     duration={duration}
+                    delay={itemEpochs[demo.variant] ? 0 : idx * 28}
                     distance={distance}
                     stagger={stagger}
                     ease={ease}
@@ -394,13 +761,14 @@ import { PullToRefresh, InfiniteScroll, SwipeAction } from '@magic-scope/vue';
         </div>
 
         <div className="sc-motion-code">
-          <CodeBlock sources={revealCode} defaultOpen />
+          <CodeBlock sources={revealCode} />
         </div>
       </section>
 
+      {/* 3. 波浪错峰编排 + View Transition 布局变形 */}
       <section className="sc-section">
         <div className="sc-section__head">
-          <h2 className="sc-h2">2. 波浪错峰编排 RevealGroup & 数字递增动效</h2>
+          <h2 className="sc-h2">3. 波浪错峰 RevealGroup & View Transition 布局变形</h2>
           <div className="sc-section__tools">
             <fieldset className="sc-seg2" aria-label="波浪方向">
               {(
@@ -455,37 +823,62 @@ import { PullToRefresh, InfiniteScroll, SwipeAction } from '@magic-scope/vue';
           )}
         </RevealGroup>
 
+        <div className="sc-morph-grid">
+          {MORPH_CARDS.map((card) => {
+            const expanded = activeMorphId === card.id;
+            return (
+              <Card
+                key={card.id}
+                variant="elevated"
+                tone={expanded ? 'primary' : 'neutral'}
+                interactive
+                spotlight
+                className={expanded ? 'sc-morph-card sc-morph-card--expanded' : 'sc-morph-card'}
+                onClick={() =>
+                  withViewTransition(() => {
+                    setActiveMorphId(card.id);
+                  })
+                }
+              >
+                <span className="sc-motion-card__cat">{card.tag}</span>
+                <h3 className="sc-tilt-card__title">{card.title}</h3>
+                <Badge tone={expanded ? 'primary' : 'neutral'} variant="subtle">
+                  {card.metric}
+                </Badge>
+                <p className="sc-tilt-card__desc">{card.desc}</p>
+              </Card>
+            );
+          })}
+        </div>
+
         <div key={`stat-${statEpoch}`} className="sc-motion-stats">
           <Card variant="outline">
-            <Statistic title="组件与引擎总数" value={124} suffix="个" animateOnMount />
+            <Statistic title="三框架对齐组件" value={137} suffix="个" animateOnMount />
           </Card>
           <Card variant="outline">
             <Statistic title="OKLCH 预设主题" value={28} suffix="套" animateOnMount />
           </Card>
           <Card variant="outline">
-            <Statistic title="帧率目标" value={120} suffix="FPS" animateOnMount />
+            <Statistic title="物理求解帧率" value={120} suffix="FPS" animateOnMount />
           </Card>
-        </div>
-
-        <div className="sc-motion-code">
-          <CodeBlock sources={groupCode} />
         </div>
       </section>
 
+      {/* 4. 基础 Card 3D 光学微倾 & 双层聚光灯棱边 + Button 水波纹与扫光 */}
       <section className="sc-section">
         <div className="sc-section__head">
-          <h2 className="sc-h2">3. 基础 Card 光学微倾 & 聚光灯 + Button 水波纹与扫光</h2>
+          <h2 className="sc-h2">4. 基础 Card 3D 光学微倾 & 高光棱边 + Button 水波纹扫光</h2>
         </div>
         <div className="sc-tilt-grid">
           <Card variant="elevated" tone="primary" interactive spotlight tilt>
-            <div style={{ display: 'grid', gap: '0.6rem', position: 'relative', zIndex: 1 }}>
+            <div style={{ display: 'grid', gap: '0.6rem' }}>
               <Badge tone="primary" variant="subtle">
                 Card spotlight + tilt
               </Badge>
-              <h3 className="sc-tilt-card__title">基础 Card 原生支持 3D 微倾</h3>
+              <h3 className="sc-tilt-card__title">双层聚光灯 + 3D 实时跟随</h3>
               <p className="sc-tilt-card__desc">
-                无需手写容器坐标和径向光晕，给 <code>&lt;Card spotlight tilt&gt;</code> 传两个 prop
-                即可直接拥有极光聚光灯与 3D 光学微倾。
+                悬停移动指针即可同时驱动内层径向光晕、1px 跟随高光棱边与 65ms 低延迟 3D
+                微倾，离开后弹簧回正。
               </p>
               <div>
                 <Button size="sm" shine>
@@ -496,14 +889,14 @@ import { PullToRefresh, InfiniteScroll, SwipeAction } from '@magic-scope/vue';
           </Card>
 
           <Card variant="elevated" tone="accent" interactive spotlight tilt>
-            <div style={{ display: 'grid', gap: '0.6rem', position: 'relative', zIndex: 1 }}>
+            <div style={{ display: 'grid', gap: '0.6rem' }}>
               <Badge tone="accent" variant="subtle">
                 Button ripple + shine
               </Badge>
               <h3 className="sc-tilt-card__title">零额外 DOM 合成层渲染</h3>
               <p className="sc-tilt-card__desc">
-                水波纹与扫光全部用 CSS 伪元素 <code>::before / ::after</code> 驱动，React / Vue 3 /
-                Web Components 三框架行为完全一致。
+                按钮按压 0.965x 弹性下陷、点击落点扩散水波纹与双道镜面扫光全部纯 CSS
+                驱动，三框架一致。
               </p>
               <div>
                 <Button size="sm" tone="accent" shine>
@@ -514,7 +907,7 @@ import { PullToRefresh, InfiniteScroll, SwipeAction } from '@magic-scope/vue';
           </Card>
 
           <Card variant="elevated" tone="success" interactive spotlight tilt>
-            <div style={{ display: 'grid', gap: '0.6rem', position: 'relative', zIndex: 1 }}>
+            <div style={{ display: 'grid', gap: '0.6rem' }}>
               <Badge tone="success" variant="subtle">
                 ACCESSIBILITY FIRST
               </Badge>
@@ -537,89 +930,116 @@ import { PullToRefresh, InfiniteScroll, SwipeAction } from '@magic-scope/vue';
         </div>
       </section>
 
+      {/* 5. 基础 ScrollArea（下拉刷新 + 上拉加载）& List（滑动操作）三框架同台验证 */}
       <section className="sc-section">
         <div className="sc-section__head">
           <h2 className="sc-h2">
-            4. 基础 ScrollArea（下拉刷新 + 上拉加载）& List.Item（滑动操作）
+            5. 基础 ScrollArea（下拉刷新 + 上拉加载）& List（滑动操作）三框架实测
           </h2>
+          <fieldset className="sc-seg2" aria-label="基础物理组件框架切换">
+            {(
+              [
+                ['react', 'React'],
+                ['vue', 'Vue 3'],
+                ['wc', 'Web Components'],
+              ] as const
+            ).map(([k, lab]) => (
+              <button
+                key={k}
+                type="button"
+                className="sc-seg2__btn"
+                data-active={physicsFw === k ? '' : undefined}
+                onClick={() => setPhysicsFw(k)}
+              >
+                {lab}
+              </button>
+            ))}
+          </fieldset>
         </div>
-        <div className="sc-physics-grid">
-          <ScrollArea
-            style={{
-              blockSize: '260px',
-              border: '1px solid var(--ms-color-border)',
-              borderRadius: 'var(--ms-radius-lg)',
-              background: 'var(--ms-color-surface)',
-            }}
-            refreshHint="向下拖拽或点击右侧刷新"
-            onRefresh={async () => {
-              await new Promise((r) => setTimeout(r, 380));
-              setScrollItems((prev) => [
-                `新鲜同步快照 · ${new Date().toLocaleTimeString()}`,
-                ...prev,
-              ]);
-            }}
-            hasMore={scrollItems.length < 15}
-            onLoadMore={async () => {
-              await new Promise((r) => setTimeout(r, 350));
-              setScrollItems((prev) => [
-                ...prev,
-                `历史归档记录 #${prev.length + 1}`,
-                `历史归档记录 #${prev.length + 2}`,
-              ]);
-            }}
-          >
-            <div style={{ display: 'grid', gap: '0.5rem', padding: '0.75rem' }}>
-              {scrollItems.map((line) => (
-                <div key={line} className="sc-physics-item">
-                  {line}
-                </div>
-              ))}
-            </div>
-          </ScrollArea>
 
-          <div className="sc-physics-swipe-box">
-            <p className="ms-browser-sub">{swipeLog}</p>
-            <List marker="none" spacing="sm">
-              <List.Item
-                leftActions={[{ key: 'pin', label: '置顶', tone: 'primary' }]}
-                rightActions={[
-                  { key: 'mute', label: '静默', tone: 'warning' },
-                  { key: 'delete', label: '删除', tone: 'danger' },
-                ]}
-                onSwipeAction={(key) =>
-                  setSwipeLog(
-                    `List.Item 触发滑动动作：${key}（${new Date().toLocaleTimeString()}）`,
-                  )
-                }
-              >
-                <div>
-                  <strong>告警事件 #INC-4092 · 亚太边缘延迟波动</strong>
-                  <p className="ms-browser-sub">
-                    ← 按住向左拖出「静默 / 删除」，向右拖出「置顶」 →
-                  </p>
-                </div>
-              </List.Item>
-              <List.Item
-                leftActions={[{ key: 'star', label: '收藏', tone: 'success' }]}
-                rightActions={[{ key: 'archive', label: '归档', tone: 'primary' }]}
-                onSwipeAction={(key) =>
-                  setSwipeLog(
-                    `List.Item 触发滑动动作：${key}（${new Date().toLocaleTimeString()}）`,
-                  )
-                }
-              >
-                <div>
-                  <strong>发布单 #REL-2026.12 · 极光引擎 v0.4.0</strong>
-                  <p className="ms-browser-sub">← 左右拖拽即可体验橡皮筋阻尼与自动吸附 →</p>
-                </div>
-              </List.Item>
-            </List>
+        {physicsFw === 'vue' ? (
+          <VuePhysicsSandbox />
+        ) : physicsFw === 'wc' ? (
+          <WcPhysicsSandbox />
+        ) : (
+          <div className="sc-physics-grid">
+            <ScrollArea
+              style={{
+                blockSize: '250px',
+                border: '1px solid var(--ms-color-border)',
+                borderRadius: 'var(--ms-radius-lg)',
+                background: 'var(--ms-color-surface)',
+              }}
+              refreshHint="向下拖拽或点击右侧刷新"
+              onRefresh={async () => {
+                await new Promise((r) => setTimeout(r, 380));
+                setScrollItems((prev) => [
+                  `新鲜同步快照 · ${new Date().toLocaleTimeString()}`,
+                  ...prev,
+                ]);
+              }}
+              hasMore={scrollItems.length < 15}
+              onLoadMore={async () => {
+                await new Promise((r) => setTimeout(r, 350));
+                setScrollItems((prev) => [
+                  ...prev,
+                  `历史归档记录 #${prev.length + 1}`,
+                  `历史归档记录 #${prev.length + 2}`,
+                ]);
+              }}
+            >
+              <div className="ms-feed-list" style={{ padding: '0.75rem' }}>
+                {scrollItems.map((line) => (
+                  <div key={line} className="ms-feed-item">
+                    {line}
+                  </div>
+                ))}
+              </div>
+            </ScrollArea>
+
+            <div className="sc-physics-swipe-box">
+              <p className="ms-browser-sub">{swipeLog}</p>
+              <List marker="none" spacing="sm">
+                <List.Item
+                  leftActions={[{ key: 'pin', label: '置顶', tone: 'primary' }]}
+                  rightActions={[
+                    { key: 'mute', label: '静默', tone: 'warning' },
+                    { key: 'delete', label: '删除', tone: 'danger' },
+                  ]}
+                  onSwipeAction={(key) =>
+                    setSwipeLog(
+                      `List.Item 触发滑动动作：${key}（${new Date().toLocaleTimeString()}）`,
+                    )
+                  }
+                >
+                  <div>
+                    <strong>告警事件 #INC-4092 · 亚太边缘延迟波动</strong>
+                    <p className="ms-browser-sub">
+                      ← 按住向左拖出「静默 / 删除」，向右拖出「置顶」 →
+                    </p>
+                  </div>
+                </List.Item>
+                <List.Item
+                  leftActions={[{ key: 'star', label: '收藏', tone: 'success' }]}
+                  rightActions={[{ key: 'archive', label: '归档', tone: 'primary' }]}
+                  onSwipeAction={(key) =>
+                    setSwipeLog(
+                      `List.Item 触发滑动动作：${key}（${new Date().toLocaleTimeString()}）`,
+                    )
+                  }
+                >
+                  <div>
+                    <strong>发布单 #REL-2026.12 · 极光引擎 v0.4.0</strong>
+                    <p className="ms-browser-sub">← 左右拖拽即可体验橡皮筋阻尼与自动吸附 →</p>
+                  </div>
+                </List.Item>
+              </List>
+            </div>
           </div>
-        </div>
+        )}
 
         <div className="sc-motion-code">
-          <CodeBlock sources={scrollSwipeCode} defaultOpen />
+          <CodeBlock sources={scrollSwipeCode} preferredFramework={physicsFw} defaultOpen />
         </div>
       </section>
     </article>

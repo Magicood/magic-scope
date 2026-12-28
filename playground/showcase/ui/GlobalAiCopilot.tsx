@@ -45,7 +45,7 @@ function describeCurrentContext(activeId: string): {
   if (activeId === '~scenarios') {
     return {
       label: '复杂场景引擎实验室',
-      contextText: '用户正在浏览 @magic-scope/core 14 大复合场景引擎',
+      contextText: '用户正在浏览 @magic-scope/core 22 大复合场景引擎',
       prompts: [
         '组合 DataGrid、QueryBuilder 和 DiffViewer 做一个研发配置发布台',
         '用 CalendarScheduler 和 KanbanBoard 搭建团队排期协同台',

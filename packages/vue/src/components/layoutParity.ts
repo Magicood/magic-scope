@@ -1,5 +1,20 @@
-import { cx } from '@magic-scope/core';
-import { defineComponent, h, type PropType, ref } from 'vue';
+import {
+  computePullResistance,
+  cx,
+  type PullRefreshState,
+  type SwipeActionItem,
+} from '@magic-scope/core';
+import {
+  computed,
+  defineComponent,
+  h,
+  onBeforeUnmount,
+  onMounted,
+  type PropType,
+  ref,
+  watch,
+} from 'vue';
+import { SwipeAction } from './feedComposite';
 
 export const Grid = defineComponent({
   name: 'MsGrid',
@@ -88,19 +103,205 @@ export const ScrollArea = defineComponent({
   name: 'MsScrollArea',
   props: {
     maxHeight: { type: String, default: '14rem' },
+    onRefresh: { type: Function as PropType<() => Promise<void> | void>, default: undefined },
+    refreshHint: { type: String, default: '向下拖拽即可刷新' },
+    hasMore: { type: Boolean, default: false },
+    loadingMore: { type: Boolean, default: false },
+    onLoadMore: { type: Function as PropType<() => Promise<void> | void>, default: undefined },
+    endText: { type: String, default: '已加载全部内容' },
   },
   setup(props, { slots }) {
+    const viewportRef = ref<HTMLElement | null>(null);
+    const sentinelRef = ref<HTMLElement | null>(null);
+    const pullDist = ref(0);
+    const pullState = ref<PullRefreshState>('idle');
+    const internalLoading = ref(false);
+    let pullStartY: number | null = null;
+    let loadPending = false;
+    let observer: IntersectionObserver | null = null;
+
+    const isLoadingMore = computed(() => props.loadingMore || internalLoading.value);
+
+    const runRefresh = async () => {
+      if (!props.onRefresh || pullState.value === 'refreshing') return;
+      pullState.value = 'refreshing';
+      pullDist.value = 46;
+      try {
+        await props.onRefresh();
+      } finally {
+        pullState.value = 'idle';
+        pullDist.value = 0;
+      }
+    };
+
+    const runLoadMore = async () => {
+      if (!props.onLoadMore || !props.hasMore || isLoadingMore.value || loadPending) return;
+      loadPending = true;
+      internalLoading.value = true;
+      try {
+        await props.onLoadMore();
+      } finally {
+        loadPending = false;
+        internalLoading.value = false;
+      }
+    };
+
+    const bindObserver = () => {
+      observer?.disconnect();
+      observer = null;
+      if (
+        !props.onLoadMore ||
+        !props.hasMore ||
+        isLoadingMore.value ||
+        !sentinelRef.value ||
+        typeof IntersectionObserver === 'undefined'
+      ) {
+        return;
+      }
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) void runLoadMore();
+        },
+        { root: viewportRef.value, rootMargin: '64px' },
+      );
+      observer.observe(sentinelRef.value);
+    };
+
+    onMounted(bindObserver);
+    watch(() => [props.hasMore, props.loadingMore, internalLoading.value], bindObserver);
+    onBeforeUnmount(() => observer?.disconnect());
+
     return () =>
-      h('div', { class: 'ms-scroll-area ms-scroll-area--vertical' }, [
-        h(
-          'div',
-          {
-            class: 'ms-scroll-area__viewport',
-            style: { maxBlockSize: props.maxHeight, overflowY: 'auto' },
-          },
-          [h('div', { class: 'ms-scroll-area__content' }, slots.default?.())],
-        ),
-      ]);
+      h(
+        'div',
+        {
+          class: cx(
+            'ms-scroll-area',
+            'ms-scroll-area--vertical',
+            props.onRefresh && 'ms-scroll-area--refreshable',
+          ),
+          'data-pull-state': props.onRefresh ? pullState.value : undefined,
+        },
+        [
+          props.onRefresh
+            ? h('div', { class: 'ms-scroll-area__refresh-bar' }, [
+                h(
+                  'span',
+                  pullState.value === 'refreshing'
+                    ? '◌ 正在刷新…'
+                    : pullState.value === 'ready'
+                      ? '↑ 松开立即刷新'
+                      : props.refreshHint,
+                ),
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    class: 'ms-scroll-area__mini-btn',
+                    disabled: pullState.value === 'refreshing',
+                    onClick: () => void runRefresh(),
+                  },
+                  pullState.value === 'refreshing' ? '刷新中…' : '↻ 刷新',
+                ),
+              ])
+            : null,
+          props.onRefresh && pullDist.value > 0
+            ? h(
+                'div',
+                {
+                  class: 'ms-scroll-area__pull-indicator',
+                  style: { blockSize: `${pullDist.value}px` },
+                },
+                pullState.value === 'refreshing'
+                  ? '◌ 正在同步…'
+                  : pullState.value === 'ready'
+                    ? '↑ 松开立即刷新'
+                    : '↓ 继续下拉刷新',
+              )
+            : null,
+          h(
+            'div',
+            {
+              ref: viewportRef,
+              class: 'ms-scroll-area__viewport',
+              style: { maxBlockSize: props.maxHeight, overflowY: 'auto' },
+              onScroll: (e: Event) => {
+                const vp = e.currentTarget as HTMLElement;
+                if (vp.scrollHeight - vp.scrollTop - vp.clientHeight <= 56) {
+                  void runLoadMore();
+                }
+              },
+              onPointerdown: (e: PointerEvent) => {
+                if (!props.onRefresh || e.button !== 0 || pullState.value === 'refreshing') return;
+                const vp = e.currentTarget as HTMLElement;
+                if (vp.scrollTop > 2) return;
+                pullStartY = e.clientY;
+                try {
+                  vp.setPointerCapture(e.pointerId);
+                } catch {
+                  /* noop */
+                }
+              },
+              onPointermove: (e: PointerEvent) => {
+                if (pullStartY === null || !props.onRefresh) return;
+                const delta = e.clientY - pullStartY;
+                if (delta <= 0) {
+                  pullDist.value = 0;
+                  pullState.value = 'idle';
+                  return;
+                }
+                const p = computePullResistance(delta, 60, 108);
+                pullDist.value = p.distance;
+                pullState.value = p.state;
+              },
+              onPointerup: (e: PointerEvent) => {
+                try {
+                  const vp = e.currentTarget as HTMLElement;
+                  if (vp.hasPointerCapture(e.pointerId)) vp.releasePointerCapture(e.pointerId);
+                } catch {
+                  /* noop */
+                }
+                if (pullStartY === null) return;
+                pullStartY = null;
+                if (pullState.value === 'ready') void runRefresh();
+                else if (pullState.value !== 'refreshing') {
+                  pullDist.value = 0;
+                  pullState.value = 'idle';
+                }
+              },
+            },
+            [
+              h('div', { class: 'ms-scroll-area__content' }, [
+                slots.default?.(),
+                props.onLoadMore
+                  ? h('div', {
+                      ref: sentinelRef,
+                      class: 'ms-scroll-area__sentinel',
+                      'aria-hidden': 'true',
+                    })
+                  : null,
+                props.onLoadMore
+                  ? h('div', { class: 'ms-scroll-area__load-footer' }, [
+                      isLoadingMore.value
+                        ? h('span', '◌ 正在加载更多…')
+                        : props.hasMore
+                          ? h(
+                              'button',
+                              {
+                                type: 'button',
+                                class: 'ms-scroll-area__mini-btn',
+                                onClick: () => void runLoadMore(),
+                              },
+                              '↓ 加载更多',
+                            )
+                          : h('span', `✓ ${props.endText}`),
+                    ])
+                  : null,
+              ]),
+            ],
+          ),
+        ],
+      );
   },
 });
 
@@ -186,9 +387,15 @@ export const List = defineComponent({
   props: {
     items: { type: Array as PropType<ReadonlyArray<string>>, default: () => [] },
     ordered: { type: Boolean, default: false },
+    spacing: { type: String as PropType<'sm' | 'md' | 'lg'>, default: 'sm' },
+    tone: { type: String, default: undefined },
+    leftActions: { type: Array as PropType<readonly SwipeActionItem[]>, default: undefined },
+    rightActions: { type: Array as PropType<readonly SwipeActionItem[]>, default: undefined },
   },
-  setup(props, { slots }) {
+  emits: ['swipeAction'],
+  setup(props, { emit, slots }) {
     return () => {
+      const hasSwipe = Boolean(props.leftActions?.length || props.rightActions?.length);
       const tag = props.ordered ? 'ol' : 'ul';
       return h(
         tag,
@@ -196,15 +403,32 @@ export const List = defineComponent({
           class: cx(
             'ms-list',
             props.ordered ? 'ms-list--ordered' : 'ms-list--unordered',
-            'ms-list--spacing-sm',
+            `ms-list--spacing-${props.spacing}`,
+            props.tone && `ms-tone-${props.tone}`,
+            props.tone && 'ms-list--toned',
+            hasSwipe && 'ms-list--custom-marker',
           ),
         },
         slots.default
           ? slots.default()
           : props.items.map((text, idx) =>
-              h('li', { key: `${idx}-${text}`, class: 'ms-list__item' }, [
-                h('span', { class: 'ms-list__content' }, text),
-              ]),
+              h(
+                'li',
+                { key: `${idx}-${text}`, class: 'ms-list__item' },
+                hasSwipe
+                  ? [
+                      h(
+                        SwipeAction,
+                        {
+                          leftActions: props.leftActions ?? [],
+                          rightActions: props.rightActions ?? [],
+                          onAction: (key: string) => emit('swipeAction', key, idx),
+                        },
+                        () => h('span', { class: 'ms-list__content' }, text),
+                      ),
+                    ]
+                  : [h('span', { class: 'ms-list__content' }, text)],
+              ),
             ),
       );
     };

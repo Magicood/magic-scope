@@ -173,6 +173,15 @@ export function mountVueDemo(
       const pressed = ref(boolOf(values, 'pressed', true));
       const radio = ref('pro');
       const rateVal = ref(4);
+      const scrollItems = ref(
+        Array.from({ length: 8 }, (_, i) => `Vue 3 滚动条目 #${i + 1} · Aurora Craft`),
+      );
+      const scrollLoading = ref(false);
+      const listItems = ref([
+        'React 19 (94 组件 · 支持左/右滑操作)',
+        'Vue 3 (94 核心 + 场景 · 支持左/右滑操作)',
+        'Web Components (94 原生标签 · 支持左/右滑操作)',
+      ]);
 
       return () => {
         const row = (children: unknown[]) =>
@@ -874,14 +883,19 @@ export function mountVueDemo(
               strOf(values, 'children', '服务节点名称'),
             );
           case 'list':
-            return h(MsVue.List, {
-              ordered: boolOf(values, 'ordered', false),
-              items: [
-                'React 19 (94 组件)',
-                'Vue 3 (94 核心 + 场景)',
-                'Web Components (94 核心标签)',
-              ],
-            });
+            return h('div', { style: { inlineSize: '100%', maxInlineSize: '26rem' } }, [
+              h(MsVue.List, {
+                ordered: boolOf(values, 'ordered', false),
+                items: listItems.value,
+                leftActions: [{ key: 'pin', label: '置顶', tone: 'primary' }],
+                rightActions: [{ key: 'delete', label: '删除', tone: 'danger' }],
+                onSwipeAction: (key: string, idx: number) => {
+                  if (key === 'delete') {
+                    listItems.value = listItems.value.filter((_, i) => i !== idx);
+                  }
+                },
+              }),
+            ]);
           case 'prose':
             return h(MsVue.Prose, null, () => [
               h('h3', null, 'Vue 3 长文排印'),
@@ -952,13 +966,35 @@ export function mountVueDemo(
           case 'scroll-area':
             return h(
               MsVue.ScrollArea,
-              { maxHeight: '9rem', style: { inlineSize: '100%', maxInlineSize: '24rem' } },
+              {
+                maxHeight: '11rem',
+                style: { inlineSize: '100%', maxInlineSize: '26rem' },
+                onRefresh: async () => {
+                  await new Promise((r) => setTimeout(r, 320));
+                  scrollItems.value = [
+                    `↻ 刷新同步 · ${new Date().toLocaleTimeString()}`,
+                    ...scrollItems.value.slice(0, 15),
+                  ];
+                },
+                hasMore: scrollItems.value.length < 18,
+                loadingMore: scrollLoading.value,
+                onLoadMore: async () => {
+                  scrollLoading.value = true;
+                  await new Promise((r) => setTimeout(r, 300));
+                  const start = scrollItems.value.length + 1;
+                  scrollItems.value = [
+                    ...scrollItems.value,
+                    ...Array.from({ length: 4 }, (_, i) => `↓ 加载追加条目 #${start + i} · Aurora`),
+                  ].slice(0, 18);
+                  scrollLoading.value = false;
+                },
+              },
               () =>
-                Array.from({ length: 8 }, (_, i) =>
+                scrollItems.value.map((line) =>
                   h(
                     'div',
-                    { key: i, style: { padding: '0.35rem 0.6rem' } },
-                    `Vue 3 滚动条目 #${i + 1}`,
+                    { key: line, class: 'ms-feed-item', style: { marginBlockEnd: '0.35rem' } },
+                    line,
                   ),
                 ),
             );
@@ -1493,7 +1529,8 @@ export function mountWcDemo(
     })}>${escHtml(strOf(values, 'children', '100% 逐行自研，三框架共享样式。'))}</ms-blockquote>`,
     mark: `<ms-mark ${wcAttrs({ tone: strOf(values, 'tone', 'warning') })}>${escHtml(strOf(values, 'search', 'magic'))}</ms-mark>`,
     label: `<ms-label ${wcAttrs({ required: boolOf(values, 'required', true) })}>${escHtml(strOf(values, 'children', '服务节点名称'))}</ms-label>`,
-    list: `<ms-list ${wcAttrs({ ordered: boolOf(values, 'ordered', false) })} items='["React 19","Vue 3","Web Components"]'></ms-list>`,
+    list: `<div style="inline-size:100%;max-inline-size:26rem"><ms-list swipeable ${wcAttrs({ ordered: boolOf(values, 'ordered', false) })} items='["React 19 · 左右滑动试试","Vue 3 · 左右滑动试试","Web Components · 左右滑动试试"]'></ms-list></div>`,
+    'scroll-area': `<div style="inline-size:100%;max-inline-size:26rem"><ms-scroll-area refreshable infinite max-height="11rem"></ms-scroll-area></div>`,
     stack: `<ms-stack ${wcAttrs({
       direction: strOf(values, 'direction', 'horizontal'),
       gap: strOf(values, 'gap', '3'),

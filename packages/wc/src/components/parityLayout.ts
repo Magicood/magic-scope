@@ -1,3 +1,4 @@
+import { computePullResistance, type PullRefreshState } from '@magic-scope/core';
 import { defineElement, hEl, MsElement } from '../base';
 
 export class MsTextElement extends MsElement {
@@ -105,17 +106,24 @@ export class MsLabelElement extends MsElement {
 }
 
 export class MsListElement extends MsElement {
-  static observedAttributes = ['items', 'ordered'];
+  static observedAttributes = ['items', 'ordered', 'swipeable'];
   protected render(): void {
     const items = this.json<string[]>('items', ['React 19', 'Vue 3', 'Web Components']);
     const ordered = this.bool('ordered');
+    const swipeable = this.bool('swipeable');
     const el = hEl(
       ordered ? 'ol' : 'ul',
       {
-        class: `ms-list ${ordered ? 'ms-list--ordered' : 'ms-list--unordered'} ms-list--spacing-sm`,
+        class: `ms-list ${ordered ? 'ms-list--ordered' : 'ms-list--unordered'} ms-list--spacing-sm${swipeable ? ' ms-list--custom-marker' : ''}`,
       },
       items.map((text) =>
-        hEl('li', { class: 'ms-list__item' }, [hEl('span', { class: 'ms-list__content' }, text)]),
+        hEl(
+          'li',
+          { class: 'ms-list__item' },
+          swipeable
+            ? [hEl('ms-swipe-action', { label: text })]
+            : [hEl('span', { class: 'ms-list__content' }, text)],
+        ),
       ),
     );
     this.replaceChildren(el);
@@ -248,22 +256,198 @@ export class MsAspectRatioElement extends MsElement {
 }
 
 export class MsScrollAreaElement extends MsElement {
+  static observedAttributes = ['refreshable', 'infinite', 'max-height'];
+  private _items = Array.from({ length: 8 }, (_, i) => `滚动内容条目 #${i + 1} · Aurora Craft`);
+  private _pullState: PullRefreshState = 'idle';
+  private _pullDist = 0;
+  private _startY: number | null = null;
+  private _loadingMore = false;
+  private _scrollTop = 0;
+  private _observer: IntersectionObserver | null = null;
+
+  override disconnectedCallback(): void {
+    this._observer?.disconnect();
+    this._observer = null;
+    super.disconnectedCallback();
+  }
+
+  private _refresh(): void {
+    if (this._pullState === 'refreshing') return;
+    this._pullState = 'refreshing';
+    this._pullDist = 44;
+    this.render();
+    setTimeout(() => {
+      this._items = [
+        `↻ 刷新同步 · ${new Date().toLocaleTimeString()}`,
+        ...this._items.slice(0, 15),
+      ];
+      this._pullState = 'idle';
+      this._pullDist = 0;
+      if (this.isConnected) this.render();
+    }, 340);
+  }
+
+  private _loadMore(): void {
+    if (this._loadingMore || this._items.length >= 18) return;
+    this._loadingMore = true;
+    const vp = this.querySelector<HTMLElement>('.ms-scroll-area__viewport');
+    if (vp) this._scrollTop = vp.scrollTop;
+    this.render();
+    setTimeout(() => {
+      const start = this._items.length + 1;
+      const next = Array.from(
+        { length: 4 },
+        (_, i) => `↓ 加载追加条目 #${start + i} · Aurora Craft`,
+      );
+      this._items = [...this._items, ...next].slice(0, 18);
+      this._loadingMore = false;
+      if (this.isConnected) this.render();
+    }, 320);
+  }
+
   protected render(): void {
-    this.replaceChildren(
-      hEl('div', { class: 'ms-scroll-area ms-scroll-area--vertical' }, [
-        hEl(
-          'div',
-          {
-            class: 'ms-scroll-area__viewport',
-            style:
-              'max-block-size:9rem;overflow-y:auto;padding:0.75rem;border:1px solid var(--ms-color-border);border-radius:10px',
-          },
-          Array.from({ length: 8 }, (_, i) =>
-            hEl('div', { style: 'padding:0.28rem 0' }, `滚动内容条目 #${i + 1} · Aurora Craft`),
-          ),
-        ),
-      ]),
+    this._observer?.disconnect();
+    this._observer = null;
+
+    const refreshable = this.bool('refreshable');
+    const infinite = this.bool('infinite');
+    const maxHeight = this.str('max-height', '11rem');
+    const hasMore = this._items.length < 18;
+
+    const indicator = hEl(
+      'div',
+      {
+        class: 'ms-scroll-area__pull-indicator',
+        style: `block-size:${this._pullDist}px;display:${this._pullDist > 0 ? 'flex' : 'none'}`,
+      },
+      this._pullState === 'refreshing' ? '◌ 正在同步…' : '↓ 继续下拉刷新',
     );
+
+    const contentKids: HTMLElement[] = this._items.map((line) =>
+      hEl('div', { class: 'ms-feed-item', style: 'margin-block-end:0.35rem' }, line),
+    );
+    const sentinel = hEl('div', { class: 'ms-scroll-area__sentinel', 'aria-hidden': 'true' });
+    if (infinite) {
+      contentKids.push(sentinel);
+      const footerKids: HTMLElement[] = [];
+      if (this._loadingMore) {
+        footerKids.push(hEl('span', {}, '◌ 正在加载更多…'));
+      } else if (hasMore) {
+        const moreBtn = hEl(
+          'button',
+          { type: 'button', class: 'ms-scroll-area__mini-btn' },
+          '↓ 加载更多',
+        );
+        moreBtn.addEventListener('click', () => this._loadMore());
+        footerKids.push(moreBtn);
+      } else {
+        footerKids.push(hEl('span', {}, '✓ 已加载全部内容'));
+      }
+      contentKids.push(hEl('div', { class: 'ms-scroll-area__load-footer' }, footerKids));
+    }
+
+    const viewport = hEl(
+      'div',
+      {
+        class: 'ms-scroll-area__viewport',
+        style: `max-block-size:${maxHeight};overflow-y:auto;padding:0.65rem`,
+      },
+      [hEl('div', { class: 'ms-scroll-area__content' }, contentKids)],
+    );
+
+    if (infinite) {
+      viewport.addEventListener('scroll', () => {
+        this._scrollTop = viewport.scrollTop;
+        if (viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight <= 52) {
+          this._loadMore();
+        }
+      });
+    }
+
+    const rootKids: HTMLElement[] = [];
+    if (refreshable) {
+      const refBtn = hEl(
+        'button',
+        {
+          type: 'button',
+          class: 'ms-scroll-area__mini-btn',
+          disabled: this._pullState === 'refreshing' ? '' : null,
+        },
+        this._pullState === 'refreshing' ? '刷新中…' : '↻ 刷新',
+      );
+      refBtn.addEventListener('click', () => this._refresh());
+      rootKids.push(
+        hEl('div', { class: 'ms-scroll-area__refresh-bar' }, [
+          hEl('span', {}, this._pullState === 'refreshing' ? '◌ 正在刷新…' : '向下拖拽即可刷新'),
+          refBtn,
+        ]),
+        indicator,
+      );
+
+      viewport.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 || this._pullState === 'refreshing' || viewport.scrollTop > 2) return;
+        this._startY = e.clientY;
+        try {
+          viewport.setPointerCapture(e.pointerId);
+        } catch {
+          /* noop */
+        }
+      });
+      viewport.addEventListener('pointermove', (e) => {
+        if (this._startY === null) return;
+        const delta = e.clientY - this._startY;
+        if (delta <= 0) {
+          this._pullDist = 0;
+          this._pullState = 'idle';
+          indicator.style.display = 'none';
+          return;
+        }
+        const p = computePullResistance(delta, 60, 108);
+        this._pullDist = p.distance;
+        this._pullState = p.state;
+        indicator.style.display = 'flex';
+        indicator.style.blockSize = `${p.distance}px`;
+        indicator.textContent = p.state === 'ready' ? '↑ 松开立即刷新' : '↓ 继续下拉刷新';
+      });
+      viewport.addEventListener('pointerup', (e) => {
+        try {
+          if (viewport.hasPointerCapture(e.pointerId)) viewport.releasePointerCapture(e.pointerId);
+        } catch {
+          /* noop */
+        }
+        if (this._startY === null) return;
+        this._startY = null;
+        if (this._pullState === 'ready') this._refresh();
+        else {
+          this._pullDist = 0;
+          this._pullState = 'idle';
+          indicator.style.display = 'none';
+        }
+      });
+    }
+    rootKids.push(viewport);
+
+    this.replaceChildren(
+      hEl(
+        'div',
+        {
+          class: `ms-scroll-area ms-scroll-area--vertical${refreshable ? ' ms-scroll-area--refreshable' : ''}`,
+          style: 'border:1px solid var(--ms-color-border);border-radius:var(--ms-radius-lg)',
+        },
+        rootKids,
+      ),
+    );
+    viewport.scrollTop = this._scrollTop;
+
+    if (infinite && hasMore && !this._loadingMore && typeof IntersectionObserver !== 'undefined') {
+      this._observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) this._loadMore();
+        },
+        { root: viewport, rootMargin: '56px' },
+      );
+      this._observer.observe(sentinel);
+    }
   }
 }
 

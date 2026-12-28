@@ -9,8 +9,10 @@ import {
 import {
   type CalendarEventItem,
   createFormDesignerStore,
+  createUploadQueueStore,
   DEFAULT_DESIGNER_FIELDS,
   exportFormJsonSchema,
+  type FormFieldKind,
   formatMinutesLabel,
   layoutDayEvents,
   planFileChunks,
@@ -276,6 +278,7 @@ export const FormDesigner = defineComponent({
   setup() {
     const store = createFormDesignerStore(DEFAULT_DESIGNER_FIELDS, 'Vue 3 表单设计器');
     const state = ref(store.getState());
+    const mode = ref<'design' | 'schema'>('design');
     const unsub = store.subscribe(() => {
       state.value = store.getState();
     });
@@ -283,26 +286,171 @@ export const FormDesigner = defineComponent({
     const schemaStr = computed(() =>
       JSON.stringify(exportFormJsonSchema(state.value.title, state.value.fields), null, 2),
     );
-    return () =>
-      h('section', { class: 'ms-form-designer' }, [
+    const palette: readonly { kind: FormFieldKind; label: string }[] = [
+      { kind: 'text', label: '单行文本' },
+      { kind: 'number', label: '数值输入' },
+      { kind: 'select', label: '下拉选择' },
+      { kind: 'checkbox', label: '勾选开关' },
+      { kind: 'textarea', label: '多行文本' },
+      { kind: 'date', label: '日期选择' },
+    ];
+    return () => {
+      const selected = state.value.fields.find((f) => f.id === state.value.selectedId) ?? null;
+      return h('section', { class: 'ms-form-designer' }, [
         h('div', { class: 'ms-form-designer__head' }, [
           h(
             'h3',
             { class: 'ms-browser-title' },
-            `Vue 3 表单设计器（${state.value.fields.length} 字段）`,
+            `${state.value.title}（${state.value.fields.length} 字段）`,
           ),
-          h(
-            'button',
-            {
-              type: 'button',
-              class: 'ms-form-designer__btn ms-form-designer__btn--primary',
-              onClick: () => store.addField('text'),
-            },
-            '+ 添加文本字段',
-          ),
+          h('div', { class: 'ms-form-designer__tabs' }, [
+            h(
+              'button',
+              {
+                type: 'button',
+                class: 'ms-form-designer__btn',
+                'data-active': mode.value === 'design' ? '' : undefined,
+                onClick: () => {
+                  mode.value = 'design';
+                },
+              },
+              '可视化编排',
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                class: 'ms-form-designer__btn',
+                'data-active': mode.value === 'schema' ? '' : undefined,
+                onClick: () => {
+                  mode.value = 'schema';
+                },
+              },
+              'JSON Schema',
+            ),
+          ]),
         ]),
-        h('pre', { class: 'ms-form-designer__schema' }, schemaStr.value),
+        mode.value === 'schema'
+          ? h('pre', { class: 'ms-form-designer__schema' }, schemaStr.value)
+          : h('div', { class: 'ms-form-designer__workspace' }, [
+              h('div', { class: 'ms-form-designer__panel' }, [
+                h('h4', { class: 'ms-form-designer__panel-title' }, '字段组件箱'),
+                ...palette.map((p) =>
+                  h(
+                    'button',
+                    {
+                      key: p.kind,
+                      type: 'button',
+                      class: 'ms-form-designer__palette-btn',
+                      onClick: () => store.addField(p.kind),
+                    },
+                    [h('span', null, p.label), h('span', null, '＋')],
+                  ),
+                ),
+              ]),
+              h('div', { class: 'ms-form-designer__panel' }, [
+                h('h4', { class: 'ms-form-designer__panel-title' }, '表单画布'),
+                ...state.value.fields.map((f) =>
+                  h(
+                    'div',
+                    {
+                      key: f.id,
+                      class: 'ms-form-designer__field',
+                      'data-selected': state.value.selectedId === f.id ? '' : undefined,
+                    },
+                    [
+                      h('div', { class: 'ms-form-designer__field-top' }, [
+                        h(
+                          'button',
+                          {
+                            type: 'button',
+                            class: 'ms-form-designer__select-btn',
+                            onClick: () => store.selectField(f.id),
+                          },
+                          `${f.label}${f.required ? ' *' : ''}`,
+                        ),
+                        h(
+                          'button',
+                          {
+                            type: 'button',
+                            class: 'ms-form-designer__btn',
+                            onClick: () => store.removeField(f.id),
+                          },
+                          '删除',
+                        ),
+                      ]),
+                      f.kind === 'select'
+                        ? h(
+                            'select',
+                            { class: 'ms-form-designer__select' },
+                            (f.options ?? ['选项一']).map((o) => h('option', { key: o }, o)),
+                          )
+                        : f.kind === 'textarea'
+                          ? h('textarea', {
+                              class: 'ms-form-designer__textarea',
+                              placeholder: f.placeholder,
+                            })
+                          : f.kind === 'checkbox'
+                            ? h('label', { class: 'ms-form-designer__check-row' }, [
+                                h('input', {
+                                  type: 'checkbox',
+                                  class: 'ms-form-designer__checkbox',
+                                }),
+                                f.label,
+                              ])
+                            : h('input', {
+                                type:
+                                  f.kind === 'number'
+                                    ? 'number'
+                                    : f.kind === 'date'
+                                      ? 'date'
+                                      : 'text',
+                                class: 'ms-form-designer__input',
+                                placeholder: f.placeholder,
+                              }),
+                    ],
+                  ),
+                ),
+              ]),
+              h('div', { class: 'ms-form-designer__panel' }, [
+                h('h4', { class: 'ms-form-designer__panel-title' }, '属性检查器'),
+                selected
+                  ? h('div', { style: { display: 'grid', gap: '0.5rem' } }, [
+                      h('input', {
+                        type: 'text',
+                        class: 'ms-form-designer__input',
+                        value: selected.label,
+                        onInput: (e: Event) =>
+                          store.updateField(selected.id, {
+                            label: (e.target as HTMLInputElement).value,
+                          }),
+                      }),
+                      h('label', { class: 'ms-form-designer__check-row' }, [
+                        h('input', {
+                          type: 'checkbox',
+                          class: 'ms-form-designer__checkbox',
+                          checked: Boolean(selected.required),
+                          onChange: (e: Event) =>
+                            store.updateField(selected.id, {
+                              required: (e.target as HTMLInputElement).checked,
+                            }),
+                        }),
+                        '设为必填项',
+                      ]),
+                    ])
+                  : h('p', { class: 'ms-browser-sub' }, '点击画布中任意字段编辑属性'),
+                h(
+                  'pre',
+                  {
+                    class: 'ms-form-designer__schema',
+                    style: { maxBlockSize: '11rem', overflow: 'auto' },
+                  },
+                  schemaStr.value,
+                ),
+              ]),
+            ]),
       ]);
+    };
   },
 });
 
@@ -312,25 +460,128 @@ export const FileUploadManager = defineComponent({
     chunkSize: { type: Number, default: 256 * 1024 },
   },
   setup(props) {
-    const info = ref('就绪：点击生成模拟切片规划');
+    const store = createUploadQueueStore();
+    const tasks = ref(store.getState().tasks);
+    const unsub = store.subscribe(() => {
+      tasks.value = [...store.getState().tasks];
+    });
+    onBeforeUnmount(unsub);
+
+    const runUpload = (name: string, size: number, instant = false) => {
+      const slices = planFileChunks(size, props.chunkSize);
+      const id = `vue-up-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`;
+      store.addTask({
+        id,
+        name,
+        size,
+        mimeType: 'application/octet-stream',
+        chunkSize: props.chunkSize,
+        totalChunks: slices.length,
+        uploadedChunks: [],
+        status: 'uploading',
+        progress: 0,
+        mode: 'local-sim',
+      });
+      if (instant) {
+        for (let i = 0; i < slices.length; i++) store.markChunkUploaded(id, i);
+        store.patchTask(id, { status: 'instant', progress: 100 });
+        return;
+      }
+      slices.forEach((_, idx) => {
+        setTimeout(
+          () => {
+            store.markChunkUploaded(id, idx);
+          },
+          (idx + 1) * 180,
+        );
+      });
+    };
+
     return () =>
       h('section', { class: 'ms-uploader' }, [
         h('div', { class: 'ms-uploader__head' }, [
-          h('h3', { class: 'ms-browser-title' }, 'Vue 3 分片上传队列适配器'),
-          h(
-            'button',
-            {
-              type: 'button',
-              class: 'ms-uploader__btn ms-uploader__btn--primary',
-              onClick: () => {
-                const chunks = planFileChunks(1536 * 1024, props.chunkSize);
-                info.value = `已将 1.5MB 文件切分为 ${chunks.length} 片，就绪对接 /api/ms/uploads/*`;
-              },
-            },
-            '演练 1.5MB 分片规划',
-          ),
+          h('h3', { class: 'ms-browser-title' }, 'Vue 3 分片秒传与分片上传队列适配器'),
+          h('span', { class: 'ms-uploader__status', 'data-online': '' }, '本地模拟队列就绪'),
         ]),
-        h('p', { class: 'ms-browser-sub' }, info.value),
+        h('div', { class: 'ms-uploader__dropzone' }, [
+          h(
+            'span',
+            { class: 'ms-browser-sub' },
+            '支持大文件分片上传、进度可视化与 SHA-256 秒传命中',
+          ),
+          h('div', { class: 'ms-uploader__actions' }, [
+            h('label', { class: 'ms-uploader__btn' }, [
+              '选择本地文件',
+              h('input', {
+                type: 'file',
+                class: 'ms-fs-explorer__hidden-input',
+                onChange: (e: Event) => {
+                  const f = (e.target as HTMLInputElement).files?.[0];
+                  if (f) runUpload(f.name, Math.max(f.size, 512 * 1024));
+                },
+              }),
+            ]),
+            h(
+              'button',
+              {
+                type: 'button',
+                class: 'ms-uploader__btn ms-uploader__btn--primary',
+                onClick: () =>
+                  runUpload(`release-bundle-${tasks.value.length + 1}.tar.gz`, 1536 * 1024),
+              },
+              '+ 模拟 1.5MB 分片上传',
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                class: 'ms-uploader__btn',
+                onClick: () => runUpload('aurora-tokens-v4.zip', 1024 * 1024, true),
+              },
+              '⚡ 演练 SHA-256 秒传',
+            ),
+          ]),
+        ]),
+        h(
+          'div',
+          { class: 'ms-uploader__list' },
+          tasks.value.length === 0
+            ? [h('p', { class: 'ms-browser-sub' }, '暂无任务，点击上方按钮体验分片上传或秒传命中')]
+            : tasks.value.map((t) =>
+                h('div', { key: t.id, class: 'ms-uploader__item' }, [
+                  h('div', { class: 'ms-uploader__item-top' }, [
+                    h('span', { class: 'ms-uploader__name' }, t.name),
+                    h(
+                      'span',
+                      {
+                        class: [
+                          'ms-uploader__badge',
+                          t.status === 'instant' && 'ms-uploader__badge--instant',
+                        ],
+                      },
+                      t.status === 'instant' ? '⚡ 秒传命中 100%' : `${t.progress}%`,
+                    ),
+                  ]),
+                  h(
+                    'span',
+                    { class: 'ms-uploader__meta' },
+                    `${(t.size / 1024).toFixed(0)} KB · ${t.uploadedChunks.length}/${t.totalChunks} 分片`,
+                  ),
+                  h(
+                    'div',
+                    { class: 'ms-uploader__chunks' },
+                    Array.from({ length: t.totalChunks }, (_, idx) =>
+                      h('span', {
+                        key: idx,
+                        class: 'ms-uploader__chunk',
+                        'data-done': t.uploadedChunks.includes(idx) ? '' : undefined,
+                        'data-instant': t.status === 'instant' ? '' : undefined,
+                      }),
+                    ),
+                  ),
+                ]),
+              ),
+        ),
       ]);
   },
 });

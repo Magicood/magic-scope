@@ -58,8 +58,8 @@
 
 .ms-scheduler__grid {
   display: grid;
-  grid-template-columns: 3.6rem repeat(5, minmax(11.5rem, 1fr));
-  min-inline-size: 62rem;
+  grid-template-columns: 3.6rem repeat(5, minmax(8.5rem, 1fr));
+  min-inline-size: 46rem;
 }
 
 .ms-scheduler__head-cell {

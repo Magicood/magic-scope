@@ -7,16 +7,21 @@
   /* 内容边界:承接任意 children,超长无空格长串也换行,不撑破组件 */
   max-inline-size: 100%;
   overflow-wrap: anywhere;
+  --ms-card-lift: 0px;
   transition:
     border-color var(--ms-dur-fast) var(--ms-ease-standard),
     background-color var(--ms-dur-fast) var(--ms-ease-standard),
     box-shadow var(--ms-dur-base) var(--ms-ease-standard),
-    transform var(--ms-dur-base) cubic-bezier(0.22, 1.2, 0.36, 1);
+    transform calc(380ms * var(--ms-motion-scale, 1)) cubic-bezier(0.22, 1.32, 0.36, 1);
 }
 
-/* —— 内置指针聚光灯 spotlight（零额外 DOM，纯 ::before 径向光晕） —— */
+/* —— 内置双层光学聚光灯 + 跟随指针高光棱边 spotlight（零额外 DOM） —— */
 .ms-card--spotlight {
   overflow: hidden;
+}
+.ms-card--spotlight > * {
+  position: relative;
+  z-index: 1;
 }
 .ms-card--spotlight::before {
   content: "";
@@ -26,31 +31,63 @@
   pointer-events: none;
   z-index: 0;
   background: radial-gradient(
-    260px circle at var(--ms-mx, 50%) var(--ms-my, 50%),
-    color-mix(in oklch, var(--ms-c-glow, var(--ms-color-primary)) 22%, transparent),
+    280px circle at var(--ms-mx, 50%) var(--ms-my, 50%),
+    color-mix(in oklch, var(--ms-c-glow, var(--ms-color-primary)) 28%, transparent),
     transparent 68%
   );
   opacity: 0;
   transition: opacity var(--ms-dur-base) var(--ms-ease-standard);
 }
+.ms-card--spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+  background: radial-gradient(
+    220px circle at var(--ms-mx, 50%) var(--ms-my, 50%),
+    color-mix(in oklch, var(--ms-c-glow, var(--ms-color-primary)) 78%, white),
+    transparent 65%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity var(--ms-dur-base) var(--ms-ease-standard);
+}
 @media (hover: hover) {
-  .ms-card--spotlight:hover::before {
-    opacity: calc(1 * var(--ms-fx-glow, 0.75));
+  .ms-card--spotlight:hover::before,
+  .ms-card--spotlight:hover::after {
+    opacity: calc(1 * var(--ms-fx-glow, 0.85));
   }
 }
-[data-ms-fx="off"] .ms-card--spotlight::before {
+[data-ms-fx="off"] .ms-card--spotlight::before,
+[data-ms-fx="off"] .ms-card--spotlight::after {
   display: none;
 }
 
-/* —— 内置 3D 光学微倾 tilt（JS 写入 --ms-tilt-x / --ms-tilt-y，受 motion 总闸调制） —— */
+/* —— 内置 3D 光学微倾 tilt（与 --ms-card-lift 协同合成，绝不被 interactive hover 覆盖） —— */
 .ms-card--tilt {
   will-change: transform;
-  transform: perspective(900px) rotateX(calc(var(--ms-tilt-x, 0deg) * var(--ms-motion-scale, 1)))
+  transform: perspective(920px) translateY(var(--ms-card-lift, 0px))
+    rotateX(calc(var(--ms-tilt-x, 0deg) * var(--ms-motion-scale, 1)))
     rotateY(calc(var(--ms-tilt-y, 0deg) * var(--ms-motion-scale, 1)));
 }
 @media (hover: hover) {
   .ms-card--tilt:hover {
-    border-color: color-mix(in oklch, var(--ms-c) 46%, var(--ms-color-border-strong));
+    border-color: color-mix(in oklch, var(--ms-c) 52%, var(--ms-color-border-strong));
+    transition:
+      border-color var(--ms-dur-fast) var(--ms-ease-standard),
+      background-color var(--ms-dur-fast) var(--ms-ease-standard),
+      box-shadow var(--ms-dur-base) var(--ms-ease-standard),
+      transform calc(65ms * var(--ms-motion-scale, 1)) linear;
   }
 }
 
@@ -109,13 +146,19 @@
 
 @media (hover: hover) {
   .ms-card--interactive:hover {
-    transform: translateY(calc(-2px * var(--ms-motion-scale, 1)));
-    border-color: color-mix(in oklch, var(--ms-c) 46%, var(--ms-color-border-strong));
+    --ms-card-lift: calc(-3px * var(--ms-motion-scale, 1));
+    transform: translateY(var(--ms-card-lift));
+    border-color: color-mix(in oklch, var(--ms-c) 48%, var(--ms-color-border-strong));
     box-shadow:
       inset 0 1px 0 var(--ms-specular),
       var(--ms-shadow-lg),
-      0 0 calc(22px * var(--ms-fx-glow, 0.6)) -8px
-      color-mix(in oklch, var(--ms-c-glow) 52%, transparent);
+      0 0 calc(26px * var(--ms-fx-glow, 0.65)) -6px
+      color-mix(in oklch, var(--ms-c-glow) 56%, transparent);
+  }
+  .ms-card--interactive.ms-card--tilt:hover {
+    transform: perspective(920px) translateY(var(--ms-card-lift))
+      rotateX(calc(var(--ms-tilt-x, 0deg) * var(--ms-motion-scale, 1)))
+      rotateY(calc(var(--ms-tilt-y, 0deg) * var(--ms-motion-scale, 1)));
   }
 
   .ms-card--interactive.ms-card--elevated:hover {

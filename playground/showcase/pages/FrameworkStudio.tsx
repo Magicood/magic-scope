@@ -393,10 +393,10 @@ export function FrameworkStudio() {
           <span className="sc-studio-hero__accent">跨框架原生呈现</span>
         </h1>
         <p className="sc-studio-hero__desc">
-          底层由 <code>@magic-scope/tokens</code>（12 套 OKLCH 主题）、
+          底层由 <code>@magic-scope/tokens</code>（28 套 OKLCH 主题）、
           <code>@magic-scope/styles</code>（共享级联层与极光材质）、
-          <code>@magic-scope/core</code>（14 大无头场景引擎）、
-          <code>@magic-scope/browser</code>（25 项前沿 Web API）、
+          <code>@magic-scope/core</code>（22 大无头场景引擎）、
+          <code>@magic-scope/browser</code>（28 项前沿 Web API）、
           <code>@magic-scope/server</code>（配套全栈后端）与 <code>@magic-scope/mcp</code>（独立 AI
           协议服务）统一驱动，上层原生对齐 <strong>React</strong>、<strong>Vue 3</strong> 与{' '}
           <strong>Web Components</strong>。

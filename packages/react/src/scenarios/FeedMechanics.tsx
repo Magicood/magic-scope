@@ -137,14 +137,29 @@ export function PullToRefresh({
         ref={bodyRef}
         className="ms-ptr__body"
         onPointerDown={(e) => {
-          if (e.button === 0) beginDrag(e.clientY, e.target);
+          if (e.button === 0) {
+            beginDrag(e.clientY, e.target);
+            if (activeRef.current) {
+              try {
+                e.currentTarget.setPointerCapture(e.pointerId);
+              } catch {
+                /* synthetic event */
+              }
+            }
+          }
         }}
         onPointerMove={(e) => moveDrag(e.clientY)}
-        onPointerUp={endDrag}
-        onPointerCancel={endDrag}
-        onPointerLeave={() => {
-          if (activeRef.current) endDrag();
+        onPointerUp={(e) => {
+          try {
+            if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+              e.currentTarget.releasePointerCapture(e.pointerId);
+            }
+          } catch {
+            /* noop */
+          }
+          endDrag();
         }}
+        onPointerCancel={endDrag}
         onTouchStart={(e) => {
           const t = e.touches[0];
           if (t) beginDrag(t.clientY, e.target);
@@ -172,6 +187,7 @@ export interface InfiniteScrollProps {
   readonly onLoadMore: () => Promise<void> | void;
   readonly itemCount?: number | undefined;
   readonly totalCount?: number | undefined;
+  readonly maxHeight?: string | undefined;
   readonly rootMargin?: string | undefined;
   readonly endText?: string | undefined;
   readonly loadingText?: string | undefined;
@@ -187,6 +203,7 @@ export function InfiniteScroll({
   onLoadMore,
   itemCount,
   totalCount,
+  maxHeight,
   rootMargin = '120px',
   endText = '已加载全部内容',
   loadingText = '正在加载下一批…',
@@ -194,22 +211,27 @@ export function InfiniteScroll({
   children,
   className,
 }: InfiniteScrollProps) {
+  const viewportRef = useRef<HTMLDivElement | null>(null);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const pendingRef = useRef(false);
+  const [internalLoading, setInternalLoading] = useState(false);
+  const isBusy = loading || internalLoading;
 
   const safeLoadMore = useCallback(async () => {
     if (!hasMore || loading || pendingRef.current) return;
     pendingRef.current = true;
+    setInternalLoading(true);
     try {
       await onLoadMore();
     } finally {
       pendingRef.current = false;
+      setInternalLoading(false);
     }
   }, [hasMore, loading, onLoadMore]);
 
   useEffect(() => {
     const node = sentinelRef.current;
-    if (!node || !hasMore || loading || error || typeof IntersectionObserver === 'undefined') {
+    if (!node || !hasMore || isBusy || error || typeof IntersectionObserver === 'undefined') {
       return;
     }
     const observer = new IntersectionObserver(
@@ -218,14 +240,22 @@ export function InfiniteScroll({
           void safeLoadMore();
         }
       },
-      { rootMargin },
+      { root: maxHeight ? viewportRef.current : null, rootMargin },
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, [error, hasMore, loading, rootMargin, safeLoadMore]);
+  }, [error, hasMore, isBusy, maxHeight, rootMargin, safeLoadMore]);
 
-  return (
-    <div className={cx('ms-inf', className)}>
+  const handleViewportScroll = () => {
+    const vp = viewportRef.current;
+    if (!vp || !hasMore || isBusy || error) return;
+    if (vp.scrollHeight - vp.scrollTop - vp.clientHeight <= 64) {
+      void safeLoadMore();
+    }
+  };
+
+  const inner = (
+    <>
       <div className="ms-inf__content">{children}</div>
       <div ref={sentinelRef} className="ms-inf__sentinel" aria-hidden="true" />
       <div className="ms-inf__footer" aria-live="polite">
@@ -236,7 +266,7 @@ export function InfiniteScroll({
               重新加载
             </button>
           </>
-        ) : loading ? (
+        ) : isBusy ? (
           <span>◌ {loadingText}</span>
         ) : hasMore ? (
           <button type="button" className="ms-inf__btn" onClick={() => void safeLoadMore()}>
@@ -253,6 +283,23 @@ export function InfiniteScroll({
           </span>
         ) : null}
       </div>
+    </>
+  );
+
+  return (
+    <div className={cx('ms-inf', maxHeight && 'ms-inf--framed', className)}>
+      {maxHeight ? (
+        <div
+          ref={viewportRef}
+          className="ms-inf__viewport"
+          style={{ maxBlockSize: maxHeight }}
+          onScroll={handleViewportScroll}
+        >
+          {inner}
+        </div>
+      ) : (
+        inner
+      )}
     </div>
   );
 }

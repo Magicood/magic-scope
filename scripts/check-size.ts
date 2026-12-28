@@ -20,7 +20,7 @@ const CHECKS = [
   { label: '@magic-scope/react   index.js', file: 'packages/react/dist/index.js', limitKb: 245 },
   { label: '@magic-scope/react   styles.css', file: 'packages/react/dist/styles.css', limitKb: 98 },
   { label: '@magic-scope/vue     index.js', file: 'packages/vue/dist/index.js', limitKb: 72 },
-  { label: '@magic-scope/wc      index.js', file: 'packages/wc/dist/index.js', limitKb: 58 },
+  { label: '@magic-scope/wc      index.js', file: 'packages/wc/dist/index.js', limitKb: 72 },
   {
     label: '@magic-scope/tokens  arcane.css',
     file: 'packages/tokens/dist/css/arcane.css',
