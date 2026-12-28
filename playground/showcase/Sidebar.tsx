@@ -64,6 +64,24 @@ export function Sidebar({ activeId, query }: SidebarProps) {
             <span>⚡ 全栈后端 & MCP</span>
             <span className="sc-fw-pill">SRV</span>
           </a>
+          <a
+            href="#/~theme"
+            className="sc-navlink sc-navlink--studio"
+            aria-current={activeId === '~theme' ? 'page' : undefined}
+            data-active={activeId === '~theme' ? '' : undefined}
+          >
+            <span>◐ 主题画廊</span>
+            <span className="sc-fw-pill">12</span>
+          </a>
+          <a
+            href="#/~events"
+            className="sc-navlink sc-navlink--studio"
+            aria-current={activeId === '~events' ? 'page' : undefined}
+            data-active={activeId === '~events' ? '' : undefined}
+          >
+            <span>◎ 通用事件速查</span>
+            <span className="sc-fw-pill">3F</span>
+          </a>
         </div>
       )}
       {CATEGORIES.map((cat) => {

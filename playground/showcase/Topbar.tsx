@@ -39,7 +39,7 @@ export interface TopbarProps {
   onOpenAi: () => void;
 }
 
-/** 极光工艺单行顶栏:品牌 + 主实验室导航 + 搜索/全局AI/⌘K + 明暗快切与外观参数浮层（严控单行不折行）。 */
+/** 极光工艺极简顶栏:品牌 + 4 项高频主入口 + 合一搜索/⌘K + 全局AI + 明暗快切与外观浮层（全视口零遮挡不溢出）。 */
 export function Topbar({ activeId, query, onQuery, onOpenCommand, onOpenAi }: TopbarProps) {
   const prefs = useThemePrefs();
   const [panelOpen, setPanelOpen] = useState(false);
@@ -55,6 +55,8 @@ export function Topbar({ activeId, query, onQuery, onOpenCommand, onOpenAi }: To
     window.addEventListener('mousedown', onDown);
     return () => window.removeEventListener('mousedown', onDown);
   }, [panelOpen]);
+
+  const nextScheme: Scheme = prefs.scheme === 'dark' ? 'light' : 'dark';
 
   return (
     <header className="sc-topbar">
@@ -83,27 +85,6 @@ export function Topbar({ activeId, query, onQuery, onOpenCommand, onOpenAi }: To
         </a>
         <a
           className="sc-topbar__pill"
-          href="#/~browser"
-          data-active={activeId === '~browser' ? '' : undefined}
-        >
-          浏览器
-        </a>
-        <a
-          className="sc-topbar__pill"
-          href="#/~scenarios"
-          data-active={activeId === '~scenarios' ? '' : undefined}
-        >
-          场景
-        </a>
-        <a
-          className="sc-topbar__pill"
-          href="#/~fullstack"
-          data-active={activeId === '~fullstack' ? '' : undefined}
-        >
-          全栈
-        </a>
-        <a
-          className="sc-topbar__pill"
           href="#/~theme"
           data-active={activeId === '~theme' ? '' : undefined}
         >
@@ -119,7 +100,7 @@ export function Topbar({ activeId, query, onQuery, onOpenCommand, onOpenAi }: To
       </nav>
 
       <div className="sc-topbar__right">
-        <label className="sc-search">
+        <div className="sc-search">
           <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
             <circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" strokeWidth="1.6" />
             <path
@@ -136,7 +117,15 @@ export function Topbar({ activeId, query, onQuery, onOpenCommand, onOpenAi }: To
             onChange={(e) => onQuery(e.target.value)}
             aria-label="搜索组件"
           />
-        </label>
+          <button
+            type="button"
+            className="sc-search__kbd"
+            onClick={onOpenCommand}
+            title="打开全局命令工作台 (⌘K)"
+          >
+            <kbd>⌘K</kbd>
+          </button>
+        </div>
 
         <button
           type="button"
@@ -150,22 +139,13 @@ export function Topbar({ activeId, query, onQuery, onOpenCommand, onOpenAi }: To
 
         <button
           type="button"
-          className="sc-cmd-trigger"
-          onClick={onOpenCommand}
-          title="打开全局命令工作台"
+          className="sc-theme-toggle"
+          onClick={() => withViewTransition(() => setPrefs({ scheme: nextScheme }))}
+          title={prefs.scheme === 'dark' ? '切换为亮色模式' : '切换为暗色模式'}
+          aria-label={prefs.scheme === 'dark' ? '切换为亮色模式' : '切换为暗色模式'}
         >
-          <kbd>⌘K</kbd>
+          {prefs.scheme === 'dark' ? '☀' : '☾'}
         </button>
-
-        <Segmented<Scheme>
-          label="配色"
-          value={prefs.scheme}
-          options={[
-            { value: 'dark', label: '暗' },
-            { value: 'light', label: '亮' },
-          ]}
-          onChange={(v) => withViewTransition(() => setPrefs({ scheme: v }))}
-        />
 
         <div className="sc-appearance" ref={popRef}>
           <button
@@ -178,6 +158,15 @@ export function Topbar({ activeId, query, onQuery, onOpenCommand, onOpenAi }: To
           </button>
           {panelOpen && (
             <div className="sc-appearance__pop" role="dialog" aria-label="全局外观调节">
+              <Segmented<Scheme>
+                label="配色"
+                value={prefs.scheme}
+                options={[
+                  { value: 'dark', label: '暗' },
+                  { value: 'light', label: '亮' },
+                ]}
+                onChange={(v) => withViewTransition(() => setPrefs({ scheme: v }))}
+              />
               <Segmented<Density>
                 label="密度"
                 value={prefs.density}

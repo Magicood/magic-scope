@@ -38,7 +38,7 @@
     var(--ms-color-bg);
 }
 
-/* —— 顶栏:极光工艺磨砂玻璃 + 底部微发丝线(单行不折行) —— */
+/* —— 顶栏:极光工艺磨砂玻璃 + 底部微发丝线(全视口自适应防遮挡) —— */
 .sc-topbar {
   position: sticky;
   inset-block-start: 0;
@@ -46,31 +46,23 @@
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.65rem;
   min-block-size: var(--sc-topbar-h);
   max-inline-size: 100%;
   padding-block: 0.42rem;
-  padding-inline: clamp(0.75rem, 1.8vw, 1.25rem);
+  padding-inline: clamp(0.75rem, 1.8vw, 1.35rem);
   border-block-end: 1px solid var(--ms-color-border);
   background: color-mix(in oklch, var(--ms-color-bg) 82%, transparent);
   backdrop-filter: blur(18px) saturate(160%);
   box-shadow: inset 0 -1px 0 var(--ms-specular-subtle);
-}
-@media (max-width: 920px) {
-  .sc-topbar {
-    flex-wrap: wrap;
-  }
-}
-@media (max-width: 1320px) {
-  .sc-topbar__tag {
-    display: none;
-  }
 }
 
 .sc-topbar__brand {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
+  flex: 0 0 auto;
+  white-space: nowrap;
   font-family: var(--ms-font-display);
   font-size: 1.05rem;
   text-decoration: none;
@@ -150,8 +142,33 @@
   align-items: center;
   gap: 0.45rem;
   margin-inline-start: auto;
-  flex: 0 1 auto;
-  min-inline-size: 0;
+  flex: 0 0 auto;
+}
+
+.sc-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  flex: 0 0 auto;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-color-surface-sunken, var(--ms-color-surface));
+  color: var(--ms-color-fg-muted);
+  font: inherit;
+  font-size: 0.92rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    border-color var(--ms-dur-fast) var(--ms-ease-standard),
+    color var(--ms-dur-fast) var(--ms-ease-standard),
+    background-color var(--ms-dur-fast) var(--ms-ease-standard);
+}
+.sc-theme-toggle:hover {
+  color: var(--ms-color-fg);
+  border-color: var(--ms-color-primary);
+  background: var(--ms-color-surface-raised);
 }
 
 .sc-cmd-trigger {
@@ -190,7 +207,10 @@
 .sc-appearance__pop {
   position: absolute;
   inset-block-start: calc(100% + 0.45rem);
+  inset-inline-start: auto;
   inset-inline-end: 0;
+  inline-size: max-content;
+  min-inline-size: 10.5rem;
   z-index: 40;
   display: grid;
   gap: 0.55rem;
@@ -208,8 +228,9 @@
   display: flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.26rem 0.55rem;
-  inline-size: clamp(110px, 11vw, 155px);
+  padding: 0.24rem 0.42rem 0.24rem 0.58rem;
+  inline-size: clamp(148px, 16vw, 200px);
+  flex: 0 0 auto;
   color: var(--ms-color-fg-muted);
   background: var(--ms-color-surface-sunken, var(--ms-color-surface));
   border: 1px solid var(--ms-color-border);
@@ -220,13 +241,71 @@
 .sc-search:focus-within {
   border-color: var(--ms-color-primary);
 }
+.sc-search svg {
+  flex: 0 0 auto;
+}
 .sc-search input {
   inline-size: 100%;
+  min-inline-size: 0;
   border: 0;
   background: transparent;
   color: var(--ms-color-fg);
   font: inherit;
   outline: none;
+}
+.sc-search__kbd {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ms-color-fg-subtle);
+  cursor: pointer;
+}
+.sc-search__kbd kbd {
+  padding: 0.08rem 0.34rem;
+  border-radius: var(--ms-radius-sm);
+  border: 1px solid var(--ms-color-border);
+  background: var(--ms-color-surface);
+  font-family: var(--ms-font-mono);
+  font-size: 0.66rem;
+  transition:
+    border-color var(--ms-dur-fast) var(--ms-ease-standard),
+    color var(--ms-dur-fast) var(--ms-ease-standard);
+}
+.sc-search__kbd:hover kbd {
+  color: var(--ms-color-fg);
+  border-color: var(--ms-color-primary);
+}
+
+@media (max-width: 1220px) {
+  .sc-topbar__tag {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .sc-topbar__nav {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .sc-topbar {
+    flex-wrap: wrap;
+    row-gap: 0.45rem;
+  }
+  .sc-topbar__right {
+    flex: 1 1 100%;
+    justify-content: space-between;
+  }
+  .sc-search {
+    flex: 1 1 auto;
+    inline-size: auto;
+  }
+  .sc-ai-trigger kbd,
+  .sc-search__kbd {
+    display: none;
+  }
 }
 
 .sc-topbar__controls {
