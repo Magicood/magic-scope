@@ -1,45 +1,40 @@
 # FOUNDATION.md — 组件库基础与路线图
 
-> 本文件是项目的「设计存档 + 落地规范」,由 Claude(claude.ai 会话)与 Magic 讨论后生成,供 **Claude Code 在新会话中读取并执行**。
-> 如果你是 Claude Code:先读本文件和 `CLAUDE.md`,再开始脚手架。先搭基础,不要急着实现业务组件。
+> 本文件是 `magic-scope` 的「设计存档 + 落地规范」，与 `DESIGN.md` 共同定义底层架构、组件收录流程与发布规范。
 
-> **命名(已定稿):** 仓库 `magic-scope` · npm scope `@magic-scope` · 发布包 `@magic-scope/tokens`、`@magic-scope/react`。本文档内不再有占位名,可直接执行。
+> **命名(已定稿):** 仓库 `magic-scope` · npm scope `@magic-scope` · 核心包 `@magic-scope/tokens`、`@magic-scope/core`、`@magic-scope/styles`、`@magic-scope/browser`、`@magic-scope/react`、`@magic-scope/vue`、`@magic-scope/wc`、`@magic-scope/server`、`@magic-scope/mcp`。
 
 ---
 
 ## 1. 这是什么
 
-一个**可发布到 npm、多框架、带溯源的 UI 组件库**,配套一条**自动化收录流水线**:
+一个**可发布到 npm、多框架、带溯源的全栈 UI 组件库与现代 Web 能力套件**,配套一条**自动化收录流水线**:
 
-- Magic 看到一个喜欢的 UI / 面板 → 把截图 / 描述 + 需求交给 Claude
-- Claude 实现该组件、写好溯源元数据、跑测试、提交并推送到仓库
+- 确定新组件/交互场景需求后，按统一设计契约完成多框架纯自研实现
+- 写好溯源元数据（`component.json`）、单测与多框架示例后提交并推送到仓库
 - 每个组件在库中是一条**带档案的条目**(来源、收录日期、原始需求、版本),可搜索、可追溯
 - **git 历史 + Changesets changelog = 「有迹可循」;`component.json` = 「可落库」**
 
 ### 收录流水线(目标形态)
 ```
-你:提供 UI + 需求
+提供 UI + 需求
    │
    ▼
-[ 自动化命令(Claude Code) ]
+[ 工程化脚手架与校验链路 ]
    · 脚手架(模板)            自动
-   · 实现组件                需 Claude
+   · 多框架纯自研实现        手工/编码实现
    · 写 component.json 元数据  自动
    · lint · test · changeset  自动
    │
    ▼
-你:review → 批准
+review → 批准
    │
    ▼
 git push → 仓库 (git = 溯源)   自动
    │
    ▼
-构建索引 → manifest / SQLite   自动
-   │
-   ▼
-AgentDeck / 文档站  浏览 · 搜索
+构建索引 → manifest / 文档站   自动
 ```
-**注意:「实现组件」每次需要 Claude 在回路里**;其余步骤自动。单组件 Magic 的耗时 = 几分钟输入 + 一次 review,不是 0。
 
 ---
 
@@ -89,7 +84,7 @@ magic-scope/
 ├── scripts/
 │   └── new-component.ts      # 生成器(脚手架 + 元数据模板)
 ├── docs/                     # VitePress
-├── CLAUDE.md
+├── DESIGN.md
 ├── FOUNDATION.md
 ├── pnpm-workspace.yaml
 ├── tsconfig.base.json
@@ -169,7 +164,6 @@ magic-scope/
 ---
 
 ## 7. 落地步骤(Phase 0)
-**纯命令的部分可直接跑;文件内容多的部分(各 `package.json`、schema、生成器、示例组件、VitePress 配置)由 Claude Code 按本文件生成。**
 
 ```bash
 # 0. 名字已定:仓库 magic-scope,npm scope @magic-scope(本机当前即在 magic-scope/ 内)
@@ -189,9 +183,8 @@ pnpm add -Dw typescript tsup tsx vitest @biomejs/biome @changesets/cli zod vitep
 # 4. 初始化工具
 pnpm exec biome init           # 生成 biome.json
 pnpm exec changeset init       # 生成 .changeset/(随后把 access 改为 "public")
-#  tsconfig.base.json 由 Claude Code 写(strict)
 
-# 5. 交给 Claude Code 按本文件搭建:
+# 5. 搭建基础包与工具链:
 #    packages/tokens、packages/react(含 Button 示例)、
 #    registry/(schema + build-index)、scripts/new-component.ts、docs/(VitePress)、
 #    各包 package.json(exports / files / publishConfig)、根 scripts
@@ -206,9 +199,9 @@ git add -A && git commit -m "chore: foundation skeleton"
 ---
 
 ## 8. 路线图
-- **Phase 0(已完成):** 仓库 + monorepo + `tokens` + `react`(26 组件)+ registry + 生成器 + VitePress + 发布链路;`build / registry / docs` 跑通,`0.1.0` 已首发 npm。
-- **Phase 1(现在):** 把「脚手架 → 实现 → 元数据 → test → changeset → commit → push → 建索引」包成一条 Claude Code 命令 / skill(收录流水线)。
-- **Phase 2:** Web Component 内核(`packages/core`)+ Vue 封装(`packages/vue`);docs 从 TSDoc / manifest 自动生成;SQLite 索引 + AgentDeck 前台;GitHub Actions CI(PR 校验 + 合并自动发布)。
+- **Phase 0(已完成):** 仓库 + monorepo + `tokens` + `react` + registry + 生成器 + VitePress + 发布链路;`build / registry / docs` 跑通,`0.1.0` 已首发 npm。
+- **Phase 1(已完成):** 完善收录流水线（脚手架 → 实现 → 元数据 → test → changeset → commit → push → 建索引）与 94 个核心组件全量铺齐。
+- **Phase 2(已完成):** 多框架内核（`packages/core` / `packages/styles` / `packages/vue` / `packages/wc`）、现代浏览器能力引擎（`packages/browser`）、配套全栈后端（`packages/server`）与独立 MCP 服务（`packages/mcp`）。
 
 ---
 
@@ -232,12 +225,3 @@ git add -A && git commit -m "chore: foundation skeleton"
 - **token 体系:** 底层「原始调色板」用魔法名(`arcane` / `ember` / `frost` / `void`),上层「语义层」用标准角色名(`primary` / `surface` / `danger`…)映射;CSS 变量前缀 `--ms-`。具体色值 / 数值见 [`DESIGN.md`](./DESIGN.md)(设计语言规范)。
 - **地基技术决策(2026-06-24 定稿):** 17 项已拍板,详见 [`DESIGN.md`](./DESIGN.md) 附录 A.1。要点:核心契约现在补齐常用角色一次定准(`overlay`/`selection`/`link`/`surfaceSunken`);主题引擎先寄居 `@magic-scope/tokens` 的 `./runtime`(Phase 2 迁 `core`);对比度 **WCAG AA + 派生器自愈**;色阶 50–950 全存;**OKLCH** 色彩 + `culori`(build-only),不引 PostCSS;`data-ms-*` 属性 + 8 层 cascade layers。
 - **范围与发布决策(2026-06-24 商定):** 浏览器**仅现代 evergreen**(放手用 OKLCH / 容器查询 / View Transitions / `@property`,降级只保功能);收录输入 = **截图 / 在线 URL / Figma**(Phase 1 据此:读图 + 抓网页 + Figma);溯源**受启发重做、原创优先**(`source.type` 默认 `inspired`/`original`,可公开);组件**按通用库系统化铺**(Input/Select/Checkbox → Card/Dialog/Tooltip…);多框架 **react 先深耕,vue/wc 留 Phase 2**;发布 **已于 2026-06 首发 `0.1.0`(public)**;`@magic-scope` scope **已注册**;远程 **已推 GitHub,CI 后置**;协作走**分支 + PR**,做一步提交一步。
-
----
-
-## 10. 在 Claude Code 中恢复
-1. 把本 `FOUNDATION.md` 与 `CLAUDE.md` 放入仓库根并提交。
-2. 新开 Claude Code 会话,工作目录指向仓库根。
-3. 首条指令示例:
-   > 读 `CLAUDE.md` 和 `FOUNDATION.md`,按 Phase 0 搭好基础脚手架;先不做业务组件,用一个 `Button` 当示例,把 `build` / `registry` / `docs` 跑通。
-4. 之后把「待定」里的想法逐条补充给它。

@@ -1,0 +1,10 @@
+magic-scope (@magic-scope/*)
+Copyright 2026 Magicood (https://github.com/Magicood/magic-scope)
+
+This product includes original multi-framework UI design system software,
+OKLCH theme derivation engine, CSS design tokens, headless state machines,
+Web Platform API adapters, companion server, and MCP server authored by Magicood.
+
+Per Section 4(d) of the Apache License, Version 2.0, any redistribution or
+derivative work must retain a readable copy of this NOTICE file and mark
+modified source files prominently.

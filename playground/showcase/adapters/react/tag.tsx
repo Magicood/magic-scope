@@ -12,7 +12,7 @@ function Playground({ values }: { values: ControlValues }) {
       variant={values.variant as TagVariant}
       size={values.size as TagSize}
       closable={values.closable as boolean}
-      checkable={values.checkable as boolean}
+      checkable={Boolean(values.checkable || values.selected)}
       selected={values.selected as boolean}
     >
       {values.children as string}

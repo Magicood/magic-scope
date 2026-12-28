@@ -14,7 +14,7 @@ const options = [
 ];
 
 function Playground({ values }: { values: ControlValues }) {
-  const [text, setText] = useState('');
+  const [text, setText] = useState('Arcane 紫');
   return (
     <AutoComplete
       value={text}

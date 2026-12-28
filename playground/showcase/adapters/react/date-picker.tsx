@@ -6,8 +6,11 @@ import type { ReactAdapter } from '../../core/types';
 import type { ControlValues } from '../../types';
 
 function Playground({ values }: { values: ControlValues }) {
-  const [value, setValue] = useState<Date | null>(null);
-  const [range, setRange] = useState<DateRange>({ start: null, end: null });
+  const [value, setValue] = useState<Date | null>(() => new Date(2026, 11, 28));
+  const [range, setRange] = useState<DateRange>(() => ({
+    start: new Date(2026, 11, 20),
+    end: new Date(2026, 11, 28),
+  }));
   const mode = (values.mode as 'single' | 'range') ?? 'single';
 
   return (

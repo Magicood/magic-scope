@@ -1,0 +1,12 @@
+node_modules
+.git
+.env
+.env.*
+deploy/.env.production
+.magic-scope-data
+.playwright-mcp
+coverage
+docs/.vitepress/cache
+docs/.vitepress/dist
+*.log
+.DS_Store

@@ -16,7 +16,7 @@ export default function Demo() {
     <Form
       form={form}
       onSubmit={(v) => setResult(`${v.name} <${v.email}>`)}
-      style={{ display: 'grid', gap: 'var(--ms-space-3, 0.75rem)', inlineSize: 'min(420px, 100%)' }}
+      style={{ display: 'grid', gap: 'var(--ms-space-3, 0.75rem)', inlineSize: 'min(560px, 100%)' }}
     >
       <Form.Field name="name" label="昵称">
         <Input placeholder="请输入昵称" />

@@ -14,8 +14,13 @@ const ROOT = join(import.meta.dirname, '..');
 // 阈值留余量给后续组件增长,仅拦截「误打包依赖 / CSS 失控」级别的暴涨(那会是 100KB+ 量级)。
 const CHECKS = [
   { label: '@magic-scope/tokens  index.js', file: 'packages/tokens/dist/index.js', limitKb: 3 },
-  { label: '@magic-scope/react   index.js', file: 'packages/react/dist/index.js', limitKb: 195 },
-  { label: '@magic-scope/react   styles.css', file: 'packages/react/dist/styles.css', limitKb: 70 },
+  { label: '@magic-scope/browser index.js', file: 'packages/browser/dist/index.js', limitKb: 24 },
+  { label: '@magic-scope/server  index.js', file: 'packages/server/dist/index.js', limitKb: 22 },
+  { label: '@magic-scope/mcp     index.js', file: 'packages/mcp/dist/index.js', limitKb: 30 },
+  { label: '@magic-scope/react   index.js', file: 'packages/react/dist/index.js', limitKb: 245 },
+  { label: '@magic-scope/react   styles.css', file: 'packages/react/dist/styles.css', limitKb: 98 },
+  { label: '@magic-scope/vue     index.js', file: 'packages/vue/dist/index.js', limitKb: 72 },
+  { label: '@magic-scope/wc      index.js', file: 'packages/wc/dist/index.js', limitKb: 58 },
   {
     label: '@magic-scope/tokens  arcane.css',
     file: 'packages/tokens/dist/css/arcane.css',

@@ -10,6 +10,7 @@ function Playground({ values }: { values: ControlValues }) {
   const trend = trendRaw === 'none' ? undefined : (trendRaw as StatisticTrend);
   return (
     <Statistic
+      key={String(values.animateOnMount)}
       title="本月营收"
       value={values.value as number}
       precision={values.precision as number}

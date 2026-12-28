@@ -1,15 +1,16 @@
 {
   "name": "@magic-scope/core",
-  "version": "0.0.0",
-  "private": true,
-  "description": "magic-scope 框架无关 headless 逻辑内核(状态机 / 键盘 / 焦点 / 受控,纯 TS,零框架依赖)",
+  "version": "0.1.0",
+  "description": "magic-scope 框架无关 headless 逻辑内核(状态机 / 键盘 / 焦点 / i18n / Reveal / Toast / DOM 原语,零框架依赖)",
   "type": "module",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "sideEffects": false,
   "keywords": [
     "headless",
     "state-machine",
     "framework-agnostic",
+    "i18n",
+    "a11y",
     "magic-scope"
   ],
   "files": [

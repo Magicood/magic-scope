@@ -1,0 +1,116 @@
+/* ImageCropper: Canvas 裁剪 / 旋转 / 翻转 / 滤镜与导出工作台 */
+
+.ms-cropper {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1.1rem;
+  border-radius: var(--ms-radius-xl, 16px);
+  background: var(--ms-surface-card, var(--ms-color-surface));
+  border: 1px solid var(--ms-border-subtle, var(--ms-color-border));
+  box-shadow: var(--ms-shadow-card, none);
+  min-inline-size: 0;
+}
+
+.ms-cropper__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.ms-cropper__group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.ms-cropper__btn {
+  padding: 0.38rem 0.68rem;
+  border-radius: var(--ms-radius-md, 10px);
+  border: 1px solid var(--ms-color-border);
+  background: var(--ms-color-surface);
+  color: var(--ms-color-fg);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.ms-cropper__btn[data-active],
+.ms-cropper__btn--primary {
+  background: var(--ms-color-primary);
+  border-color: var(--ms-color-primary);
+  color: var(--ms-color-on-primary, #ffffff);
+}
+
+.ms-cropper__workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+  gap: 0.9rem;
+  align-items: start;
+}
+
+@media (max-width: 760px) {
+  .ms-cropper__workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ms-cropper__stage {
+  position: relative;
+  border-radius: var(--ms-radius-md, 10px);
+  overflow: hidden;
+  border: 1px solid var(--ms-color-border);
+  background: #0a0a12;
+  aspect-ratio: 16 / 10;
+}
+
+.ms-cropper__source-img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ms-cropper__box {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  border: 2px solid var(--ms-color-primary);
+  box-shadow: 0 0 0 9999px rgb(0 0 0 / 0.45);
+  pointer-events: none;
+}
+
+.ms-cropper__side {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.85rem;
+  border-radius: var(--ms-radius-md, 10px);
+  border: 1px solid var(--ms-color-border);
+  background: color-mix(in oklab, var(--ms-color-bg) 55%, transparent);
+}
+
+.ms-cropper__slider-row {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.76rem;
+  color: var(--ms-color-fg-muted);
+}
+
+.ms-cropper__range {
+  inline-size: 100%;
+  accent-color: var(--ms-color-primary);
+  background: transparent;
+  border: 0;
+  font: inherit;
+  color: var(--ms-color-fg);
+}
+
+.ms-cropper__result {
+  inline-size: 100%;
+  max-block-size: 9.5rem;
+  object-fit: contain;
+  border-radius: var(--ms-radius-sm, 6px);
+  border: 1px solid var(--ms-color-border);
+  background: color-mix(in oklab, var(--ms-color-bg) 80%, transparent);
+}

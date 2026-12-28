@@ -6,15 +6,16 @@ import type { ReactAdapter } from '../../core/types';
 import type { ControlValues } from '../../types';
 
 function Playground({ values }: { values: ControlValues }) {
+  const muted = Boolean(values.muted);
   return (
     <Link
       href="#"
       underline={values.underline as LinkUnderline}
-      tone={values.tone as LinkTone}
+      tone={muted ? undefined : (values.tone as LinkTone)}
       size={values.size as LinkSize}
       glow={values.glow as LinkGlow}
       external={values.external as boolean}
-      muted={values.muted as boolean}
+      muted={muted}
       disabled={values.disabled as boolean}
     >
       {values.children as string}

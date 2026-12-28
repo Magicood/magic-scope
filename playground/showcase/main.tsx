@@ -1,12 +1,14 @@
 import { presetThemes, registerProperties, registerThemes } from '@magic-scope/tokens';
+import { registerAll } from '@magic-scope/wc';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import '../../packages/react/src/styles.css';
+import '../../packages/wc/src/styles.css';
 import { App } from './App';
 import { applyInitialPrefs } from './core/themeState';
 import './showcase.css';
 
-// 注册预设主题(供顶栏 / 预设画廊切换)与可补间 @property,再按持久化偏好落地(无闪烁恢复)。
+// 注册全部 Web Components 自定义元素、预设主题与可补间 @property，按持久化偏好无闪烁落地。
+registerAll();
 registerThemes(presetThemes);
 registerProperties();
 applyInitialPrefs();

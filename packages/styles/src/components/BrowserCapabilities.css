@@ -1,0 +1,535 @@
+/* ============================================================================
+ * Browser Capabilities —— 现代 Web Platform API 原生能力组件群样式
+ * 涵盖:CapabilityMatrix / PipWindow / EyeDropper / ScreenRecorder /
+ *      VoiceInput / FileSystemExplorer / WakeLock / NativeShare / TabSync
+ * ============================================================================ */
+
+/* —— 通用能力卡片骨架 —— */
+.ms-cap-matrix,
+.ms-pip,
+.ms-eyedropper,
+.ms-screen-recorder,
+.ms-voice-input,
+.ms-fs-explorer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ms-space-3);
+  inline-size: 100%;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  container-type: inline-size;
+  padding: var(--ms-space-4);
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-lg);
+  background: var(--ms-color-surface);
+  background-image: var(--ms-surface-sheen);
+  box-shadow:
+    inset 0 1px 0 var(--ms-specular),
+    var(--ms-shadow-sm);
+  color: var(--ms-color-fg);
+  font-family: var(--ms-font-sans);
+  box-sizing: border-box;
+}
+
+.ms-browser-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ms-space-2);
+  min-inline-size: 0;
+}
+
+.ms-browser-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ms-color-fg);
+}
+
+.ms-browser-sub {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ms-color-fg-muted);
+}
+
+.ms-browser-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.82rem;
+  border: 1px solid var(--ms-color-border-strong);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-color-surface-raised);
+  color: var(--ms-color-fg);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.25;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--ms-dur-fast) var(--ms-ease-standard),
+    border-color var(--ms-dur-fast) var(--ms-ease-standard),
+    color var(--ms-dur-fast) var(--ms-ease-standard),
+    box-shadow var(--ms-dur-fast) var(--ms-ease-standard);
+}
+.ms-browser-btn--primary {
+  border-color: var(--ms-color-primary);
+  background: var(--ms-color-primary);
+  color: var(--ms-color-on-primary);
+  box-shadow: inset 0 1px 0 var(--ms-specular-solid);
+}
+.ms-browser-btn--danger {
+  border-color: var(--ms-color-danger);
+  background: var(--ms-color-danger);
+  color: var(--ms-color-on-danger);
+}
+.ms-browser-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+.ms-browser-btn:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--ms-color-bg),
+    0 0 0 4px var(--ms-color-focus-ring);
+}
+@media (hover: hover) {
+  .ms-browser-btn:hover:not(:disabled) {
+    border-color: var(--ms-color-primary);
+  }
+  .ms-browser-btn--primary:hover:not(:disabled) {
+    background: var(--ms-color-primary-hover);
+  }
+}
+
+.ms-browser-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.34rem 0.72rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-full);
+  background: var(--ms-color-surface-raised);
+  color: var(--ms-color-fg);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.25;
+  cursor: pointer;
+  max-inline-size: 100%;
+  transition:
+    border-color var(--ms-dur-fast) var(--ms-ease-standard),
+    background-color var(--ms-dur-fast) var(--ms-ease-standard);
+}
+.ms-browser-pill[data-active] {
+  border-color: var(--ms-color-primary);
+  background: color-mix(in oklch, var(--ms-color-primary) 15%, var(--ms-color-surface));
+  color: var(--ms-color-fg);
+}
+.ms-browser-pill__dot {
+  flex: 0 0 auto;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: var(--ms-radius-full);
+  background: var(--ms-color-fg-subtle);
+}
+.ms-browser-pill[data-active] .ms-browser-pill__dot {
+  background: var(--ms-color-success);
+  box-shadow: 0 0 8px var(--ms-color-success);
+}
+.ms-browser-pill:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--ms-color-bg),
+    0 0 0 4px var(--ms-color-focus-ring);
+}
+@media (hover: hover) {
+  .ms-browser-pill:hover {
+    border-color: var(--ms-color-primary);
+  }
+}
+
+/* —— CapabilityMatrix:14 项现代 Web API 探测矩阵 —— */
+.ms-cap-matrix__stats {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--ms-font-mono);
+  font-size: 0.76rem;
+  color: var(--ms-color-fg-muted);
+}
+.ms-cap-matrix__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(15.5rem, 100%), 1fr));
+  gap: var(--ms-space-2);
+}
+.ms-cap-matrix__card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  min-inline-size: 0;
+  padding: 0.65rem 0.78rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-color-surface-sunken);
+}
+.ms-cap-matrix__card[data-supported] {
+  border-color: color-mix(in oklch, var(--ms-color-success) 38%, var(--ms-color-border));
+}
+.ms-cap-matrix__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+.ms-cap-matrix__name {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ms-color-fg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ms-cap-matrix__tag {
+  flex: 0 0 auto;
+  padding: 0.08rem 0.42rem;
+  border-radius: var(--ms-radius-full);
+  font-family: var(--ms-font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--ms-color-warning);
+  background: color-mix(in oklch, var(--ms-color-warning) 14%, transparent);
+}
+.ms-cap-matrix__card[data-supported] .ms-cap-matrix__tag {
+  color: var(--ms-color-success);
+  background: color-mix(in oklch, var(--ms-color-success) 14%, transparent);
+}
+.ms-cap-matrix__meta {
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: var(--ms-color-fg-muted);
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+/* —— PipWindow:原生 Document PiP + 页内浮动小窗兜底 —— */
+.ms-pip__inline {
+  padding: var(--ms-space-3);
+  border: 1px dashed var(--ms-color-border-strong);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-color-surface-sunken);
+}
+.ms-pip__floating {
+  position: fixed;
+  inset-block-end: 1.25rem;
+  inset-inline-end: 1.25rem;
+  z-index: 60;
+  inline-size: min(22rem, calc(100vw - 2rem));
+  border: 1px solid var(--ms-color-border-strong);
+  border-radius: var(--ms-radius-lg);
+  background: var(--ms-glass-surface);
+  backdrop-filter: var(--ms-glass-blur);
+  box-shadow:
+    inset 0 1px 0 var(--ms-specular),
+    var(--ms-shadow-floating);
+  overflow: hidden;
+}
+.ms-pip__floating-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-block-end: 1px solid var(--ms-color-border);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.ms-pip__floating-body {
+  padding: 0.85rem;
+}
+
+/* —— EyeDropper:屏幕取色器 + OKLCH 多空间转换 —— */
+.ms-eyedropper__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ms-space-3);
+}
+.ms-eyedropper__swatch {
+  flex: 0 0 auto;
+  inline-size: 3.25rem;
+  block-size: 3.25rem;
+  border-radius: var(--ms-radius-md);
+  border: 1px solid var(--ms-color-border-strong);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
+}
+.ms-eyedropper__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ms-space-2);
+}
+.ms-eyedropper__fallback {
+  inline-size: 2.2rem;
+  block-size: 2rem;
+  padding: 2px;
+  border: 1px solid var(--ms-color-border-strong);
+  border-radius: var(--ms-radius-sm);
+  background: var(--ms-color-surface-sunken);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.ms-eyedropper__spaces {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+  gap: var(--ms-space-2);
+}
+.ms-eyedropper__code {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.42rem 0.65rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-color-surface-sunken);
+  color: var(--ms-color-fg);
+  font: inherit;
+  font-family: var(--ms-font-mono);
+  font-size: 0.76rem;
+  cursor: pointer;
+  min-inline-size: 0;
+  text-align: start;
+}
+.ms-eyedropper__code span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .ms-eyedropper__code:hover {
+    border-color: var(--ms-color-primary);
+  }
+}
+.ms-eyedropper__history {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.ms-eyedropper__chip {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  padding: 0;
+  border: 1px solid var(--ms-color-border-strong);
+  border-radius: var(--ms-radius-full);
+  background: var(--ms-color-surface);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* —— ScreenRecorder:原生屏幕录制器 —— */
+.ms-screen-recorder__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ms-space-2);
+}
+.ms-screen-recorder__timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: var(--ms-radius-full);
+  background: var(--ms-color-surface-sunken);
+  border: 1px solid var(--ms-color-border);
+  font-family: var(--ms-font-mono);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+.ms-screen-recorder__rec {
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: var(--ms-radius-full);
+  background: var(--ms-color-fg-subtle);
+}
+.ms-screen-recorder__rec[data-recording] {
+  background: var(--ms-color-danger);
+  animation: ms-rec-blink 1s ease-in-out infinite;
+}
+@keyframes ms-rec-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+.ms-screen-recorder__video {
+  inline-size: 100%;
+  max-block-size: 16rem;
+  border-radius: var(--ms-radius-md);
+  border: 1px solid var(--ms-color-border);
+  background: #000;
+}
+
+/* —— VoiceInput:实时语音听写 + 波形动效 + 语音合成朗读 —— */
+.ms-voice-input__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ms-space-3);
+}
+.ms-voice-input__waves {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  block-size: 1.5rem;
+}
+.ms-voice-input__bar {
+  inline-size: 3px;
+  block-size: 35%;
+  border-radius: var(--ms-radius-full);
+  background: var(--ms-color-primary);
+  opacity: 0.45;
+  transition: block-size var(--ms-dur-fast) var(--ms-ease-standard);
+}
+.ms-voice-input[data-listening] .ms-voice-input__bar {
+  opacity: 1;
+  animation: ms-voice-wave 0.9s ease-in-out infinite alternate;
+}
+.ms-voice-input[data-listening] .ms-voice-input__bar:nth-child(2) {
+  animation-delay: 0.12s;
+}
+.ms-voice-input[data-listening] .ms-voice-input__bar:nth-child(3) {
+  animation-delay: 0.24s;
+}
+.ms-voice-input[data-listening] .ms-voice-input__bar:nth-child(4) {
+  animation-delay: 0.36s;
+}
+.ms-voice-input[data-listening] .ms-voice-input__bar:nth-child(5) {
+  animation-delay: 0.48s;
+}
+@keyframes ms-voice-wave {
+  from {
+    block-size: 24%;
+  }
+  to {
+    block-size: 100%;
+  }
+}
+.ms-voice-input__area {
+  inline-size: 100%;
+  min-block-size: 5.2rem;
+  padding: var(--ms-space-3);
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-color-surface-sunken);
+  color: var(--ms-color-fg);
+  font: inherit;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  resize: vertical;
+  box-sizing: border-box;
+}
+.ms-voice-input__interim {
+  font-size: 0.78rem;
+  color: var(--ms-color-primary);
+  font-style: italic;
+}
+
+/* —— FileSystemExplorer:本地目录读取 + 在线编辑回写 —— */
+.ms-fs-explorer__split {
+  display: grid;
+  grid-template-columns: minmax(11rem, 15rem) minmax(0, 1fr);
+  gap: var(--ms-space-3);
+  min-block-size: 14rem;
+}
+@container (max-inline-size: 36rem) {
+  .ms-fs-explorer__split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.ms-fs-explorer__tree {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-block-size: 18rem;
+  overflow-y: auto;
+  padding: var(--ms-space-2);
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-color-surface-sunken);
+}
+.ms-fs-explorer__node {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  inline-size: 100%;
+  padding: 0.34rem 0.5rem;
+  border: 0;
+  border-radius: var(--ms-radius-sm);
+  background: transparent;
+  color: var(--ms-color-fg-muted);
+  font: inherit;
+  font-size: 0.8rem;
+  text-align: start;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ms-fs-explorer__node[data-active] {
+  background: color-mix(in oklch, var(--ms-color-primary) 16%, transparent);
+  color: var(--ms-color-fg);
+}
+@media (hover: hover) {
+  .ms-fs-explorer__node:hover {
+    background: color-mix(in oklch, var(--ms-color-fg) 6%, transparent);
+    color: var(--ms-color-fg);
+  }
+}
+.ms-fs-explorer__editor-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ms-space-2);
+  min-inline-size: 0;
+}
+.ms-fs-explorer__editor {
+  inline-size: 100%;
+  min-block-size: 14rem;
+  padding: var(--ms-space-3);
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-color-surface-sunken);
+  color: var(--ms-color-fg);
+  font-family: var(--ms-font-mono);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  resize: vertical;
+  box-sizing: border-box;
+}
+.ms-fs-explorer__hidden-input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ms-screen-recorder__rec[data-recording],
+  .ms-voice-input[data-listening] .ms-voice-input__bar {
+    animation: none;
+  }
+}
+[data-ms-motion="off"] .ms-screen-recorder__rec[data-recording],
+[data-ms-motion="off"] .ms-voice-input[data-listening] .ms-voice-input__bar {
+  animation: none;
+}

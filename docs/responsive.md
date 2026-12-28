@@ -85,7 +85,7 @@ magic-scope 的设备适配是**一套代码 + 流式 token + 容器查询自适
 
 ## 多框架对等
 
-设备适配契约是**框架无关**的:断点 token、横向 token、`data-ms-*`、容器查询语义、pointer/hover 约定都是唯一真相源。当前以 **React** 为基准落地;后续接入的主流框架(Vue / Web Component 等)必须**同步对齐同一套适配语义**,不得各自写一套。见 `CLAUDE.md` 硬性约定 7 与 `FOUNDATION.md` Phase 2。
+设备适配契约是**框架无关**的:断点 token、横向 token、`data-ms-*`、容器查询语义、pointer/hover 约定都是唯一真相源。React、Vue 3 与 Web Components 必须**同步对齐同一套适配语义**,不得各自写一套。见 `DESIGN.md` 与 `FOUNDATION.md` Phase 2。
 
 ## 如何验证
 

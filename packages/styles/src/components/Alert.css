@@ -1,0 +1,173 @@
+/* —— Alert 基座:variant → tone 槽位驱动(只读 --ms-c / --ms-c-soft / --ms-c-glow,零硬编码配色) —— */
+.ms-alert {
+  /* 进场位移量,乘 --ms-motion-scale → off/reduced-motion 归零(只剩 opacity) */
+  --ms-alert-enter-y: 6px;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ms-space-3);
+  max-inline-size: 100%;
+  border: 1px solid color-mix(in oklch, var(--ms-c) 24%, var(--ms-color-border));
+  border-radius: var(--ms-radius-lg);
+  border-inline-start: 3px solid var(--ms-c);
+  padding: var(--ms-space-4);
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in oklch, var(--ms-c) 14%, var(--ms-color-surface)),
+    color-mix(in oklch, var(--ms-c) 5%, var(--ms-color-surface))
+  );
+  background-color: color-mix(in oklch, var(--ms-c) 10%, var(--ms-color-surface));
+  color: var(--ms-color-fg);
+  font-family: var(--ms-font-sans);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  box-shadow:
+    inset 0 1px 0 var(--ms-specular-subtle),
+    var(--ms-shadow-xs);
+  transition:
+    background-color var(--ms-dur-fast) var(--ms-ease-standard),
+    border-color var(--ms-dur-fast) var(--ms-ease-standard),
+    box-shadow var(--ms-dur-base) var(--ms-ease-standard),
+    transform var(--ms-dur-fast) var(--ms-ease-emphasized);
+}
+
+@media (hover: hover) {
+  .ms-alert:hover {
+    transform: translateY(calc(-1px * var(--ms-motion-scale, 1)));
+    box-shadow:
+      inset 1px 0 0 0 color-mix(in oklch, var(--ms-c) 45%, transparent),
+      0 0 calc(8px * var(--ms-fx-glow, 1)) -8px var(--ms-c-glow);
+  }
+}
+
+/* —— 进场:首帧淡入 + 轻微上移(@starting-style),不支持的浏览器直接以终态出现 —— */
+@starting-style {
+  .ms-alert {
+    opacity: 0;
+    transform: translateY(calc(var(--ms-alert-enter-y) * var(--ms-motion-scale, 1)));
+  }
+}
+
+/* —— 图标列 —— */
+.ms-alert__icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.25rem;
+  block-size: 1.5rem;
+  color: var(--ms-c);
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+/* —— 正文区:可收缩以让超长内容截断而非撑破 —— */
+.ms-alert__body {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.ms-alert__title {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ms-color-fg);
+  overflow-wrap: anywhere;
+}
+
+.ms-alert__description {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+/* 标题与描述同时存在时,描述次级化并留间距 */
+.ms-alert__title + .ms-alert__description {
+  margin-block-start: var(--ms-space-1);
+  color: var(--ms-color-fg-muted);
+  font-size: 0.875rem;
+}
+
+/* —— 行动区 —— */
+.ms-alert__action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ms-space-2);
+  margin-block-start: var(--ms-space-3);
+}
+
+/* —— 关闭按钮 —— */
+.ms-alert__close {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  margin-block-start: calc(-1 * var(--ms-space-1));
+  margin-inline-end: calc(-1 * var(--ms-space-1));
+  padding: 0;
+  border: none;
+  border-radius: var(--ms-radius-full);
+  background: transparent;
+  color: var(--ms-color-fg-muted);
+  font: inherit;
+  font-size: 1.125rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    color var(--ms-dur-fast) var(--ms-ease-standard),
+    background-color var(--ms-dur-fast) var(--ms-ease-standard),
+    transform var(--ms-dur-fast) var(--ms-ease-emphasized);
+}
+@media (hover: hover) {
+  .ms-alert__close:hover {
+    color: var(--ms-c);
+    background-color: var(--ms-c-soft);
+  }
+}
+.ms-alert__close:active {
+  transform: scale(calc(1 - 0.08 * var(--ms-motion-scale, 1)));
+}
+.ms-alert__close:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--ms-color-bg),
+    0 0 0 4px var(--ms-color-focus-ring);
+}
+
+/* —— 触控指针:关闭按钮命中区扩到目标尺寸 —— */
+@media (pointer: coarse) {
+  .ms-alert__close {
+    position: relative;
+  }
+  .ms-alert__close::before {
+    content: "";
+    position: absolute;
+    inset: 50%;
+    inline-size: max(100%, var(--ms-target-min));
+    block-size: max(100%, var(--ms-target-min));
+    translate: -50% -50%;
+  }
+}
+
+/* —— 发光总闸:data-ms-fx="off" 时清掉所有发光 —— */
+[data-ms-fx="off"] .ms-alert {
+  box-shadow: inset 1px 0 0 0 color-mix(in oklch, var(--ms-c) 30%, transparent);
+}
+/* fx 关断时 hover 仍加深起始色条(可见绘制):进守卫,触屏不粘滞 */
+@media (hover: hover) {
+  [data-ms-fx="off"] .ms-alert:hover {
+    box-shadow: inset 1px 0 0 0 color-mix(in oklch, var(--ms-c) 45%, transparent);
+  }
+}
+
+/* —— 动效降级:位移归零,只保留无害的过渡 —— */
+@media (prefers-reduced-motion: reduce) {
+  .ms-alert {
+    transition-duration: 0.01ms;
+  }
+}
+[data-ms-motion="off"] .ms-alert {
+  transition-duration: 0.01ms;
+}

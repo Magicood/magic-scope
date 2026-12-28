@@ -20,7 +20,7 @@ export default function Demo() {
 
   return (
     <div
-      style={{ display: 'grid', gap: 'var(--ms-space-4, 1rem)', inlineSize: 'min(480px, 100%)' }}
+      style={{ display: 'grid', gap: 'var(--ms-space-4, 1rem)', inlineSize: 'min(600px, 100%)' }}
     >
       <div style={{ display: 'flex', gap: 'var(--ms-space-2, 0.5rem)' }}>
         {(['vertical', 'horizontal', 'inline'] as Layout[]).map((l) => (

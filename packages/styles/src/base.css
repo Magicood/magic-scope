@@ -1,0 +1,16 @@
+/* magic-scope 共享基础样式层(不含组件样式,供按需引入或自定义组件复用) */
+@layer ms.reset,
+  ms.tokens,
+  ms.theme,
+  ms.density,
+  ms.motion,
+  ms.components,
+  ms.utilities,
+  ms.overrides;
+
+@import "./device.css";
+@import "./surface.css";
+@import "./tone.css";
+@import "./effects.css" layer(ms.motion);
+@import "./reveal.css" layer(ms.motion);
+@import "./typography.css";

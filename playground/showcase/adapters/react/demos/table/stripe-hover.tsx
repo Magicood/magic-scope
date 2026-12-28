@@ -19,7 +19,7 @@ export default function Demo() {
       data={data}
       stripe
       hoverable
-      style={{ inlineSize: 'min(420px, 100%)' }}
+      style={{ inlineSize: 'min(640px, 100%)' }}
     />
   );
 }

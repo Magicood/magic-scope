@@ -15,14 +15,16 @@ const DEMO_SRC = 'https://i.pravatar.cc/120?img=13';
 
 function Playground({ values }: { values: ControlValues }) {
   const status = values.status as AvatarStatus | 'none';
+  const statusPulse = Boolean(values.statusPulse);
+  const resolvedStatus = status === 'none' ? (statusPulse ? 'online' : undefined) : status;
   return (
     <Avatar
       size={values.size as AvatarSize}
       shape={values.shape as AvatarShape}
       tone={values.tone as AvatarTone}
       glow={values.glow as AvatarGlow}
-      status={status === 'none' ? undefined : status}
-      statusPulse={values.statusPulse as boolean}
+      status={resolvedStatus}
+      statusPulse={statusPulse}
       ring={values.ring as boolean}
       bordered={values.bordered as boolean}
       name={values.name as string}

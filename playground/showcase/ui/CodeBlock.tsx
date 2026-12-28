@@ -1,28 +1,58 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FrameworkId } from '../core/types';
 
-const FRAMEWORKS: { id: FrameworkId; label: string }[] = [
+export type CodeTabId = FrameworkId | 'headless' | 'server';
+
+const CODE_TABS: { id: CodeTabId; label: string }[] = [
   { id: 'react', label: 'React' },
-  { id: 'vue', label: 'Vue' },
-  { id: 'angular', label: 'Angular' },
+  { id: 'vue', label: 'Vue 3' },
+  { id: 'wc', label: 'Web Components' },
+  { id: 'headless', label: '纯 JS / 内核' },
+  { id: 'server', label: 'Node 后端 / MCP' },
 ];
 
 /**
- * 代码块：默认收起、点击展开;顶部按框架(React/Vue/Angular)切换源码,
- * 现仅 react 有源,vue/angular 显示「待」占位(多框架预留)。
+ * 代码块：支持 React / Vue 3 / Web Components / 纯 JS 内核 / Node 后端多端源码切换、
+ * 外部页面级框架联动同步（不锁死单块自由切换）与一键复制。
  */
 export function CodeBlock({
   sources,
+  preferredFramework,
   defaultOpen = false,
 }: {
-  sources: Partial<Record<FrameworkId, string>>;
+  sources: Partial<Record<CodeTabId, string>>;
+  preferredFramework?: CodeTabId;
   defaultOpen?: boolean;
 }) {
-  const firstAvailable = FRAMEWORKS.find((f) => sources[f.id])?.id ?? 'react';
-  const [active, setActive] = useState<FrameworkId>(firstAvailable);
+  const firstAvailable = CODE_TABS.find((f) => sources[f.id])?.id ?? 'react';
+  const [active, setActive] = useState<CodeTabId>(
+    preferredFramework && sources[preferredFramework] ? preferredFramework : firstAvailable,
+  );
   const [open, setOpen] = useState(defaultOpen);
   const [copied, setCopied] = useState(false);
+  const prevPreferredRef = useRef<CodeTabId | undefined>(preferredFramework);
+
+  // 仅当外部页面级 preferredFramework 真正发生变化时，才联动同步本块选中标签；
+  // 避免用户点击本代码块内部 tab 时被旧的 preferredFramework 弹回。
+  useEffect(() => {
+    if (preferredFramework !== prevPreferredRef.current) {
+      prevPreferredRef.current = preferredFramework;
+      if (preferredFramework && sources[preferredFramework]) {
+        setActive(preferredFramework);
+      }
+    }
+  }, [preferredFramework, sources]);
+
+  // 当前激活 tab 在新 sources 中不存在时，回退至首个可用 tab。
+  useEffect(() => {
+    if (!sources[active]) {
+      setActive(firstAvailable);
+    }
+  }, [active, firstAvailable, sources]);
+
   const code = (sources[active] ?? '').trim();
+  const visibleTabs = CODE_TABS.filter((f) => Boolean(sources[f.id]));
+  const tabsToShow = visibleTabs.length > 0 ? visibleTabs : CODE_TABS.slice(0, 3);
 
   const copy = async () => {
     try {
@@ -30,7 +60,7 @@ export function CodeBlock({
       setCopied(true);
       setTimeout(() => setCopied(false), 1200);
     } catch {
-      // 忽略剪贴板失败（无权限等）
+      // 忽略剪贴板权限拒绝
     }
   };
 
@@ -38,7 +68,7 @@ export function CodeBlock({
     <div className="sc-codeblock" data-open={open ? '' : undefined}>
       <div className="sc-codeblock__bar">
         <div className="sc-codeblock__tabs">
-          {FRAMEWORKS.map((f) => {
+          {tabsToShow.map((f) => {
             const has = Boolean(sources[f.id]);
             return (
               <button
@@ -47,11 +77,9 @@ export function CodeBlock({
                 className="sc-codetab"
                 data-active={active === f.id ? '' : undefined}
                 disabled={!has}
-                title={has ? undefined : '敬请期待'}
                 onClick={() => has && setActive(f.id)}
               >
                 {f.label}
-                {!has && <span className="sc-codetab__soon">待</span>}
               </button>
             );
           })}

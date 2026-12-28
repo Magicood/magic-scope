@@ -1,0 +1,196 @@
+/* ============================================================================
+ * RichTextComposer —— 结构化块级富文本与 Markdown 混合编辑器样式
+ * ============================================================================ */
+
+.ms-editor {
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  container-type: inline-size;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-lg);
+  background: var(--ms-color-surface);
+  box-shadow:
+    inset 0 1px 0 var(--ms-specular),
+    var(--ms-shadow-sm);
+  color: var(--ms-color-fg);
+  font-family: var(--ms-font-sans);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.ms-editor__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ms-space-2);
+  padding: 0.55rem var(--ms-space-3);
+  border-block-end: 1px solid var(--ms-color-border);
+  background: var(--ms-color-surface-raised);
+}
+
+.ms-editor__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.ms-editor__btn {
+  padding: 0.26rem 0.55rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-sm);
+  background: var(--ms-color-surface);
+  color: var(--ms-color-fg-muted);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ms-editor__btn[data-active] {
+  border-color: var(--ms-color-primary);
+  background: color-mix(in oklch, var(--ms-color-primary) 16%, var(--ms-color-surface));
+  color: var(--ms-color-fg);
+}
+.ms-editor__btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+@media (hover: hover) {
+  .ms-editor__btn:hover:not(:disabled) {
+    color: var(--ms-color-fg);
+    border-color: var(--ms-color-border-strong);
+  }
+}
+
+.ms-editor__canvas {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: var(--ms-space-4);
+  min-block-size: 16rem;
+}
+
+.ms-editor__block {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.38rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--ms-radius-md);
+  transition: border-color var(--ms-dur-fast) var(--ms-ease-standard);
+}
+.ms-editor__block[data-active] {
+  border-color: color-mix(in oklch, var(--ms-color-primary) 42%, var(--ms-color-border));
+  background: color-mix(in oklch, var(--ms-color-primary) 5%, transparent);
+}
+.ms-editor__block--quote {
+  border-inline-start: 3px solid var(--ms-color-primary);
+  background: color-mix(in oklch, var(--ms-color-fg) 3%, transparent);
+}
+.ms-editor__block--callout {
+  border: 1px solid color-mix(in oklch, var(--ms-color-info) 38%, var(--ms-color-border));
+  background: color-mix(in oklch, var(--ms-color-info) 10%, var(--ms-color-surface));
+}
+.ms-editor__block--code {
+  background: var(--ms-color-surface-sunken);
+  border-color: var(--ms-color-border);
+}
+
+.ms-editor__type-select {
+  padding: 0.22rem 0.38rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-sm);
+  background: var(--ms-color-surface-sunken);
+  color: var(--ms-color-fg-muted);
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.ms-editor__input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: 0.24rem 0.35rem;
+  border: 0;
+  background: transparent;
+  color: var(--ms-color-fg);
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  outline: none;
+  resize: none;
+  box-sizing: border-box;
+}
+.ms-editor__block--heading1 .ms-editor__input {
+  font-family: var(--ms-font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+.ms-editor__block--heading2 .ms-editor__input {
+  font-family: var(--ms-font-display);
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+.ms-editor__block--code .ms-editor__input {
+  font-family: var(--ms-font-mono);
+  font-size: 0.8rem;
+}
+
+.ms-editor__todo-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-inline-size: 0;
+}
+.ms-editor__check {
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin: 0;
+  border: 1px solid var(--ms-color-border-strong);
+  background: var(--ms-color-surface);
+  color: var(--ms-color-primary);
+  font: inherit;
+  accent-color: var(--ms-color-primary);
+  cursor: pointer;
+}
+.ms-editor__hr {
+  inline-size: 100%;
+  block-size: 1px;
+  border: 0;
+  background: var(--ms-color-border-strong);
+  margin: 0.65rem 0;
+}
+
+.ms-editor__md {
+  inline-size: 100%;
+  min-block-size: 16rem;
+  padding: var(--ms-space-4);
+  border: 0;
+  background: var(--ms-color-surface-sunken);
+  color: var(--ms-color-fg);
+  font-family: var(--ms-font-mono);
+  font-size: 0.82rem;
+  line-height: 1.6;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.ms-editor__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ms-space-2);
+  padding: 0.48rem var(--ms-space-3);
+  border-block-start: 1px solid var(--ms-color-border);
+  background: var(--ms-color-surface-sunken);
+  font-family: var(--ms-font-mono);
+  font-size: 0.72rem;
+  color: var(--ms-color-fg-muted);
+}

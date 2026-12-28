@@ -1,0 +1,244 @@
+/* ============================================================================
+ * DataGrid —— 万级虚拟滚动企业数据网格样式
+ * ============================================================================ */
+
+.ms-datagrid {
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  container-type: inline-size;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-lg);
+  background: var(--ms-color-surface);
+  box-shadow:
+    inset 0 1px 0 var(--ms-specular),
+    var(--ms-shadow-sm);
+  color: var(--ms-color-fg);
+  font-family: var(--ms-font-sans);
+  font-size: 0.84rem;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.ms-datagrid__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ms-space-2);
+  padding: var(--ms-space-3);
+  border-block-end: 1px solid var(--ms-color-border);
+  background: var(--ms-color-surface-raised);
+}
+
+.ms-datagrid__search {
+  flex: 1 1 12rem;
+  max-inline-size: 20rem;
+  padding: 0.38rem 0.65rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-color-surface-sunken);
+  color: var(--ms-color-fg);
+  font: inherit;
+  font-size: 0.82rem;
+  box-sizing: border-box;
+}
+.ms-datagrid__search:focus-visible {
+  outline: none;
+  border-color: var(--ms-color-primary);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--ms-color-focus-ring) 32%, transparent);
+}
+
+.ms-datagrid__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ms-space-2);
+}
+
+.ms-datagrid__meta {
+  font-family: var(--ms-font-mono);
+  font-size: 0.75rem;
+  color: var(--ms-color-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ms-datagrid__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--ms-color-border-strong);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-color-surface);
+  color: var(--ms-color-fg);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ms-datagrid__btn:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--ms-color-bg),
+    0 0 0 4px var(--ms-color-focus-ring);
+}
+@media (hover: hover) {
+  .ms-datagrid__btn:hover {
+    border-color: var(--ms-color-primary);
+    color: var(--ms-color-primary);
+  }
+}
+
+.ms-datagrid__viewport {
+  position: relative;
+  overflow: auto;
+  inline-size: 100%;
+  overscroll-behavior: contain;
+}
+
+.ms-datagrid__head {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 4;
+  display: flex;
+  min-inline-size: max-content;
+  border-block-end: 1px solid var(--ms-color-border-strong);
+  background: var(--ms-color-surface-raised);
+}
+
+.ms-datagrid__th {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  padding: 0.55rem 0.7rem;
+  border-inline-end: 1px solid var(--ms-color-border);
+  font-weight: 600;
+  font-size: 0.78rem;
+  color: var(--ms-color-fg);
+  user-select: none;
+  box-sizing: border-box;
+}
+.ms-datagrid__th--pinned {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 5;
+  background: var(--ms-color-surface-raised);
+  box-shadow: 4px 0 10px -6px rgb(0 0 0 / 0.35);
+}
+
+.ms-datagrid__sort-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: start;
+}
+
+.ms-datagrid__resizer {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: 6px;
+  cursor: col-resize;
+  touch-action: none;
+}
+@media (hover: hover) {
+  .ms-datagrid__resizer:hover {
+    background: var(--ms-color-primary);
+  }
+}
+
+.ms-datagrid__body {
+  position: relative;
+  min-inline-size: max-content;
+}
+
+.ms-datagrid__row {
+  display: flex;
+  align-items: stretch;
+  border-block-end: 1px solid var(--ms-color-border);
+  background: var(--ms-color-surface);
+  box-sizing: border-box;
+}
+.ms-datagrid__row[data-selected] {
+  background: color-mix(in oklch, var(--ms-color-primary) 10%, var(--ms-color-surface));
+}
+@media (hover: hover) {
+  .ms-datagrid__row:hover {
+    background: var(--ms-color-surface-raised);
+  }
+}
+
+.ms-datagrid__cell {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  padding: 0 0.7rem;
+  border-inline-end: 1px solid color-mix(in oklch, var(--ms-color-border) 60%, transparent);
+  color: var(--ms-color-fg-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+.ms-datagrid__cell--pinned {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 2;
+  background: inherit;
+  color: var(--ms-color-fg);
+  font-weight: 500;
+  box-shadow: 4px 0 10px -6px rgb(0 0 0 / 0.25);
+}
+.ms-datagrid__cell--check {
+  justify-content: center;
+  inline-size: 42px;
+}
+
+.ms-datagrid__checkbox {
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin: 0;
+  border: 1px solid var(--ms-color-border-strong);
+  background: var(--ms-color-surface);
+  color: var(--ms-color-primary);
+  font: inherit;
+  accent-color: var(--ms-color-primary);
+  cursor: pointer;
+}
+
+.ms-datagrid__edit-input {
+  inline-size: 100%;
+  padding: 0.2rem 0.4rem;
+  border: 1px solid var(--ms-color-primary);
+  border-radius: var(--ms-radius-sm);
+  background: var(--ms-color-bg);
+  color: var(--ms-color-fg);
+  font: inherit;
+  font-size: 0.82rem;
+}
+
+.ms-datagrid__batchbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ms-space-2);
+  padding: 0.5rem var(--ms-space-3);
+  border-block-start: 1px solid
+    color-mix(in oklch, var(--ms-color-primary) 40%, var(--ms-color-border));
+  background: color-mix(in oklch, var(--ms-color-primary) 12%, var(--ms-color-surface));
+  font-size: 0.8rem;
+}

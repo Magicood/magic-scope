@@ -186,7 +186,7 @@ describe('Marquee', () => {
   // 使重复周期 = 单份 + gap 与位移严格一致。
   describe('无缝循环:份间距并入重复单元(不用 track flex gap)', () => {
     // vitest 从仓库根运行(cwd = repo root),按已知包内路径定位 CSS 源。
-    const cssPath = join(process.cwd(), 'packages/react/src/components/Marquee/Marquee.css');
+    const cssPath = join(process.cwd(), 'packages/styles/src/components/Marquee.css');
     const css = readFileSync(cssPath, 'utf8');
 
     /** 抽出某选择器块体(到下一个 `}`,不含嵌套——本文件这些选择器块均无嵌套)。 */

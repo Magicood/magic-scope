@@ -6,7 +6,9 @@
  * 新增组件走 `pnpm new`(生成目录骨架 + component.json 溯源)。
  */
 export const version = '0.0.0';
+export * from './browser';
 export * from './components';
 export * from './i18n';
 export * from './reveal';
+export * from './scenarios';
 export * from './utils/compose';

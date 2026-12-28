@@ -12,6 +12,7 @@ import { argv, exit } from 'node:process';
 
 const ROOT = join(import.meta.dirname, '..');
 const REACT_SRC = join(ROOT, 'packages', 'react', 'src');
+const STYLES_SRC = join(ROOT, 'packages', 'styles', 'src');
 
 const rawName = argv[2];
 const category = argv[3] ?? 'misc';
@@ -87,14 +88,14 @@ const componentJson = {
 };
 
 writeFileSync(join(dir, `${Name}.tsx`), tsx);
-writeFileSync(join(dir, `${Name}.css`), css);
+writeFileSync(join(STYLES_SRC, 'components', `${Name}.css`), css);
 writeFileSync(join(dir, 'component.json'), `${JSON.stringify(componentJson, null, 2)}\n`);
 writeFileSync(join(dir, 'index.ts'), `export * from './${Name}';\n`);
 
 appendFileSync(join(REACT_SRC, 'components', 'index.ts'), `export * from './${Name}';\n`);
 appendFileSync(
-  join(REACT_SRC, 'styles.css'),
-  `@import './components/${Name}/${Name}.css' layer(ms.components);\n`,
+  join(STYLES_SRC, 'styles.css'),
+  `@import './components/${Name}.css' layer(ms.components);\n`,
 );
 
 console.log(

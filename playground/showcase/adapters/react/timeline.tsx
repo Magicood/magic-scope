@@ -43,7 +43,7 @@ function Playground({ values }: { values: ControlValues }) {
       lineStyle={values.lineStyle as TimelineLineStyle}
       reverse={values.reverse as boolean}
       pending={values.pending as boolean}
-      style={{ inlineSize: 'min(420px, 100%)' }}
+      style={{ inlineSize: 'min(600px, 100%)' }}
     >
       <TimelineItem
         variant={values.variant as TimelineVariant}

@@ -21,7 +21,7 @@ export default function Demo() {
     <Form
       form={form}
       onSubmit={() => alert('全部校验通过!')}
-      style={{ display: 'grid', gap: 'var(--ms-space-3, 0.75rem)', inlineSize: 'min(440px, 100%)' }}
+      style={{ display: 'grid', gap: 'var(--ms-space-3, 0.75rem)', inlineSize: 'min(560px, 100%)' }}
     >
       <Form.Field name="name" label="名号" required rule={{ required: true, minLength: 2 }}>
         <Input placeholder="至少 2 个字符" />

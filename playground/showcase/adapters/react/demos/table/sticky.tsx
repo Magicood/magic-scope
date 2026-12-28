@@ -26,7 +26,7 @@ export default function Demo() {
       stickyHeader
       maxHeight={220}
       stripe
-      style={{ inlineSize: 'min(440px, 100%)' }}
+      style={{ inlineSize: 'min(640px, 100%)' }}
     />
   );
 }

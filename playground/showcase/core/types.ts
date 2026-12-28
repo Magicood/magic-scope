@@ -50,8 +50,8 @@ export interface ComponentMeta {
   alsoProps?: string[];
 }
 
-/** 支持的框架（多框架代码切换用；现仅 react，vue/angular 预留）。 */
-export type FrameworkId = 'react' | 'vue' | 'angular';
+/** 支持的框架（多框架代码切换用：React / Vue 3 / Web Components）。 */
+export type FrameworkId = 'react' | 'vue' | 'wc';
 
 /** 一个真实 demo 文件（既实时渲染，又展示其源码）。 */
 export interface DemoEntry {

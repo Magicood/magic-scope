@@ -31,8 +31,9 @@ import { type CssRule as ParsedCssRule, parseCssRules, targetCompound } from './
  *    父级一有内边距就整体错位(Tabs 的 pill 指示条实测两轴恒偏 +4px = list 的 padding 双算;
  *    Anchor 墨条同型潜伏,消费方给根加 padding / border 即错位)。 */
 
-/* 扫 packages/react/src 下**全部** .css:靠手工维护 extraFiles 会让新增的顶层样式表默认漏检。 */
-const srcDir = join(process.cwd(), 'packages/react/src');
+/* 扫 packages/styles/src 下**全部**框架无关 .css:保证 React / Vue / WC 共享样式全受 8 条红线守卫。 */
+const srcDir = join(process.cwd(), 'packages/styles/src');
+const reactSrcDir = join(process.cwd(), 'packages/react/src');
 
 function collectCss(dir: string): string[] {
   const out: string[] = [];
@@ -532,7 +533,7 @@ interface ControlSite {
 
 const controlSites: ControlSite[] = [];
 const unresolved: string[] = [];
-for (const file of collectTsx(join(srcDir, 'components'))) {
+for (const file of collectTsx(join(reactSrcDir, 'components'))) {
   const src = readFileSync(file, 'utf8');
   const rel = file.split('/components/')[1] ?? file;
   NATIVE_CONTROL.lastIndex = 0;
@@ -630,7 +631,7 @@ const CONSUMER_EXTS = [
   '.html',
   '.json',
 ];
-const SKIP_DIRS = new Set(['node_modules', 'dist', 'coverage', '.git', '.claude', '.turbo']);
+const SKIP_DIRS = new Set(['node_modules', 'dist', 'coverage', '.git', '.turbo']);
 const IS_TEST_FILE = /\.(test|spec)\.[jt]sx?$/;
 
 function collectConsumer(dir: string, out: string[] = []): string[] {

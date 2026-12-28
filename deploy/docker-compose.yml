@@ -1,0 +1,30 @@
+services:
+  magic-scope:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: magic-scope-prod
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    env_file:
+      - ./.env.production
+    environment:
+      - NODE_ENV=production
+      - HOST=0.0.0.0
+      - PORT=8080
+      - MS_DATA_DIR=/app/data
+      - MS_STATIC_DIR=/app/static
+    volumes:
+      - magic_scope_data:/app/data
+    mem_limit: 512m
+    cpus: "1.0"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/api/ms/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  magic_scope_data:

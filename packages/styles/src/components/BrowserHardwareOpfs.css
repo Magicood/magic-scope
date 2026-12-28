@@ -1,0 +1,183 @@
+/* Browser Batch 3: HardwareBridge (Bluetooth/USB/Serial/NFC) · OpfsDrive · ImageTranscoder */
+
+.ms-hw-bridge,
+.ms-opfs,
+.ms-transcoder {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1.15rem;
+  border-radius: var(--ms-radius-xl, 16px);
+  background: var(--ms-surface-card, var(--ms-color-surface));
+  border: 1px solid var(--ms-border-subtle, var(--ms-color-border));
+  box-shadow: var(--ms-shadow-card, none);
+  min-inline-size: 0;
+}
+
+.ms-hw-bridge__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15.5rem, 100%), 1fr));
+  gap: 0.65rem;
+}
+
+.ms-hw-bridge__card {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.8rem;
+  border-radius: var(--ms-radius-md, 10px);
+  border: 1px solid var(--ms-color-border);
+  background: color-mix(in oklab, var(--ms-color-bg) 55%, transparent);
+  min-inline-size: 0;
+}
+
+.ms-hw-bridge__name {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ms-color-fg);
+}
+
+.ms-hw-bridge__api {
+  font-family: var(--ms-font-mono);
+  font-size: 0.72rem;
+  color: var(--ms-color-fg-muted);
+  overflow-wrap: break-word;
+}
+
+.ms-hw-bridge__devices {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.ms-hw-bridge__device {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--ms-radius-md, 10px);
+  border: 1px solid color-mix(in oklab, var(--ms-color-primary) 30%, var(--ms-color-border));
+  background: color-mix(in oklab, var(--ms-color-primary) 8%, transparent);
+  font-size: 0.82rem;
+}
+
+.ms-opfs__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+  gap: 0.85rem;
+  align-items: start;
+}
+
+@media (max-width: 720px) {
+  .ms-opfs__layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ms-opfs__list {
+  display: grid;
+  gap: 0.4rem;
+  min-inline-size: 0;
+}
+
+.ms-opfs__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: var(--ms-radius-md, 10px);
+  border: 1px solid var(--ms-color-border);
+  background: color-mix(in oklab, var(--ms-color-bg) 50%, transparent);
+  color: var(--ms-color-fg);
+  font: inherit;
+  font-size: 0.8rem;
+  text-align: start;
+  cursor: pointer;
+}
+
+.ms-opfs__item[data-active] {
+  border-color: var(--ms-color-primary);
+  background: color-mix(in oklab, var(--ms-color-primary) 14%, transparent);
+}
+
+.ms-opfs__editor {
+  display: grid;
+  gap: 0.55rem;
+  min-inline-size: 0;
+}
+
+.ms-opfs__textarea {
+  inline-size: 100%;
+  min-block-size: 6.5rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--ms-radius-md, 10px);
+  border: 1px solid var(--ms-color-border);
+  background: color-mix(in oklab, var(--ms-color-bg) 75%, transparent);
+  color: var(--ms-color-fg);
+  font: inherit;
+  font-family: var(--ms-font-mono);
+  font-size: 0.8rem;
+  resize: vertical;
+}
+
+.ms-transcoder__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.ms-transcoder__select {
+  padding: 0.42rem 0.7rem;
+  border-radius: var(--ms-radius-md, 10px);
+  border: 1px solid var(--ms-color-border);
+  background: var(--ms-color-surface);
+  color: var(--ms-color-fg);
+  font: inherit;
+  font-size: 0.82rem;
+}
+
+.ms-transcoder__range {
+  accent-color: var(--ms-color-primary);
+  background: transparent;
+  border: 0;
+  font: inherit;
+  color: var(--ms-color-fg);
+}
+
+.ms-transcoder__compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: 0.8rem;
+}
+
+.ms-transcoder__preview-card {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.75rem;
+  border-radius: var(--ms-radius-md, 10px);
+  border: 1px solid var(--ms-color-border);
+  background: color-mix(in oklab, var(--ms-color-bg) 60%, transparent);
+}
+
+.ms-transcoder__img {
+  inline-size: 100%;
+  max-block-size: 11rem;
+  object-fit: cover;
+  border-radius: var(--ms-radius-sm, 6px);
+  border: 1px solid var(--ms-color-border);
+}
+
+.ms-transcoder__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  font-family: var(--ms-font-mono);
+  font-size: 0.76rem;
+  color: var(--ms-color-fg-muted);
+}
+
+.ms-transcoder__saving {
+  color: var(--ms-color-success);
+  font-weight: 700;
+}

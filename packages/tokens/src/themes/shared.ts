@@ -29,9 +29,12 @@ export const sharedDimension = {
 };
 
 export const sharedTypography = {
-  fontSans: "'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
-  fontDisplay: "'Cinzel', 'Cormorant Garamond', Georgia, serif",
-  fontMono: "'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace",
+  fontSans:
+    "'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif",
+  fontDisplay:
+    "'Plus Jakarta Sans', 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif",
+  fontMono:
+    "'JetBrains Mono', 'Geist Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace",
 };
 
 export const sharedMotion = {

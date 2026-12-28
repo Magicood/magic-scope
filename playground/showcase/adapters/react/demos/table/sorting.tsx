@@ -33,7 +33,7 @@ export default function Demo() {
       tone="accent"
       sortState={sortState}
       onSortChange={setSortState}
-      style={{ inlineSize: 'min(440px, 100%)' }}
+      style={{ inlineSize: 'min(640px, 100%)' }}
     />
   );
 }

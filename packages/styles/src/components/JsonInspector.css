@@ -1,0 +1,171 @@
+/* ============================================================================
+ * JsonInspector —— 结构化 JSON 树审查、JSONPath 检索与实时编辑样式
+ * ============================================================================ */
+
+.ms-json {
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  container-type: inline-size;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-lg);
+  background: var(--ms-color-surface);
+  box-shadow:
+    inset 0 1px 0 var(--ms-specular),
+    var(--ms-shadow-sm);
+  color: var(--ms-color-fg);
+  font-family: var(--ms-font-sans);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.ms-json__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ms-space-2);
+  padding: 0.55rem var(--ms-space-3);
+  border-block-end: 1px solid var(--ms-color-border);
+  background: var(--ms-color-surface-raised);
+}
+
+.ms-json__search {
+  flex: 1 1 12rem;
+  max-inline-size: 18rem;
+  padding: 0.32rem 0.6rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-color-surface-sunken);
+  color: var(--ms-color-fg);
+  font: inherit;
+  font-size: 0.8rem;
+  box-sizing: border-box;
+}
+
+.ms-json__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.ms-json__btn {
+  padding: 0.25rem 0.58rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-sm);
+  background: var(--ms-color-surface);
+  color: var(--ms-color-fg-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.ms-json__btn[data-active] {
+  border-color: var(--ms-color-primary);
+  color: var(--ms-color-fg);
+  background: color-mix(in oklch, var(--ms-color-primary) 16%, var(--ms-color-surface));
+}
+
+.ms-json__tree {
+  max-block-size: 24rem;
+  overflow: auto;
+  padding: 0.4rem 0;
+  font-family: var(--ms-font-mono);
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+
+.ms-json__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.18rem 0.75rem;
+  min-inline-size: 0;
+}
+.ms-json__row[data-matched] {
+  background: color-mix(in oklch, var(--ms-color-primary) 14%, transparent);
+}
+@media (hover: hover) {
+  .ms-json__row:hover {
+    background: color-mix(in oklch, var(--ms-color-fg) 5%, transparent);
+  }
+}
+
+.ms-json__main {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-inline-size: 0;
+  flex: 1 1 auto;
+}
+
+.ms-json__toggle {
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ms-color-fg-subtle);
+  font: inherit;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.ms-json__key {
+  color: var(--ms-color-primary);
+  font-weight: 600;
+}
+
+.ms-json__val--string {
+  color: var(--ms-color-success);
+}
+.ms-json__val--number {
+  color: var(--ms-color-info);
+}
+.ms-json__val--boolean {
+  color: var(--ms-color-warning);
+}
+.ms-json__val--null {
+  color: var(--ms-color-fg-subtle);
+  font-style: italic;
+}
+.ms-json__summary {
+  color: var(--ms-color-fg-subtle);
+  font-size: 0.74rem;
+}
+
+.ms-json__edit {
+  padding: 0.1rem 0.35rem;
+  border: 1px solid var(--ms-color-primary);
+  border-radius: var(--ms-radius-sm);
+  background: var(--ms-color-bg);
+  color: var(--ms-color-fg);
+  font: inherit;
+  font-size: 0.78rem;
+}
+
+.ms-json__path-btn {
+  padding: 0.12rem 0.42rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-sm);
+  background: var(--ms-color-surface-sunken);
+  color: var(--ms-color-fg-subtle);
+  font: inherit;
+  font-size: 0.68rem;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.ms-json__raw {
+  margin: 0;
+  padding: var(--ms-space-3);
+  max-block-size: 24rem;
+  overflow: auto;
+  background: var(--ms-color-surface-sunken);
+  font-family: var(--ms-font-mono);
+  font-size: 0.78rem;
+  line-height: 1.55;
+}

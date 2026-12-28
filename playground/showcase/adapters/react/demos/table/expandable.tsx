@@ -33,7 +33,7 @@ export default function Demo() {
           </div>
         ),
       }}
-      style={{ inlineSize: 'min(460px, 100%)' }}
+      style={{ inlineSize: 'min(640px, 100%)' }}
     />
   );
 }

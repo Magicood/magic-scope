@@ -57,9 +57,9 @@ export function setMotion(motion: MotionPref, target?: HTMLElement): void {
   (target ?? document.documentElement).dataset.msMotion = motion;
 }
 
-export type FxPref = 'on' | 'off';
+export type FxPref = 'full' | 'subtle' | 'off' | 'on';
 
-/** 开关装饰性光影(发光 / 渐变);off 时 --ms-fx-glow 归零,聚焦环不受影响(保可达性)。 */
+/** 调节装饰性光影(发光 / 渐变):full 满强度 / subtle 克制 / off 关闭(聚焦环不受影响,保可达性)。 */
 export function setFx(fx: FxPref, target?: HTMLElement): void {
   (target ?? document.documentElement).dataset.msFx = fx;
 }

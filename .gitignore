@@ -5,9 +5,13 @@ coverage/
 *.tsbuildinfo
 .DS_Store
 .turbo/
+.env
+.env.local
+.env.production
+.env.*.local
+deploy/.env.production
+.magic-scope-data/
 
-# Claude Code agent 临时 worktree(隔离会话工作区,勿纳入主树/工具链)
-.claude/worktrees/
 docs/.vitepress/cache/
 docs/.vitepress/dist/
 
@@ -18,6 +22,3 @@ docs/.vitepress/dist/
 
 # docs 生成物(由 pnpm gen:docs-tokens 生成)
 docs/.vitepress/theme/tokens.css
-
-# 本地 preview / 编辑器配置
-.claude/

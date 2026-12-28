@@ -12,7 +12,7 @@ export const meta: ComponentMeta = {
       type: 'select',
       prop: 'layout',
       label: '布局 layout',
-      default: 'vertical',
+      default: 'horizontal',
       options: [
         { value: 'vertical', label: 'vertical 垂直' },
         { value: 'horizontal', label: 'horizontal 水平' },

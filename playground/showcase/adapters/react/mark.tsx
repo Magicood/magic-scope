@@ -6,7 +6,7 @@ import type { ReactAdapter } from '../../core/types';
 import type { ControlValues } from '../../types';
 
 const SAMPLE =
-  '在 magic-scope 里,Mark 把命中搜索词的片段包进语义化 mark —— magic 不止一处,多次命中都会高亮。';
+  '在 Magic-Scope 里,Mark 把命中搜索词的片段包进语义化 mark —— magical 与 magic 不止一处,切换大小写与整词匹配可立刻看到高亮差异。';
 
 function Playground({ values }: { values: ControlValues }) {
   return (

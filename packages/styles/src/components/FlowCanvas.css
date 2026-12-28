@@ -1,0 +1,204 @@
+/* ============================================================================
+ * FlowCanvas —— 无限画布节点流编排器样式
+ * ============================================================================ */
+
+.ms-flow {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  block-size: 28rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-lg);
+  background: var(--ms-color-surface-sunken);
+  color: var(--ms-color-fg);
+  font-family: var(--ms-font-sans);
+  overflow: hidden;
+  user-select: none;
+  box-sizing: border-box;
+}
+
+.ms-flow__toolbar {
+  position: absolute;
+  inset-block-start: var(--ms-space-3);
+  inset-inline-start: var(--ms-space-3);
+  z-index: 8;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-glass-surface);
+  backdrop-filter: var(--ms-glass-blur);
+  box-shadow: var(--ms-shadow-sm);
+}
+
+.ms-flow__btn {
+  padding: 0.28rem 0.62rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-sm);
+  background: var(--ms-color-surface-raised);
+  color: var(--ms-color-fg);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .ms-flow__btn:hover {
+    border-color: var(--ms-color-primary);
+    color: var(--ms-color-primary);
+  }
+}
+
+.ms-flow__stage {
+  position: relative;
+  flex: 1 1 auto;
+  inline-size: 100%;
+  block-size: 100%;
+  cursor: grab;
+  background-image: radial-gradient(
+    color-mix(in oklch, var(--ms-color-fg) 16%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 20px 20px;
+  overflow: hidden;
+}
+.ms-flow__stage:active {
+  cursor: grabbing;
+}
+
+.ms-flow__world {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  transform-origin: 0 0;
+}
+
+.ms-flow__edges {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.ms-flow__edge-path {
+  fill: none;
+  stroke: var(--ms-color-primary);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  opacity: 0.82;
+}
+.ms-flow__edge-path--animated {
+  stroke-dasharray: 6 5;
+  animation: ms-flow-dash 1.2s linear infinite;
+}
+@keyframes ms-flow-dash {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
+
+.ms-flow__node {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  inline-size: 196px;
+  padding: 0.62rem 0.78rem;
+  border: 1px solid var(--ms-color-border-strong);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-glass-surface);
+  backdrop-filter: var(--ms-glass-blur);
+  box-shadow:
+    inset 0 1px 0 var(--ms-specular),
+    var(--ms-shadow-sm);
+  cursor: move;
+  box-sizing: border-box;
+}
+.ms-flow__node[data-selected] {
+  border-color: var(--ms-color-primary);
+  box-shadow:
+    0 0 0 2px color-mix(in oklch, var(--ms-color-primary) 35%, transparent),
+    var(--ms-shadow-md);
+}
+.ms-flow__node-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+.ms-flow__node-kind {
+  padding: 0.06rem 0.38rem;
+  border-radius: var(--ms-radius-full);
+  font-family: var(--ms-font-mono);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  background: color-mix(in oklch, var(--ms-color-primary) 16%, transparent);
+  color: var(--ms-color-primary);
+}
+.ms-flow__node-title {
+  font-size: 0.84rem;
+  font-weight: 650;
+  color: var(--ms-color-fg);
+}
+.ms-flow__node-sub {
+  font-size: 0.74rem;
+  color: var(--ms-color-fg-muted);
+}
+
+.ms-flow__port {
+  position: absolute;
+  inset-block-start: 50%;
+  inline-size: 0.72rem;
+  block-size: 0.72rem;
+  padding: 0;
+  border: 2px solid var(--ms-color-primary);
+  border-radius: var(--ms-radius-full);
+  background: var(--ms-color-bg);
+  color: inherit;
+  font: inherit;
+  transform: translateY(-50%);
+  cursor: crosshair;
+}
+.ms-flow__port--in {
+  inset-inline-start: -0.42rem;
+}
+.ms-flow__port--out {
+  inset-inline-end: -0.42rem;
+}
+.ms-flow__port[data-connecting] {
+  background: var(--ms-color-primary);
+  box-shadow: 0 0 0 4px color-mix(in oklch, var(--ms-color-primary) 32%, transparent);
+}
+
+.ms-flow__minimap {
+  position: absolute;
+  inset-block-end: var(--ms-space-3);
+  inset-inline-end: var(--ms-space-3);
+  z-index: 8;
+  inline-size: 136px;
+  block-size: 86px;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-glass-surface);
+  backdrop-filter: var(--ms-glass-blur);
+  box-shadow: var(--ms-shadow-sm);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ms-flow__edge-path--animated {
+    animation: none;
+  }
+}
+[data-ms-motion="off"] .ms-flow__edge-path--animated {
+  animation: none;
+}

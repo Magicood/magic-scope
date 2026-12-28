@@ -23,7 +23,7 @@ function Playground({ values }: { values: ControlValues }) {
       data={data}
       stripe={values.stripe as boolean}
       hoverable={values.hoverable as boolean}
-      style={{ inlineSize: 'min(420px, 100%)' }}
+      style={{ inlineSize: 'min(640px, 100%)' }}
     />
   );
 }

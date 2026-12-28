@@ -6,7 +6,7 @@
   "tags": ["slider", "range", "form", "input", "number", "marks", "tone", "vertical", "tooltip"],
   "status": "stable",
   "version": "0.0.0",
-  "frameworks": ["react"],
+  "frameworks": ["react", "vue", "web-component"],
   "source": {
     "type": "original",
     "capturedAt": "2026-06-25",

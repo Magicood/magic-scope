@@ -1,0 +1,664 @@
+import type { UsageGuideSpec } from '../ui/UsageGuidePanel';
+
+export const SCENARIO_GUIDES: Record<string, UsageGuideSpec> = {
+  datagrid: {
+    id: 'guide-datagrid',
+    title: 'DataGrid · 万级数据虚拟滚动网格',
+    summary:
+      '基于 O(1) 视口切片（computeVirtualWindow）实现万级行零卡顿滚动，支持左列冻结、多列排序、全文检索、双击单元格行内编辑与 RFC-4180 CSV 导出。',
+    requirement: '纯客户端 0 依赖；十万级以上建议结合全栈实验室 ServerDataGrid',
+    apis: [
+      {
+        name: 'columns / rows',
+        type: 'GridColumnDef[] / T[]',
+        desc: '列定义（支持 pinned/sortable/editable）与行数据源',
+      },
+      { name: 'height / rowHeight', type: 'number', desc: '可视区域高度与单行高度（像素）' },
+      {
+        name: 'onCellEdit',
+        type: '(rowId, colKey, nextVal) => void',
+        desc: '双击单元格提交编辑回调',
+      },
+    ],
+    sources: {
+      react: `import { DataGrid } from '@magic-scope/react/scenarios';
+import '@magic-scope/react/styles.css';
+
+<DataGrid
+  columns={[
+    { key: 'id', title: '编号', width: 120, pinned: 'left', sortable: true },
+    { key: 'service', title: '服务节点', width: 180, editable: true },
+  ]}
+  rows={rows}
+  rowKey={(r) => r.id}
+  height={420}
+  onCellEdit={(id, key, val) => updateRow(id, key, val)}
+/>`,
+      vue: `<script setup lang="ts">
+import { DataGrid } from '@magic-scope/vue';
+import '@magic-scope/vue/styles.css';
+</script>
+
+<template>
+  <DataGrid :columns="columns" :rows="rows" :height="360" />
+</template>`,
+      wc: `<ms-data-grid columns='[{"key":"id","title":"编号"}]' rows='[{"id":"SRV-01"}]' height="320"></ms-data-grid>`,
+      headless: `import { computeVirtualWindow, processGridRows, exportRowsToCsv } from '@magic-scope/core';
+
+const filtered = processGridRows(rows, columns, { query: '上海', sort: { key: 'p99Ms', dir: 'asc' } });
+const win = computeVirtualWindow({ totalRows: filtered.length, rowHeight: 38, viewportHeight: 420, scrollTop });`,
+    },
+  },
+
+  kanban: {
+    id: 'guide-kanban',
+    title: 'KanbanBoard · WIP 限流与撤销重做敏捷看板',
+    summary:
+      '支持泳道 WIP（在制品上限）超限视觉告警、跨列移动、卡片新建与无限步命令栈 Undo/Redo，并在支持 View Transitions 的浏览器中平滑过渡卡片位移动画。',
+    apis: [
+      {
+        name: 'initialColumns',
+        type: 'KanbanColumnData[]',
+        desc: '泳道列表（含 wipLimit 与 cards）',
+      },
+      {
+        name: 'createKanbanStore(cols)',
+        type: 'KanbanStore',
+        desc: '无头看板状态机（moveCard / undo / redo / isOverWip）',
+      },
+    ],
+    sources: {
+      react: `import { KanbanBoard } from '@magic-scope/react/scenarios';
+
+<KanbanBoard initialColumns={columns} />`,
+      vue: `<script setup lang="ts">
+import { KanbanBoard } from '@magic-scope/vue';
+</script>
+
+<template>
+  <KanbanBoard :initial-columns="columns" />
+</template>`,
+      wc: `<ms-kanban-board columns='[{"id":"todo","title":"待办","wipLimit":3,"cards":[{"id":"1","title":"任务"}]}]'></ms-kanban-board>`,
+      headless: `import { createKanbanStore } from '@magic-scope/core';
+
+const store = createKanbanStore(columns);
+store.moveCard('k1', 'progress');
+store.undo();`,
+    },
+  },
+
+  flow: {
+    id: 'guide-flow',
+    title: 'FlowCanvas · DAG 防环拓扑节点流画布',
+    summary:
+      '内置节点拖拽、画布平移缩放、三次贝塞尔流光连线、防环拓扑校验（wouldCreateCycle）与自动分层排版，适用于审批流、AI Agent 编排与数据管道设计。',
+    apis: [
+      {
+        name: 'initialNodes / initialEdges',
+        type: 'FlowNode[] / FlowEdge[]',
+        desc: '初始节点坐标与有向连线',
+      },
+      {
+        name: 'createFlowStore / wouldCreateCycle',
+        type: 'Core Flow API',
+        desc: '无头拓扑图状态机与有向无环图检测',
+      },
+    ],
+    sources: {
+      react: `import { FlowCanvas } from '@magic-scope/react/scenarios';
+
+<FlowCanvas initialNodes={nodes} initialEdges={edges} />`,
+      vue: `<script setup lang="ts">
+import { FlowCanvas } from '@magic-scope/vue';
+</script>
+
+<template>
+  <FlowCanvas :initial-nodes="nodes" :initial-edges="edges" />
+</template>`,
+      wc: `<script type="module">
+import { createFlowStore, computeBezierEdge } from '@magic-scope/core';
+const flow = createFlowStore({ nodes, edges });
+flow.autoLayout();
+</script>`,
+      headless: `import { createFlowStore, wouldCreateCycle } from '@magic-scope/core';
+
+const flow = createFlowStore({ nodes, edges });
+if (!wouldCreateCycle(flow.getState().edges, 'n2', 'n1')) {
+  flow.connect('n2', 'n1');
+}`,
+    },
+  },
+
+  diff: {
+    id: 'guide-diff',
+    title: 'DiffViewer · LCS 行级与词级代码对比',
+    summary:
+      '100% 手写最长公共子序列（LCS）行级 + 行内词级差异算法，支持 Split 分栏与 Unified 统一视图切换，适合代码评审、配置变更核对与文档版本对比。',
+    apis: [
+      { name: 'oldText / newText', type: 'string', desc: '变更前与变更后的完整文本' },
+      { name: 'filename', type: 'string', desc: '顶栏展示的文件路径名' },
+      {
+        name: 'computeLineDiff / computeInlineDiff',
+        type: 'Core Diff API',
+        desc: '无头行级与行内词级差异计算函数',
+      },
+    ],
+    sources: {
+      react: `import { DiffViewer } from '@magic-scope/react/scenarios';
+
+<DiffViewer oldText={oldCode} newText={newCode} filename="theme.ts" />`,
+      vue: `<script setup lang="ts">
+import { DiffViewer } from '@magic-scope/vue';
+</script>
+
+<template>
+  <DiffViewer :old-text="oldCode" :new-text="newCode" filename="theme.ts" />
+</template>`,
+      wc: `<ms-diff-viewer old-text="const a = 1;" new-text="const a = 2;" filename="theme.ts"></ms-diff-viewer>`,
+      headless: `import { computeLineDiff, getDiffStats } from '@magic-scope/core';
+
+const lines = computeLineDiff(oldCode, newCode);
+console.log(getDiffStats(lines));`,
+    },
+  },
+
+  editor: {
+    id: 'guide-editor',
+    title: 'RichTextComposer · 块级 Markdown 双向编辑器',
+    summary:
+      '结构化块级文档编辑器（标题、段落、待办勾选、引用、代码块），内置零依赖 Markdown 双向无损解析与导出以及多步撤销重做栈。',
+    apis: [
+      { name: 'initialBlocks', type: 'EditorBlock[]', desc: '初始块列表' },
+      {
+        name: 'markdownToBlocks / blocksToMarkdown',
+        type: 'Core Editor API',
+        desc: 'Markdown 与结构化块数组双向转换',
+      },
+    ],
+    sources: {
+      react: `import { RichTextComposer } from '@magic-scope/react/scenarios';
+
+<RichTextComposer />`,
+      vue: `<script setup lang="ts">
+import { RichTextComposer } from '@magic-scope/vue';
+</script>
+
+<template>
+  <RichTextComposer />
+</template>`,
+      wc: `<script type="module">
+import { markdownToBlocks, blocksToMarkdown } from '@magic-scope/core';
+const blocks = markdownToBlocks('# 标题\\n\\n- [x] 已完成');
+console.log(blocksToMarkdown(blocks));
+</script>`,
+      headless: `import { createRichEditorStore, blocksToMarkdown } from '@magic-scope/core';
+
+const store = createRichEditorStore();
+console.log(blocksToMarkdown(store.getState().blocks));`,
+    },
+  },
+
+  query: {
+    id: 'guide-query',
+    title: 'QueryBuilder · 嵌套规则树与实时 SQL 编译器',
+    summary:
+      '支持任意层级 AND / OR 条件组嵌套，实时将可视化规则树编译为可读 SQL WHERE 语句并在本地数据集上执行即时过滤命中。',
+    apis: [
+      { name: 'fields', type: 'QueryFieldDef[]', desc: '可筛选字段定义（string/number/enum）' },
+      { name: 'initialGroup', type: 'QueryRuleGroup', desc: '初始嵌套条件树' },
+      {
+        name: 'compileGroupToSql / evaluateQueryGroup',
+        type: 'Core Query API',
+        desc: 'SQL 编译与记录求值引擎',
+      },
+    ],
+    sources: {
+      react: `import { QueryBuilder } from '@magic-scope/react/scenarios';
+
+<QueryBuilder fields={fields} initialGroup={group} sampleRecords={records} />`,
+      vue: `<script setup lang="ts">
+import { QueryBuilder } from '@magic-scope/vue';
+</script>
+
+<template>
+  <QueryBuilder :fields="fields" :initial-group="group" :sample-records="records" />
+</template>`,
+      wc: `<ms-query-builder fields='[...]' group='{...}'></ms-query-builder>`,
+      headless: `import { compileGroupToSql, evaluateQueryGroup } from '@magic-scope/core';
+
+const sql = compileGroupToSql(group, fields);
+const matched = records.filter((r) => evaluateQueryGroup(group, r));`,
+    },
+  },
+
+  gantt: {
+    id: 'guide-gantt',
+    title: 'GanttTimeline · 甘特排期与任务依赖折线轴',
+    summary:
+      '支持时间轴缩放、任务条平移与工期伸缩，自动绘制前置依赖折线，适合研发排期、供应链计划与里程碑管理。',
+    apis: [
+      {
+        name: 'initialTasks',
+        type: 'GanttTask[]',
+        desc: '任务清单（含 startDay / durationDays / dependsOn）',
+      },
+      {
+        name: 'computeGanttLayout / rescheduleGanttTask',
+        type: 'Core Gantt API',
+        desc: '无头坐标投影与排期重算函数',
+      },
+    ],
+    sources: {
+      react: `import { GanttTimeline } from '@magic-scope/react/scenarios';
+
+<GanttTimeline initialTasks={tasks} />`,
+      vue: `<script setup lang="ts">
+import { GanttTimeline } from '@magic-scope/vue';
+</script>
+
+<template>
+  <GanttTimeline :initial-tasks="tasks" />
+</template>`,
+      wc: `<script type="module">
+import { computeGanttLayout } from '@magic-scope/core';
+console.log(computeGanttLayout(tasks, 'day', 20));
+</script>`,
+      headless: `import { computeGanttLayout, rescheduleGanttTask } from '@magic-scope/core';
+
+const next = rescheduleGanttTask(tasks, 'g2', 'move', 2);
+const layout = computeGanttLayout(next, 'day', 20);`,
+    },
+  },
+
+  json: {
+    id: 'guide-json',
+    title: 'JsonInspector · JSONPath 树审查与行内编辑',
+    summary:
+      '展开/折叠任意嵌套深度 JSON 对象与数组，支持关键词高亮检索、精准复制 JSONPath 以及不可变行内值修改。',
+    apis: [
+      { name: 'initialValue', type: 'unknown', desc: '待审查的任意 JSON 数据' },
+      {
+        name: 'flattenJsonTree / setJsonAtPath',
+        type: 'Core JSON API',
+        desc: '扁平树展开检索与不可变路径写入',
+      },
+    ],
+    sources: {
+      react: `import { JsonInspector } from '@magic-scope/react/scenarios';
+
+<JsonInspector initialValue={payload} />`,
+      vue: `<script setup lang="ts">
+import { JsonInspector } from '@magic-scope/vue';
+</script>
+
+<template>
+  <JsonInspector :initial-value="payload" />
+</template>`,
+      wc: `<ms-json-inspector data='{"workspace":"magic-scope","ok":true}'></ms-json-inspector>`,
+      headless: `import { flattenJsonTree, setJsonAtPath } from '@magic-scope/core';
+
+const { rows } = flattenJsonTree(doc, new Set(['$']), 'primary');
+const updated = setJsonAtPath(doc, '$.theme.scheme', 'light');`,
+    },
+  },
+
+  workbench: {
+    id: 'guide-workbench',
+    title: 'SplitWorkbench · 二叉树递归 IDE 分屏工作区',
+    summary:
+      '用纯递归二叉树管理任意层级的水平/垂直分屏、标签页增删、拖拽比例调节与单屏最大化，适合 Web IDE、监控多屏与低代码编排器。',
+    apis: [
+      { name: 'initialRoot', type: 'WorkbenchLayoutNode', desc: '初始分屏树节点（split 或 pane）' },
+      {
+        name: 'renderTabContent',
+        type: '(tab) => ReactNode',
+        desc: '按 tab.contentKey 渲染面板内容',
+      },
+      {
+        name: 'createWorkbenchStore',
+        type: 'Core Workbench API',
+        desc: '无头分屏树状态机（splitPane / setSplitRatio / toggleMaximize）',
+      },
+    ],
+    sources: {
+      react: `import { SplitWorkbench } from '@magic-scope/react/scenarios';
+
+<SplitWorkbench initialRoot={rootNode} renderTabContent={(tab) => <div>{tab.title}</div>} />`,
+      vue: `<script setup lang="ts">
+import { createWorkbenchStore } from '@magic-scope/core';
+const wb = createWorkbenchStore(rootNode);
+wb.splitPane('wb-left', 'horizontal', { id: 't2', title: '日志', contentKey: 'logs' });
+</script>`,
+      wc: `<script type="module">
+import { createWorkbenchStore } from '@magic-scope/core';
+const wb = createWorkbenchStore(rootNode);
+wb.toggleMaximize('wb-left');
+</script>`,
+      headless: `import { createWorkbenchStore } from '@magic-scope/core';
+
+const wb = createWorkbenchStore(rootNode);
+wb.setSplitRatio('wb-root', 0.65);`,
+    },
+  },
+
+  scheduler: {
+    id: 'guide-scheduler',
+    title: 'CalendarScheduler · 扫描线防重叠周视图排程器',
+    summary:
+      '内置扫描线分簇与贪心分泳道算法（layoutDayEvents），同一时间段并发多个日程时自动等宽分列展示，点击空白格即可新建排程并支持跨日平移与延长时间。',
+    apis: [
+      {
+        name: 'initialEvents',
+        type: 'CalendarEventItem[]',
+        desc: '日程数组（dayIndex / startMinute / durationMinutes）',
+      },
+      {
+        name: 'layoutDayEvents(events, startH, endH)',
+        type: 'PositionedCalendarEvent[]',
+        desc: '纯自研无重叠泳道定位计算函数',
+      },
+    ],
+    sources: {
+      react: `import { CalendarScheduler } from '@magic-scope/react/scenarios';
+
+<CalendarScheduler startHour={8} endHour={18} onChange={(list) => console.log(list)} />`,
+      vue: `<script setup lang="ts">
+import { CalendarScheduler } from '@magic-scope/vue';
+</script>
+
+<template>
+  <CalendarScheduler />
+</template>`,
+      wc: `<ms-calendar-scheduler></ms-calendar-scheduler>`,
+      headless: `import { layoutDayEvents } from '@magic-scope/core';
+
+const positioned = layoutDayEvents(dayEvents, 8, 18);`,
+    },
+  },
+
+  cropper: {
+    id: 'guide-cropper',
+    title: 'ImageCropper · Canvas 图像裁剪与滤镜工作台',
+    summary:
+      '纯 Canvas 2D 实现的零依赖裁图工作台：支持 free / 1:1 / 16:9 / 4:3 比例锁定、90° 连续旋转、水平/垂直翻转、5 种滤镜预设与即时 PNG 导出下载。',
+    apis: [
+      {
+        name: 'initialImageUrl',
+        type: 'string',
+        desc: '初始待裁图片 URL（省略时自动绘制极光测试画布）',
+      },
+      {
+        name: 'onExport',
+        type: '(dataUrl: string) => void',
+        desc: '点击生成成片后的 PNG DataURL 回调',
+      },
+    ],
+    sources: {
+      react: `import { ImageCropper } from '@magic-scope/react/scenarios';
+
+<ImageCropper onExport={(pngDataUrl) => setAvatar(pngDataUrl)} />`,
+      vue: `<script setup lang="ts">
+import { fitCropRectToAspect, computeCropSourceRect } from '@magic-scope/core';
+const rect = fitCropRectToAspect('1:1', 1200, 720);
+console.log(computeCropSourceRect(rect, 1200, 720));
+</script>`,
+      wc: `<script type="module">
+import { fitCropRectToAspect, computeCropSourceRect } from '@magic-scope/core';
+console.log(computeCropSourceRect(fitCropRectToAspect('16:9', 1200, 720), 1200, 720));
+</script>`,
+      headless: `import { fitCropRectToAspect, computeCropSourceRect, rotateClockwise } from '@magic-scope/core';
+
+const rect = fitCropRectToAspect('1:1', img.width, img.height);
+const { sx, sy, sw, sh } = computeCropSourceRect(rect, img.width, img.height);`,
+    },
+  },
+
+  uploader: {
+    id: 'guide-uploader',
+    title: 'FileUploadManager · 分片上传 / 断点续传 / SHA-256 秒传',
+    summary:
+      '浏览器端用 Web Crypto 计算文件 SHA-256 指纹并按 256KB 切分：后端在线时走真实分片上传、断点续传与同指纹零流量秒传；无后端时自动降级本地分片模拟。',
+    requirement: '搭配 @magic-scope/server 解锁真实秒传与断点续传；离线自动降级',
+    apis: [
+      { name: 'apiBase', type: 'string', desc: '配套后端前缀（默认 /api/ms）' },
+      { name: 'chunkSize', type: 'number', desc: '单个分片字节大小（默认 256KB）' },
+      { name: 'onComplete', type: '(task: UploadTaskItem) => void', desc: '上传或秒传完成回调' },
+    ],
+    sources: {
+      react: `import { FileUploadManager } from '@magic-scope/react/scenarios';
+
+<FileUploadManager apiBase="/api/ms" chunkSize={256 * 1024} />`,
+      vue: `<script setup lang="ts">
+import { FileUploadManager } from '@magic-scope/vue';
+</script>
+
+<template>
+  <FileUploadManager />
+</template>`,
+      wc: `<script type="module">
+import { planFileChunks, createUploadQueueStore } from '@magic-scope/core';
+console.log(planFileChunks(1536 * 1024, 256 * 1024));
+</script>`,
+      server: `import { createMagicScopeHandler } from '@magic-scope/server';
+
+const backend = createMagicScopeHandler({ prefix: '/api/ms' });
+// 自动暴露:
+// POST /api/ms/uploads/init
+// PUT  /api/ms/uploads/:uploadId/chunk/:index
+// POST /api/ms/uploads/:uploadId/complete`,
+    },
+  },
+
+  formdesigner: {
+    id: 'guide-formdesigner',
+    title: 'FormDesigner · 低代码可视化表单设计器',
+    summary:
+      '集控件箱编排、属性检查器、在线填写校验、Draft 2020-12 JSON Schema 导出与后端持久化提交于一体，适配审批单、动态问卷与配置化运营表单。',
+    apis: [
+      {
+        name: 'apiBase',
+        type: 'string',
+        desc: '配套后端前缀（默认 /api/ms，离线自动降级本地预览）',
+      },
+      { name: 'onSaved / onSubmitted', type: 'Callback', desc: 'Schema 保存与表单填写提交回调' },
+    ],
+    sources: {
+      react: `import { FormDesigner } from '@magic-scope/react/scenarios';
+
+<FormDesigner apiBase="/api/ms" onSaved={(schema) => console.log(schema)} />`,
+      vue: `<script setup lang="ts">
+import { FormDesigner } from '@magic-scope/vue';
+</script>
+
+<template>
+  <FormDesigner />
+</template>`,
+      wc: `<ms-form-designer></ms-form-designer>`,
+      headless: `import { createFormDesignerStore, exportFormJsonSchema, validateFormValues } from '@magic-scope/core';
+
+const store = createFormDesignerStore();
+const schema = exportFormJsonSchema(store.getState().title, store.getState().fields);`,
+    },
+  },
+
+  command: {
+    id: 'guide-command',
+    title: 'CommandWorkbench · 全局 ⌘K 多层级模糊命令台',
+    summary:
+      '支持全局快捷键 ⌘K / Ctrl+K 唤起、字符级模糊打分高亮匹配与无限级子菜单钻取，全站 94 个组件与所有实验室均已接入。',
+    apis: [
+      {
+        name: 'open / onOpenChange',
+        type: 'boolean / (next: boolean) => void',
+        desc: '受控显隐状态',
+      },
+      { name: 'items', type: 'CommandWorkbenchItem[]', desc: '支持 children 嵌套钻取的命令列表' },
+    ],
+    sources: {
+      react: `import { CommandWorkbench } from '@magic-scope/react/scenarios';
+
+<CommandWorkbench open={open} onOpenChange={setOpen} items={items} />`,
+      headless: `import { filterCommands, fuzzyMatch } from '@magic-scope/core';
+
+const ranked = filterCommands(items, 'grid');`,
+    },
+  },
+};
+
+export const FULLSTACK_GUIDES: Record<string, UsageGuideSpec> = {
+  blueprint: {
+    id: 'fs-blueprint',
+    title: 'IntentBlueprintStudio · AI 业务意图 → 三框架蓝图编排',
+    summary:
+      '向 POST /api/ms/ai/compose 提交自然语言需求，零 Key 下由本地 MCP 引擎确定性编排组件树与三框架脚手架，并自动调 audit_ui_code 核验合规分；配置环境变量 MS_AI_API_KEY + MS_AI_BASE_URL 后可无缝接入外部大模型。',
+    requirement: '依赖 @magic-scope/server（零 API Key 即可本地运行）',
+    apis: [
+      {
+        name: 'POST /api/ms/ai/compose',
+        type: '{ requirement, framework, scheme }',
+        desc: '生成组件编排清单、推荐包与脚手架代码',
+      },
+      {
+        name: 'POST /api/ms/mcp (audit_ui_code)',
+        type: 'JSON-RPC 2.0',
+        desc: '对生成源码执行 --ms-* 令牌与样式契约静态审计',
+      },
+    ],
+    sources: {
+      react: `import { IntentBlueprintStudio } from '@magic-scope/react/scenarios';
+
+<IntentBlueprintStudio apiBase="/api/ms" />`,
+      server: `import { createMagicScopeHandler } from '@magic-scope/server';
+
+// 可选：在启动环境中注入 MS_AI_API_KEY + MS_AI_BASE_URL + MS_AI_MODEL 启用外部大模型
+const backend = createMagicScopeHandler({
+  prefix: '/api/ms',
+  dataDir: './.magic-scope-data', // 开启本地 JSON 原子落盘
+});`,
+      headless: `const res = await fetch('/api/ms/ai/compose', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ requirement: '需要分片上传和十万级表格', framework: 'vue' }),
+});
+console.log(await res.json());`,
+    },
+  },
+
+  mcp: {
+    id: 'fs-mcp',
+    title: '@magic-scope/mcp · 独立 MCP 服务端接入指南',
+    summary:
+      '零第三方依赖实现标准 Model Context Protocol (JSON-RPC 2.0)，外部 AI 编程工具可直接通过 stdio CLI 或 Streamable HTTP 查询全库 120+ 组件规范、派生主题与审计代码，无需 API Key。',
+    requirement: 'Node.js >= 20（stdio 模式或挂载 HTTP 端点）',
+    apis: [
+      {
+        name: 'npx -y @magic-scope/mcp',
+        type: 'stdio JSON-RPC 2.0',
+        desc: '供本地 AI IDE / 命令行代理直接挂载',
+      },
+      {
+        name: 'POST /api/ms/mcp',
+        type: 'Streamable HTTP',
+        desc: '供远程 Agent 与浏览器控制台在线调用',
+      },
+    ],
+    sources: {
+      server: `// 客户端 MCP 配置示例（mcp.json）
+{
+  "mcpServers": {
+    "magic-scope-stdio": {
+      "command": "npx",
+      "args": ["-y", "@magic-scope/mcp"]
+    },
+    "magic-scope-http": {
+      "url": "http://localhost:5179/api/ms/mcp"
+    }
+  }
+}`,
+      react: `import { McpStudioConsole } from '@magic-scope/react/scenarios';
+
+<McpStudioConsole apiBase="/api/ms" />`,
+      headless: `const rpc = await fetch('/api/ms/mcp', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    jsonrpc: '2.0',
+    id: 1,
+    method: 'tools/call',
+    params: { name: 'derive_aurora_theme', arguments: { primary: '#0EA5E9', scheme: 'dark' } },
+  }),
+});
+console.log(await rpc.json());`,
+    },
+  },
+
+  realtime: {
+    id: 'fs-realtime',
+    title: 'RealtimeCollabHub · SSE 实时遥测与跨标签页协同',
+    summary:
+      '前端通过原生 EventSource 订阅 /api/ms/events，实时接收服务端内存/连接数心跳以及多端提交的版本号变更，适合运营看板、实时告警与多人协同编辑。',
+    apis: [
+      {
+        name: 'GET /api/ms/events',
+        type: 'text/event-stream (SSE)',
+        desc: '推送 telemetry / collab / upload / form / mcp 事件',
+      },
+      {
+        name: 'POST /api/ms/collab/:room',
+        type: '{ actor, patch }',
+        desc: '版本号递增更新并向同房间全部客户端广播',
+      },
+    ],
+    sources: {
+      react: `import { RealtimeCollabHub } from '@magic-scope/react/scenarios';
+
+<RealtimeCollabHub apiBase="/api/ms" roomId="aurora-studio" />`,
+      vue: `<script setup lang="ts">
+import { RealtimeCollabHub } from '@magic-scope/vue';
+</script>
+
+<template>
+  <RealtimeCollabHub api-base="/api/ms" room-id="aurora-studio" />
+</template>`,
+      headless: `const es = new EventSource('/api/ms/events');
+es.addEventListener('telemetry', (e) => console.log('服务端指标:', JSON.parse(e.data)));
+es.addEventListener('collab', (e) => console.log('房间同步:', JSON.parse(e.data)));`,
+    },
+  },
+
+  upload: SCENARIO_GUIDES.uploader,
+
+  grid: {
+    id: 'fs-grid',
+    title: 'ServerDataGrid · 十万级服务端真查询与 CSV 流式导出',
+    summary:
+      '将全文检索、多字段排序、分页切片与 CSV 导出全部下沉到 @magic-scope/server，前端仅渲染当前窗口数据并回显服务端真实毫秒级耗时。',
+    apis: [
+      {
+        name: 'GET /api/ms/grid/query',
+        type: '?q=&sortKey=&sortDir=&offset=&limit=',
+        desc: '返回 total / filtered / elapsedMs / rows',
+      },
+      {
+        name: 'GET /api/ms/grid/export.csv',
+        type: '?q=',
+        desc: '按当前检索词导出 UTF-8 BOM CSV 文件下载',
+      },
+    ],
+    sources: {
+      react: `import { ServerDataGrid } from '@magic-scope/react/scenarios';
+
+<ServerDataGrid apiBase="/api/ms" pageSize={15} />`,
+      server: `import { createMagicScopeHandler } from '@magic-scope/server';
+
+const backend = createMagicScopeHandler({
+  prefix: '/api/ms',
+  gridTotalRows: 100_000,
+});`,
+      headless: `const res = await fetch('/api/ms/grid/query?q=上海&sortKey=p99Ms&sortDir=asc&offset=0&limit=20');
+const { total, filtered, elapsedMs, rows } = await res.json();`,
+    },
+  },
+
+  forms: SCENARIO_GUIDES.formdesigner,
+};

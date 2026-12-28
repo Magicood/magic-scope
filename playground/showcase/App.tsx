@@ -1,25 +1,48 @@
+import type { CommandWorkbenchItem } from '@magic-scope/core';
 import { AlertDialogHost, Toaster } from '@magic-scope/react';
-import { Component, type ReactNode, useEffect, useState } from 'react';
+import { CommandWorkbench } from '@magic-scope/react/scenarios';
+import { presetFamilies, withViewTransition } from '@magic-scope/tokens';
+import { Component, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { CATALOG, categoryLabel, findCatalog } from './core/catalog';
 import { getV2 } from './core/registry2';
+import { setPrefs, useThemePrefs } from './core/themeState';
+import { AiStudioPage } from './pages/AiStudioPage';
+import { BrowserLab } from './pages/BrowserLab';
 import { CommonEvents } from './pages/CommonEvents';
 import { ComponentDocV2 } from './pages/ComponentDocV2';
+import { FrameworkStudio } from './pages/FrameworkStudio';
+import { FullstackLab } from './pages/FullstackLab';
+import { ScenariosLab } from './pages/ScenariosLab';
 import { ThemeGallery } from './pages/ThemeGallery';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
+import { type CopilotTab, GlobalAiCopilot } from './ui/GlobalAiCopilot';
 
-// 特殊路由(非组件页):预设画廊、通用事件参考。
+// 特殊路由(非单组件文档页)
+export const STUDIO_ROUTE = '~studio';
+export const AI_ROUTE = '~ai';
+export const BROWSER_ROUTE = '~browser';
+export const SCENARIOS_ROUTE = '~scenarios';
+export const FULLSTACK_ROUTE = '~fullstack';
 export const GALLERY_ROUTE = '~theme';
 export const EVENTS_ROUTE = '~events';
-const SPECIAL_ROUTES = new Set([GALLERY_ROUTE, EVENTS_ROUTE]);
+const SPECIAL_ROUTES = new Set([
+  STUDIO_ROUTE,
+  AI_ROUTE,
+  BROWSER_ROUTE,
+  SCENARIOS_ROUTE,
+  FULLSTACK_ROUTE,
+  GALLERY_ROUTE,
+  EVENTS_ROUTE,
+]);
 
 function currentId(): string {
   const id = window.location.hash.replace(/^#\/?/, '');
+  if (!id) return STUDIO_ROUTE;
   if (SPECIAL_ROUTES.has(id)) return id;
-  return findCatalog(id) ? id : (CATALOG[0]?.id ?? '');
+  return findCatalog(id) ? id : STUDIO_ROUTE;
 }
 
-// 页面级兜底:任何单个组件页崩溃只显示局部错误,绝不白屏整站。
 class PageBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null };
   static getDerivedStateFromError(error: Error) {
@@ -29,7 +52,7 @@ class PageBoundary extends Component<{ children: ReactNode }, { error: Error | n
     if (this.state.error) {
       return (
         <div className="sc-page-error">
-          <h2>该组件页渲染出错</h2>
+          <h2>该页面渲染出错</h2>
           <pre>{this.state.error.message}</pre>
         </div>
       );
@@ -38,21 +61,145 @@ class PageBoundary extends Component<{ children: ReactNode }, { error: Error | n
   }
 }
 
+/** 挂载原生 `<ms-toaster>` 供 Vue / Web Components 演示的命令式 toast 渲染。 */
+function CoreToasterMount() {
+  const ref = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const host = ref.current;
+    if (!host) return;
+    const toaster = document.createElement('ms-toaster');
+    toaster.setAttribute('position', 'bottom-start');
+    host.appendChild(toaster);
+    return () => {
+      host.innerHTML = '';
+    };
+  }, []);
+  return <div ref={ref} />;
+}
+
 export function App() {
   const [activeId, setActiveId] = useState<string>(currentId);
   const [query, setQuery] = useState('');
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const [aiOpen, setAiOpen] = useState(false);
+  const [aiTab, setAiTab] = useState<CopilotTab>('compose');
+  const prefs = useThemePrefs();
+
+  const openAiDrawer = (tab: CopilotTab = 'compose') => {
+    setAiTab(tab);
+    setAiOpen(true);
+  };
 
   useEffect(() => {
     const onHash = () => {
       setActiveId(currentId());
       window.scrollTo({ top: 0 });
     };
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'j') {
+        e.preventDefault();
+        setAiOpen((v) => !v);
+      }
+    };
     window.addEventListener('hashchange', onHash);
-    if (!window.location.hash && CATALOG[0]) {
-      window.location.hash = `#/${CATALOG[0].id}`;
+    window.addEventListener('keydown', onKey);
+    if (!window.location.hash) {
+      window.location.hash = `#/${STUDIO_ROUTE}`;
     }
-    return () => window.removeEventListener('hashchange', onHash);
+    return () => {
+      window.removeEventListener('hashchange', onHash);
+      window.removeEventListener('keydown', onKey);
+    };
   }, []);
+
+  const commandItems = useMemo<CommandWorkbenchItem[]>(() => {
+    const go = (hash: string) => {
+      window.location.hash = hash;
+    };
+    return [
+      {
+        id: 'action-ai-copilot',
+        label: '唤起全局 AI 副驾驶抽屉（带当前页上下文）',
+        group: 'AI 基础设施',
+        description: '任意页面生成三框架代码、静态审计、一键换肤与个人 API Key (BYOK) 设置',
+        shortcut: ['⌘', 'J'],
+        onSelect: () => {
+          setAiTab('compose');
+          setAiOpen(true);
+        },
+      },
+      {
+        id: 'nav-ai',
+        label: 'AI 智能编排台 & 独立 MCP',
+        group: 'AI 基础设施',
+        description: '全屏 AI 意图编排（访客自带 Key / 零网络蓝图）+ 独立 npm MCP',
+        shortcut: ['G', 'A'],
+        onSelect: () => go('#/~ai'),
+      },
+      {
+        id: 'nav-studio',
+        label: '多框架极光工作台',
+        group: '核心实验室',
+        description: '同屏实景对比 React 19 / Vue 3 / Web Components',
+        shortcut: ['G', 'S'],
+        onSelect: () => go('#/~studio'),
+      },
+      {
+        id: 'nav-browser',
+        label: '浏览器前沿能力实验室',
+        group: '核心实验室',
+        description: 'Document PiP · EyeDropper OKLCH · 本地文件系统 · 录屏 · 语音',
+        shortcut: ['G', 'B'],
+        onSelect: () => go('#/~browser'),
+      },
+      {
+        id: 'nav-scenarios',
+        label: '高复杂度业务场景引擎',
+        group: '核心实验室',
+        description: '14 大纯自研引擎：DataGrid · 看板 · 节点流 · 排程 · 裁剪 · 表单设计器',
+        shortcut: ['G', 'P'],
+        onSelect: () => go('#/~scenarios'),
+      },
+      {
+        id: 'nav-fullstack',
+        label: '全栈后端协同 & MCP AI 服务台',
+        group: '核心实验室',
+        description: '分片秒传 · SSE 实时推送 · 十万级服务端网格 · 独立 MCP JSON-RPC 2.0',
+        shortcut: ['G', 'M'],
+        onSelect: () => go('#/~fullstack'),
+      },
+      {
+        id: 'action-scheme',
+        label: prefs.scheme === 'dark' ? '切换为亮色模式' : '切换为暗色模式',
+        group: '外观与主题',
+        description: '经 View Transitions 平滑过渡整站配色',
+        onSelect: () =>
+          withViewTransition(() =>
+            setPrefs({ scheme: prefs.scheme === 'dark' ? 'light' : 'dark' }),
+          ),
+      },
+      {
+        id: 'action-theme-family',
+        label: '切换主题配色家族…',
+        group: '外观与主题',
+        description: '钻取选择 6 大 OKLCH 极光配色家族',
+        children: presetFamilies.map((f) => ({
+          id: `fam-${f.name}`,
+          label: `${f.label} (${f.name})`,
+          group: '主题家族',
+          onSelect: () => withViewTransition(() => setPrefs({ family: f.name })),
+        })),
+      },
+      ...CATALOG.map((c) => ({
+        id: `comp-${c.id}`,
+        label: c.name,
+        group: '全部组件 (94)',
+        description: c.summary,
+        keywords: [c.id, c.category],
+        onSelect: () => go(`#/${c.id}`),
+      })),
+    ];
+  }, [prefs.scheme]);
 
   const special = SPECIAL_ROUTES.has(activeId) ? activeId : undefined;
   const id = special ? special : findCatalog(activeId) ? activeId : (CATALOG[0]?.id ?? '');
@@ -60,11 +207,40 @@ export function App() {
 
   return (
     <div className="sc-app">
-      <Topbar query={query} onQuery={setQuery} />
+      <Topbar
+        activeId={id}
+        query={query}
+        onQuery={setQuery}
+        onOpenCommand={() => setCmdOpen(true)}
+        onOpenAi={() => openAiDrawer('compose')}
+      />
       <div className="sc-body">
         <Sidebar activeId={id} query={query} />
         <main className="sc-main">
-          {special === GALLERY_ROUTE ? (
+          {special === STUDIO_ROUTE ? (
+            <PageBoundary key="studio">
+              <FrameworkStudio />
+            </PageBoundary>
+          ) : special === AI_ROUTE ? (
+            <PageBoundary key="ai">
+              <AiStudioPage
+                onOpenCopilot={() => openAiDrawer('compose')}
+                onOpenKeyConfig={() => openAiDrawer('channel')}
+              />
+            </PageBoundary>
+          ) : special === BROWSER_ROUTE ? (
+            <PageBoundary key="browser">
+              <BrowserLab />
+            </PageBoundary>
+          ) : special === SCENARIOS_ROUTE ? (
+            <PageBoundary key="scenarios">
+              <ScenariosLab onOpenCommand={() => setCmdOpen(true)} />
+            </PageBoundary>
+          ) : special === FULLSTACK_ROUTE ? (
+            <PageBoundary key="fullstack">
+              <FullstackLab onOpenKeyConfig={() => openAiDrawer('channel')} />
+            </PageBoundary>
+          ) : special === GALLERY_ROUTE ? (
             <PageBoundary key="gallery">
               <ThemeGallery />
             </PageBoundary>
@@ -81,7 +257,15 @@ export function App() {
           )}
         </main>
       </div>
+      <GlobalAiCopilot
+        open={aiOpen}
+        onClose={() => setAiOpen(false)}
+        activeId={id}
+        initialTab={aiTab}
+      />
+      <CommandWorkbench open={cmdOpen} onOpenChange={setCmdOpen} items={commandItems} />
       <Toaster position="bottom-end" />
+      <CoreToasterMount />
       <AlertDialogHost />
     </div>
   );

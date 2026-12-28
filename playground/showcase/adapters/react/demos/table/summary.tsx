@@ -36,7 +36,7 @@ const data: Row[] = [
 
 export default function Demo() {
   return (
-    <div style={{ display: 'grid', gap: '1.4rem', inlineSize: 'min(480px, 100%)' }}>
+    <div style={{ display: 'grid', gap: '1.4rem', inlineSize: 'min(640px, 100%)' }}>
       <Table
         columns={columns}
         data={data}

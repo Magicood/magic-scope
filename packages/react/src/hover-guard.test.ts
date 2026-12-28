@@ -26,7 +26,7 @@ const FUNCTIONAL_HOVER_ALLOWLIST: Record<string, string[]> = {
   'Marquee.css': ['.ms-marquee--pause-hover:hover'],
 };
 
-const SRC_DIR = fileURLToPath(new URL('.', import.meta.url));
+const SRC_DIR = fileURLToPath(new URL('../../styles/src/', import.meta.url));
 
 function collectCssFiles(dir: string): string[] {
   const out: string[] = [];

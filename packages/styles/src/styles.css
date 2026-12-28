@@ -1,0 +1,144 @@
+/* magic-scope 组件样式汇总(用 --ms-* 设计 token)。新增组件由 `pnpm new` 追加 @import。 */
+
+/* cascade layers 层序(DESIGN.md §7.2):靠后者优先级更高。
+ * 组件入 ms.components → 响应式覆盖(@media/@container)天然高于基础值;
+ * 使用方应用层未分层样式天然胜过库样式,避免 specificity 战争。
+ *
+ * ms.reset 只占层序、库自身**不往里写任何裸元素规则**:组件库给宿主页做全局 reset 会连累
+ * 使用方自己的 button/input。库内每个原生控件改为在**自己的组件规则**里显式重置 UA 默认值
+ * (background / border / font / color),故不依赖宿主页有没有 reset;红线见 css-contract.test.ts。
+ * 该层留给使用方:自己的 reset 写进 @layer ms.reset 即可保证优先级低于本库全部样式。 */
+@layer ms.reset,
+  ms.tokens,
+  ms.theme,
+  ms.density,
+  ms.motion,
+  ms.components,
+  ms.utilities,
+  ms.overrides;
+
+/* 设备适配地基:横向 token + 密度闭环 + 热区工具(文件内部已自带 @layer 归位) */
+@import "./device.css";
+/* 极光工艺材质层:微高光棱线 / 多层接触与环境阴影 / 浮层磨砂玻璃 */
+@import "./surface.css";
+/* tone resolver:当前语义色 → 6 槽位(文件内部已自带 @layer ms.theme) */
+@import "./tone.css";
+/* 效果开关:动效 / 发光乘子 */
+@import "./effects.css" layer(ms.motion);
+/* 进场 / 滚动特效系统(必须晚于 effects.css —— 引用 --ms-motion-scale / --ms-dur-* / --ms-ease-*) */
+@import "./reveal.css" layer(ms.motion);
+/* 文字排版共享尺度 token:字号阶梯 / 行高 / 字距(文件内部已自带 @layer ms.tokens) */
+@import "./typography.css";
+
+@import "./components/Button.css" layer(ms.components);
+@import "./components/Input.css" layer(ms.components);
+@import "./components/Card.css" layer(ms.components);
+@import "./components/Badge.css" layer(ms.components);
+@import "./components/Switch.css" layer(ms.components);
+@import "./components/Checkbox.css" layer(ms.components);
+@import "./components/Textarea.css" layer(ms.components);
+@import "./components/Alert.css" layer(ms.components);
+@import "./components/Spinner.css" layer(ms.components);
+@import "./components/Divider.css" layer(ms.components);
+@import "./components/Avatar.css" layer(ms.components);
+@import "./components/Progress.css" layer(ms.components);
+@import "./components/Skeleton.css" layer(ms.components);
+@import "./components/Tag.css" layer(ms.components);
+@import "./components/Kbd.css" layer(ms.components);
+@import "./components/Label.css" layer(ms.components);
+@import "./components/Menu.css" layer(ms.components);
+@import "./components/Dialog.css" layer(ms.components);
+@import "./components/Tooltip.css" layer(ms.components);
+@import "./components/Select.css" layer(ms.components);
+@import "./components/Popover.css" layer(ms.components);
+@import "./components/Tabs.css" layer(ms.components);
+@import "./components/Accordion.css" layer(ms.components);
+@import "./components/Table.css" layer(ms.components);
+@import "./components/Breadcrumb.css" layer(ms.components);
+@import "./components/Pagination.css" layer(ms.components);
+@import "./components/Radio.css" layer(ms.components);
+@import "./components/Slider.css" layer(ms.components);
+@import "./components/NumberInput.css" layer(ms.components);
+@import "./components/Toast.css" layer(ms.components);
+@import "./components/AlertDialog.css" layer(ms.components);
+@import "./components/Timeline.css" layer(ms.components);
+@import "./components/Drawer.css" layer(ms.components);
+@import "./components/Popconfirm.css" layer(ms.components);
+@import "./components/ContextMenu.css" layer(ms.components);
+@import "./components/Text.css" layer(ms.components);
+@import "./components/Heading.css" layer(ms.components);
+@import "./components/Paragraph.css" layer(ms.components);
+@import "./components/Code.css" layer(ms.components);
+@import "./components/Link.css" layer(ms.components);
+@import "./components/Blockquote.css" layer(ms.components);
+@import "./components/List.css" layer(ms.components);
+@import "./components/Stack.css" layer(ms.components);
+@import "./components/Flex.css" layer(ms.components);
+@import "./components/Grid.css" layer(ms.components);
+@import "./components/Container.css" layer(ms.components);
+@import "./components/Center.css" layer(ms.components);
+@import "./components/AspectRatio.css" layer(ms.components);
+@import "./components/Segmented.css" layer(ms.components);
+@import "./components/Empty.css" layer(ms.components);
+@import "./components/Result.css" layer(ms.components);
+@import "./components/Rate.css" layer(ms.components);
+@import "./components/Descriptions.css" layer(ms.components);
+@import "./components/Steps.css" layer(ms.components);
+@import "./components/Form.css" layer(ms.components);
+@import "./components/DatePicker.css" layer(ms.components);
+@import "./components/Tree.css" layer(ms.components);
+@import "./components/Statistic.css" layer(ms.components);
+@import "./components/PinInput.css" layer(ms.components);
+@import "./components/Anchor.css" layer(ms.components);
+@import "./components/Watermark.css" layer(ms.components);
+@import "./components/BackTop.css" layer(ms.components);
+@import "./components/ColorPicker.css" layer(ms.components);
+@import "./components/Upload.css" layer(ms.components);
+@import "./components/Cascader.css" layer(ms.components);
+@import "./components/Splitter.css" layer(ms.components);
+@import "./components/Affix.css" layer(ms.components);
+@import "./components/Transfer.css" layer(ms.components);
+@import "./components/TimePicker.css" layer(ms.components);
+@import "./components/Mentions.css" layer(ms.components);
+@import "./components/Carousel.css" layer(ms.components);
+@import "./components/FloatButton.css" layer(ms.components);
+@import "./components/Tour.css" layer(ms.components);
+@import "./components/AutoComplete.css" layer(ms.components);
+@import "./components/Image.css" layer(ms.components);
+@import "./components/Mark.css" layer(ms.components);
+@import "./components/VisuallyHidden.css" layer(ms.components);
+@import "./components/ConfigProvider.css" layer(ms.components);
+@import "./components/Prose.css" layer(ms.components);
+@import "./components/Spin.css" layer(ms.components);
+@import "./components/Command.css" layer(ms.components);
+@import "./components/ScrollArea.css" layer(ms.components);
+@import "./components/Toolbar.css" layer(ms.components);
+@import "./components/CopyButton.css" layer(ms.components);
+@import "./components/Marquee.css" layer(ms.components);
+@import "./components/Editable.css" layer(ms.components);
+@import "./components/TagInput.css" layer(ms.components);
+@import "./components/Dropdown.css" layer(ms.components);
+@import "./components/Collapsible.css" layer(ms.components);
+@import "./components/Toggle.css" layer(ms.components);
+@import "./components/Menubar.css" layer(ms.components);
+@import "./components/NavigationMenu.css" layer(ms.components);
+@import "./components/HoverCard.css" layer(ms.components);
+@import "./components/Calendar.css" layer(ms.components);
+@import "./components/BrowserCapabilities.css" layer(ms.components);
+@import "./components/BrowserAdvanced.css" layer(ms.components);
+@import "./components/BrowserHardwareOpfs.css" layer(ms.components);
+@import "./components/DataGrid.css" layer(ms.components);
+@import "./components/KanbanBoard.css" layer(ms.components);
+@import "./components/FlowCanvas.css" layer(ms.components);
+@import "./components/DiffViewer.css" layer(ms.components);
+@import "./components/CommandWorkbench.css" layer(ms.components);
+@import "./components/RichTextComposer.css" layer(ms.components);
+@import "./components/QueryBuilder.css" layer(ms.components);
+@import "./components/GanttTimeline.css" layer(ms.components);
+@import "./components/JsonInspector.css" layer(ms.components);
+@import "./components/SplitWorkbench.css" layer(ms.components);
+@import "./components/CalendarScheduler.css" layer(ms.components);
+@import "./components/ImageCropper.css" layer(ms.components);
+@import "./components/FileUploadManager.css" layer(ms.components);
+@import "./components/FormDesigner.css" layer(ms.components);
+@import "./components/FullstackHub.css" layer(ms.components);

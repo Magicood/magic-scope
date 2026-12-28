@@ -15,7 +15,7 @@
   ],
   "status": "stable",
   "version": "0.1.0",
-  "frameworks": ["react"],
+  "frameworks": ["react", "vue", "web-component"],
   "source": {
     "type": "inspired",
     "url": "https://www.radix-ui.com/primitives/docs/components/toggle",

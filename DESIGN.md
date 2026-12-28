@@ -1,10 +1,10 @@
-<!-- 本文件由 Claude Code 经 foundation-blueprint workflow(6 维并行探索 + 综合自检)生成,Magic 审定。
-     配套:FOUNDATION.md(设计哲学/路线图)、CLAUDE.md(操作手册)。
+<!-- 本文件为 magic-scope 设计语言地基蓝图，由 Magic 审定定稿。
+     配套:FOUNDATION.md(设计哲学/路线图)。
      状态:地基蓝图 v0 —— 附录 A 的 17 项地基决策已于 2026-06-24 拍板定稿。-->
 
 # DESIGN.md — magic-scope 设计语言架构 / 地基蓝图
 
-> 本文件是 `magic-scope` 的**设计语言唯一权威**,与 `FOUNDATION.md`(项目背景 / 路线图)、`CLAUDE.md`(操作手册)三者构成开工前必读。
+> 本文件是 `magic-scope` 的**设计语言唯一权威**,与 `FOUNDATION.md`(项目背景 / 路线图)共同构成开发前必读规范。
 > 一句话定调:**唯一真相源是一份纯 TS 的「核心契约」对象;主题引擎把契约编译成一组 `--ms-*` CSS 变量,挂在 `<html>` 的 `data-*` 作用域上;一切变化(主题 / 配色 / 明暗 / 密度 / 动效强度 / 变体)都坍缩成「换一组变量值」或「改一个 `data-*` 属性」,组件零改动、零重渲染、可被 CSS 平滑过渡。**
 
 ---
@@ -976,7 +976,7 @@ import '@magic-scope/tokens/themes/arcane-dark.css';
 
 - tokens 本体登记为一条 `category: "foundation"` 条目,每个主题预设各自登记为 `category: "theme"` 条目(便于「主题市场」式浏览 / 溯源)。
 - `registry/build-index.ts` 扫描范围扩大到 `packages/*/src/**/component.json`(含 tokens 与各 theme);`component.schema.ts` 的 `category` 枚举新增 `foundation` 与 `theme`,`frameworks` 含 `tokens`(此 schema 改动由 registry 维度统一收口)。
-- 每次改 tokens / 新增主题预设都要 `pnpm changeset`(版本级溯源,呼应 CLAUDE.md 硬性约定)。
+- 每次改 tokens / 新增主题预设都要 `pnpm changeset`(版本级溯源,严格遵守发布规范)。
 
 ---
 

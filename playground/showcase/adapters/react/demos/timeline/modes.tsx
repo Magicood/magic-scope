@@ -24,7 +24,7 @@ function Track({ mode, label }: { mode: TimelineMode; label: string }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
       <span style={{ fontSize: '0.8125rem', opacity: 0.7 }}>{label}</span>
-      <Timeline mode={mode} pending style={{ inlineSize: 'min(360px, 100%)' }}>
+      <Timeline mode={mode} pending style={{ inlineSize: 'min(580px, 100%)' }}>
         {EVENTS.map((e) => (
           <TimelineItem
             key={e.title}
@@ -49,7 +49,7 @@ export default function Demo() {
       ))}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
         <span style={{ fontSize: '0.8125rem', opacity: 0.7 }}>reverse 倒序 + dashed 虚线</span>
-        <Timeline reverse lineStyle="dashed" style={{ inlineSize: 'min(360px, 100%)' }}>
+        <Timeline reverse lineStyle="dashed" style={{ inlineSize: 'min(580px, 100%)' }}>
           {EVENTS.map((e) => (
             <TimelineItem
               key={e.title}

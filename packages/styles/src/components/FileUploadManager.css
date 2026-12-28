@@ -1,0 +1,143 @@
+/* FileUploadManager: 分片上传 / SHA-256 秒传 / 断点续传与离线降级队列 */
+
+.ms-uploader {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1.1rem;
+  border-radius: var(--ms-radius-xl, 16px);
+  background: var(--ms-surface-card, var(--ms-color-surface));
+  border: 1px solid var(--ms-border-subtle, var(--ms-color-border));
+  box-shadow: var(--ms-shadow-card, none);
+  min-inline-size: 0;
+}
+
+.ms-uploader__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.ms-uploader__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  border: 1px solid var(--ms-color-border);
+  background: color-mix(in oklab, var(--ms-color-bg) 60%, transparent);
+  color: var(--ms-color-fg-muted);
+}
+
+.ms-uploader__status[data-online] {
+  border-color: color-mix(in oklab, var(--ms-color-success) 45%, var(--ms-color-border));
+  background: color-mix(in oklab, var(--ms-color-success) 14%, transparent);
+  color: var(--ms-color-success);
+}
+
+.ms-uploader__dropzone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.15rem;
+  border-radius: var(--ms-radius-lg, 12px);
+  border: 1.5px dashed color-mix(in oklab, var(--ms-color-primary) 48%, var(--ms-color-border));
+  background: color-mix(in oklab, var(--ms-color-primary) 6%, transparent);
+}
+
+.ms-uploader__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.ms-uploader__btn {
+  padding: 0.42rem 0.78rem;
+  border-radius: var(--ms-radius-md, 10px);
+  border: 1px solid var(--ms-color-border);
+  background: var(--ms-color-surface);
+  color: var(--ms-color-fg);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.ms-uploader__btn--primary {
+  background: var(--ms-color-primary);
+  border-color: var(--ms-color-primary);
+  color: var(--ms-color-on-primary, #ffffff);
+}
+
+.ms-uploader__list {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.ms-uploader__item {
+  display: grid;
+  gap: 0.48rem;
+  padding: 0.8rem 0.9rem;
+  border-radius: var(--ms-radius-md, 10px);
+  border: 1px solid var(--ms-color-border);
+  background: color-mix(in oklab, var(--ms-color-bg) 55%, transparent);
+}
+
+.ms-uploader__item-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.ms-uploader__name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ms-color-fg);
+}
+
+.ms-uploader__meta {
+  font-family: var(--ms-font-mono);
+  font-size: 0.72rem;
+  color: var(--ms-color-fg-muted);
+}
+
+.ms-uploader__chunks {
+  display: flex;
+  gap: 0.22rem;
+  block-size: 0.45rem;
+}
+
+.ms-uploader__chunk {
+  flex: 1;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--ms-color-border) 80%, transparent);
+}
+
+.ms-uploader__chunk[data-done] {
+  background: var(--ms-color-primary);
+}
+
+.ms-uploader__chunk[data-instant] {
+  background: var(--ms-color-success);
+}
+
+.ms-uploader__badge {
+  padding: 0.14rem 0.52rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: color-mix(in oklab, var(--ms-color-primary) 14%, transparent);
+  color: var(--ms-color-primary);
+}
+
+.ms-uploader__badge--instant {
+  background: color-mix(in oklab, var(--ms-color-success) 16%, transparent);
+  color: var(--ms-color-success);
+}

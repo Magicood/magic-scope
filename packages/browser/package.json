@@ -1,0 +1,53 @@
+{
+  "name": "@magic-scope/browser",
+  "version": "0.1.0",
+  "description": "magic-scope 现代浏览器前沿 Web 能力引擎(Document PiP / EyeDropper / File System Access / Web Speech / Screen Capture / Wake Lock / Web Share / BroadcastChannel / View Transitions,零依赖带优雅降级)",
+  "type": "module",
+  "license": "Apache-2.0",
+  "sideEffects": false,
+  "keywords": [
+    "browser-apis",
+    "web-platform",
+    "document-pip",
+    "eyedropper",
+    "file-system-access",
+    "web-speech",
+    "wake-lock",
+    "view-transitions",
+    "magic-scope"
+  ],
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Magicood/magic-scope.git",
+    "directory": "packages/browser"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

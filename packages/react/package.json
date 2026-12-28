@@ -3,7 +3,7 @@
   "version": "0.2.2",
   "description": "magic-scope React 组件包(魔法主题)",
   "type": "module",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "sideEffects": [
     "**/*.css"
   ],
@@ -38,6 +38,26 @@
         "default": "./dist/index.cjs"
       }
     },
+    "./browser": {
+      "import": {
+        "types": "./dist/browser/index.d.ts",
+        "default": "./dist/browser/index.js"
+      },
+      "require": {
+        "types": "./dist/browser/index.d.cts",
+        "default": "./dist/browser/index.cjs"
+      }
+    },
+    "./scenarios": {
+      "import": {
+        "types": "./dist/scenarios/index.d.ts",
+        "default": "./dist/scenarios/index.js"
+      },
+      "require": {
+        "types": "./dist/scenarios/index.d.cts",
+        "default": "./dist/scenarios/index.cjs"
+      }
+    },
     "./styles.css": "./dist/styles.css",
     "./registry.json": "./dist/registry.json"
   },
@@ -54,6 +74,9 @@
     "react-dom": ">=18"
   },
   "dependencies": {
+    "@magic-scope/browser": "workspace:*",
+    "@magic-scope/core": "workspace:*",
+    "@magic-scope/styles": "workspace:*",
     "@magic-scope/tokens": "workspace:*"
   },
   "repository": {

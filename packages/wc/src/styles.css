@@ -1,0 +1,58 @@
+/* @magic-scope/wc 样式入口 —— 复用框架无关共享样式真源 @magic-scope/styles */
+@import "../../styles/src/styles.css";
+
+/* 让自定义元素宿主默认以透明布局流参与页面排版，不产生多余盒模型干扰 */
+@layer ms.components {
+  :where(
+    ms-button,
+    ms-button-group,
+    ms-copy-button,
+    ms-toggle,
+    ms-link,
+    ms-badge,
+    ms-tag,
+    ms-avatar,
+    ms-kbd,
+    ms-spinner,
+    ms-switch,
+    ms-checkbox,
+    ms-radio,
+    ms-tooltip,
+    ms-popover,
+    ms-segmented
+  ) {
+    display: inline-flex;
+    vertical-align: middle;
+  }
+
+  :where(
+    ms-input,
+    ms-textarea,
+    ms-slider,
+    ms-number-input,
+    ms-select,
+    ms-card,
+    ms-empty,
+    ms-statistic,
+    ms-divider,
+    ms-alert,
+    ms-progress,
+    ms-skeleton,
+    ms-tabs,
+    ms-accordion,
+    ms-breadcrumb,
+    ms-pagination,
+    ms-radio-group,
+    ms-reveal
+  ) {
+    display: block;
+  }
+
+  :where(ms-config-provider) {
+    display: contents;
+  }
+
+  :where(ms-dialog, ms-drawer, ms-toaster) {
+    display: contents;
+  }
+}

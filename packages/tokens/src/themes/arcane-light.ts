@@ -3,24 +3,23 @@ import { palette } from '../primitive/palette';
 import { sharedDimension, sharedMotion, sharedTypography } from './shared';
 
 /**
- * 浅色(Arcane) —— 默认预设主题的 light 变体。
- * 底色族走中性 zinc 阶字面量(清爽、留白);深色文字 on 浅底,对比充裕(WCAG AA 全过)。品牌紫只保留在 primary/accent/selection/glow。
+ * 浅色(Arcane · 极光工艺浅色预设)。
+ * 温润微凉瓷白画布(#F7F7FA)托起纯白卡片(#FFFFFF)与浅灰凹槽(#EFEFF4),
+ * 配合精细多层阴影与清晰对比,与深色模式同样具备工艺质感。
  */
 export const arcaneLight: ThemeContract = {
   meta: { name: 'arcane', colorScheme: 'light', label: '浅色' },
   color: {
-    // 底色族:中性近白(去紫调),层次柔。
-    bg: '#FCFCFD',
+    bg: '#F7F7FA',
     surface: '#FFFFFF',
     surfaceRaised: '#FFFFFF',
-    surfaceSunken: '#F4F4F5',
-    overlay: 'rgba(24, 24, 27, 0.40)',
-    fg: '#18181B',
-    fgMuted: '#52525B',
-    fgSubtle: '#6E6E78',
-    // 半透明黑 hairline(与 dark 的半透明白同一套思路)。
-    border: 'rgba(24, 24, 27, 0.08)',
-    borderStrong: 'rgba(24, 24, 27, 0.16)',
+    surfaceSunken: '#EFEFF4',
+    overlay: 'rgba(15, 15, 24, 0.36)',
+    fg: '#111118',
+    fgMuted: '#525260',
+    fgSubtle: '#6E6E80',
+    border: 'rgba(17, 17, 24, 0.09)',
+    borderStrong: 'rgba(17, 17, 24, 0.18)',
     primary: palette.arcane[600],
     primaryHover: palette.arcane[700],
     primaryActive: palette.arcane[800],
@@ -38,10 +37,10 @@ export const arcaneLight: ThemeContract = {
     link: palette.arcane[600],
     linkHover: palette.arcane[700],
     linkVisited: palette.ember[700],
-    selection: '#DDD6FE',
-    onSelection: '#18181B',
+    selection: 'rgba(124, 58, 237, 0.18)',
+    onSelection: '#111118',
     focusRing: palette.arcane[500],
-    glow: palette.arcane[400],
+    glow: palette.arcane[500],
   },
   dimension: sharedDimension,
   typography: sharedTypography,

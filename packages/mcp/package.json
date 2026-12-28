@@ -1,0 +1,69 @@
+{
+  "name": "@magic-scope/mcp",
+  "version": "0.1.0",
+  "description": "Standalone zero-dependency Model Context Protocol (MCP) server for the magic-scope multi-framework UI design system, OKLCH theme engine, modern Web APIs, and fullstack companions.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "sideEffects": false,
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "magic-scope",
+    "ui",
+    "design-system",
+    "react",
+    "vue",
+    "web-components"
+  ],
+  "homepage": "https://github.com/Magicood/magic-scope/tree/main/packages/mcp#readme",
+  "bugs": {
+    "url": "https://github.com/Magicood/magic-scope/issues"
+  },
+  "bin": {
+    "magic-scope-mcp": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Magicood/magic-scope.git",
+    "directory": "packages/mcp"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@magic-scope/tokens": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsup": "^8.4.0",
+    "typescript": "^6.0.0",
+    "vitest": "^3.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "name": "@magic-scope/styles",
+  "version": "0.1.0",
+  "description": "magic-scope 框架无关共享样式真源(Cascade Layers + 极光工艺材质层 + 全组件 CSS)",
+  "type": "module",
+  "license": "Apache-2.0",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "keywords": [
+    "css",
+    "design-system",
+    "styles",
+    "cascade-layers",
+    "oklch",
+    "magic-scope"
+  ],
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": "./dist/styles.css",
+    "./styles.css": "./dist/styles.css",
+    "./base.css": "./dist/base.css",
+    "./reveal.css": "./dist/reveal.css"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "true",
+    "clean": "rm -rf dist"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Magicood/magic-scope.git",
+    "directory": "packages/styles"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

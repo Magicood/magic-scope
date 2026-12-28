@@ -235,7 +235,9 @@ describe('Timeline + TimelineItem', () => {
  * 判据走真实 CSS 解析而不是正则:正则版曾经三种真回归全都检不出(归属整体对调、
  * 间距规则被删、间距搬到带修饰符的选择器上),给的是虚假安全感。 */
 describe('Timeline 连线契约(静态解析 CSS)', () => {
-  const rules = parseCssRules(readFileSync(join(import.meta.dirname, 'Timeline.css'), 'utf8'));
+  const rules = parseCssRules(
+    readFileSync(join(process.cwd(), 'packages/styles/src/components/Timeline.css'), 'utf8'),
+  );
   /** 命中「目标元素是 sel」的全部规则(不管前面挂了多少祖先 / 修饰符)。 */
   const rulesTargeting = (sel: string) =>
     rules.filter((r) => r.branches.some((b) => targetCompound(b) === sel));

@@ -1,10 +1,39 @@
-import { Component, type ReactNode, useState } from 'react';
-import { eventExample, parseEventParams } from '../core/eventSig';
+import { Component, type ReactNode, useEffect, useRef, useState } from 'react';
+import { eventExampleSources, parseEventParams } from '../core/eventSig';
+import {
+  getFrameworkSnippet,
+  hasMultiFramework,
+  mountVueDemo,
+  mountWcDemo,
+} from '../core/multiFramework';
 import { getProps } from '../core/props';
+import { buildExampleSources } from '../core/transpileDemo';
 import type { ComponentDoc } from '../core/types';
-import type { Control } from '../types';
+import type { Control, ControlValues } from '../types';
 import { CodeBlock } from '../ui/CodeBlock';
 import { useControls } from '../useControls';
+
+type ActiveFramework = 'react' | 'vue' | 'wc';
+
+function ExternalFrameworkStage({
+  id,
+  fw,
+  values,
+}: {
+  id: string;
+  fw: 'vue' | 'wc';
+  values: ControlValues;
+}) {
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  const serialized = JSON.stringify(values);
+  useEffect(() => {
+    const el = hostRef.current;
+    if (!el) return;
+    const parsed = JSON.parse(serialized) as ControlValues;
+    return fw === 'vue' ? mountVueDemo(id, el, parsed) : mountWcDemo(id, el, parsed);
+  }, [id, fw, serialized]);
+  return <div ref={hostRef} className="sc-ext-stage" />;
+}
 
 // 设备视口档（展示容器查询自适应 + 移动端形态切换）。
 const VIEWPORTS = [
@@ -120,6 +149,8 @@ export function ComponentDocV2({
   const { meta, react } = doc;
   const { values, set, reset } = useControls(meta.controls);
   const [vp, setVp] = useState<string>('full');
+  const multi = hasMultiFramework(meta.id);
+  const [fw, setFw] = useState<ActiveFramework>('react');
   const props = getProps(meta.propsName ?? meta.name, meta.alsoProps, meta.spread);
   // 事件分两块:① 组件**专有**事件精写(签名 + 逐个参数 + 说明 + 调用示例);
   // ② 透传原生元素的**通用**事件不在此重复,引用「通用事件」页(仅对有 spread 的组件)。
@@ -142,6 +173,11 @@ export function ComponentDocV2({
           <span className="sc-badge-src" title="props 由真实 TS 类型自动抽取">
             props 源自源码 ✓
           </span>
+          {multi && (
+            <span className="sc-badge-fw" title="已同步提供 Vue 3 与原生 Web Components">
+              React · Vue 3 · Web Components
+            </span>
+          )}
         </div>
         <h1 className="sc-h1">{meta.name}</h1>
         <p className="sc-summary">{meta.summary}</p>
@@ -151,30 +187,58 @@ export function ComponentDocV2({
       <section className="sc-section">
         <div className="sc-section__head">
           <h2 className="sc-h2">演示 Demo</h2>
-          <fieldset className="sc-seg2" aria-label="视口">
-            {VIEWPORTS.map((v) => (
-              <button
-                key={v.id}
-                type="button"
-                className="sc-seg2__btn"
-                data-active={vp === v.id ? '' : undefined}
-                aria-pressed={vp === v.id}
-                onClick={() => setVp(v.id)}
-              >
-                {v.label}
-              </button>
-            ))}
-          </fieldset>
+          <div className="sc-section__tools">
+            {multi && (
+              <fieldset className="sc-seg2" aria-label="框架切换">
+                {(
+                  [
+                    ['react', 'React'],
+                    ['vue', 'Vue 3'],
+                    ['wc', 'Web Components'],
+                  ] as const
+                ).map(([k, lab]) => (
+                  <button
+                    key={k}
+                    type="button"
+                    className="sc-seg2__btn"
+                    data-active={fw === k ? '' : undefined}
+                    aria-pressed={fw === k}
+                    onClick={() => setFw(k)}
+                  >
+                    {lab}
+                  </button>
+                ))}
+              </fieldset>
+            )}
+            <fieldset className="sc-seg2" aria-label="视口">
+              {VIEWPORTS.map((v) => (
+                <button
+                  key={v.id}
+                  type="button"
+                  className="sc-seg2__btn"
+                  data-active={vp === v.id ? '' : undefined}
+                  aria-pressed={vp === v.id}
+                  onClick={() => setVp(v.id)}
+                >
+                  {v.label}
+                </button>
+              ))}
+            </fieldset>
+          </div>
         </div>
-        <div className="sc-demo">
+        <div className={`sc-demo ${meta.controls.length === 0 ? 'sc-demo--full' : ''}`}>
           <div className="sc-demo__stage">
             <div
               className="sc-vpframe"
               data-framed={vp !== 'full' ? '' : undefined}
               style={{ inlineSize: width }}
             >
-              <DemoBoundary key={meta.id}>
-                <react.Playground values={values} />
+              <DemoBoundary key={`${meta.id}-${fw}`}>
+                {fw === 'react' ? (
+                  <react.Playground values={values} />
+                ) : (
+                  <ExternalFrameworkStage id={meta.id} fw={fw} values={values} />
+                )}
               </DemoBoundary>
             </div>
           </div>
@@ -199,26 +263,73 @@ export function ComponentDocV2({
             </aside>
           )}
         </div>
+        {fw !== 'react' && (
+          <div className="sc-fw-snippet">
+            <CodeBlock
+              key={`${meta.id}-${fw}`}
+              defaultOpen
+              preferredFramework={fw}
+              sources={{
+                vue: getFrameworkSnippet(meta.id, 'vue', values),
+                wc: getFrameworkSnippet(meta.id, 'wc', values),
+              }}
+            />
+          </div>
+        )}
       </section>
 
       {react.demos.length > 0 && (
         <section className="sc-section">
-          <h2 className="sc-h2">示例 Examples（代码即运行物 ✓）</h2>
+          <div className="sc-section__head">
+            <h2 className="sc-h2">
+              示例 Examples（
+              {multi ? 'React · Vue 3 · Web Components 同步覆盖 ✓' : '代码即运行物 ✓'}）
+            </h2>
+            {multi && (
+              <fieldset className="sc-seg2" aria-label="示例源码框架">
+                {(
+                  [
+                    ['react', 'React'],
+                    ['vue', 'Vue 3'],
+                    ['wc', 'Web Components'],
+                  ] as const
+                ).map(([k, lab]) => (
+                  <button
+                    key={k}
+                    type="button"
+                    className="sc-seg2__btn"
+                    data-active={fw === k ? '' : undefined}
+                    aria-pressed={fw === k}
+                    onClick={() => setFw(k)}
+                  >
+                    {lab}
+                  </button>
+                ))}
+              </fieldset>
+            )}
+          </div>
           <div className="sc-examples">
-            {react.demos.map((d) => (
-              <div key={d.name} className="sc-example">
-                <div className="sc-example__head">
-                  <strong>{d.name}</strong>
-                  <span>实时渲染 + 真实源码,同一文件</span>
+            {react.demos.map((d) => {
+              const sources = buildExampleSources(meta.id, d.sources.react ?? '', multi);
+              return (
+                <div key={d.name} className="sc-example">
+                  <div className="sc-example__head">
+                    <strong>{d.name}</strong>
+                    <span>
+                      {multi
+                        ? '实时渲染 · React / Vue 3 / Web Components 三端示例源码'
+                        : '实时渲染 + 真实源码,同一文件'}
+                    </span>
+                  </div>
+                  <div className="sc-example__stage">
+                    <DemoBoundary>
+                      <d.Comp />
+                    </DemoBoundary>
+                  </div>
+                  <CodeBlock sources={sources} preferredFramework={fw} />
                 </div>
-                <div className="sc-example__stage">
-                  <DemoBoundary>
-                    <d.Comp />
-                  </DemoBoundary>
-                </div>
-                <CodeBlock sources={d.sources} />
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
       )}
@@ -269,9 +380,33 @@ export function ComponentDocV2({
 
       {(ownEvents.length > 0 || meta.spread) && (
         <section className="sc-section">
-          <h2 className="sc-h2">
-            事件 Events{ownEvents.length > 0 ? `（${ownEvents.length} 个组件专有）` : ''}
-          </h2>
+          <div className="sc-section__head">
+            <h2 className="sc-h2">
+              事件 Events{ownEvents.length > 0 ? `（${ownEvents.length} 个组件专有）` : ''}
+            </h2>
+            {multi && ownEvents.length > 0 && (
+              <fieldset className="sc-seg2" aria-label="事件示例框架">
+                {(
+                  [
+                    ['react', 'React'],
+                    ['vue', 'Vue 3'],
+                    ['wc', 'Web Components'],
+                  ] as const
+                ).map(([k, lab]) => (
+                  <button
+                    key={k}
+                    type="button"
+                    className="sc-seg2__btn"
+                    data-active={fw === k ? '' : undefined}
+                    aria-pressed={fw === k}
+                    onClick={() => setFw(k)}
+                  >
+                    {lab}
+                  </button>
+                ))}
+              </fieldset>
+            )}
+          </div>
 
           {ownEvents.length > 0 && (
             <div className="sc-events">
@@ -308,7 +443,10 @@ export function ComponentDocV2({
                       </div>
                     )}
                     {e.description && <p className="sc-event__desc">{e.description}</p>}
-                    <CodeBlock sources={{ react: eventExample(meta.name, e.name, params) }} />
+                    <CodeBlock
+                      sources={eventExampleSources(meta.name, meta.id, e.name, params, multi)}
+                      preferredFramework={fw}
+                    />
                   </div>
                 );
               })}
@@ -317,9 +455,10 @@ export function ComponentDocV2({
 
           {meta.spread && (
             <p className="sc-event__native">
-              + 透传原生 <code>&lt;{meta.spread}&gt;</code> 的全部标准事件(onClick / onFocus /
-              onKeyDown / onPointer* 等),绑定方式同原生 <code>{'onX={(e) => …}'}</code> ——
-              完整清单与示例见 <a href="#/~events">通用事件 →</a>
+              + 透传原生 <code>&lt;{meta.spread}&gt;</code> 的全部标准事件（React{' '}
+              <code>onClick</code> / Vue 3 <code>@click</code> / Web Components{' '}
+              <code>addEventListener('click', …)</code>）—— 完整三框架映射清单与示例见{' '}
+              <a href="#/~events">通用事件 →</a>
             </p>
           )}
         </section>

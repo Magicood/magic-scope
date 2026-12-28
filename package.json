@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "license": "Apache-2.0",
   "description": "可发布到 npm 的多框架 UI 组件库 + 自动化收录流水线(主题:魔法)",
   "packageManager": "pnpm@11.5.0",
   "engines": {
@@ -27,6 +28,9 @@
     "release": "pnpm build && changeset publish",
     "play": "vite playground",
     "play:showcase": "vite playground/showcase",
+    "build:showcase": "vite build playground/showcase",
+    "build:prod": "pnpm build && pnpm build:showcase",
+    "start:prod": "node packages/server/dist/cli.js",
     "gen:props": "tsx scripts/extract-props.ts",
     "check:props": "tsx scripts/extract-props.ts --check",
     "check:showcase": "tsx scripts/check-showcase.ts",
@@ -42,6 +46,7 @@
     "@testing-library/user-event": "^14.6.1",
     "@types/node": "^26.0.0",
     "@vitejs/plugin-react": "^4.7.0",
+    "@vue/test-utils": "^2.6.0",
     "jsdom": "^29.1.1",
     "react": "^19.2.7",
     "react-docgen-typescript": "^2.4.0",
@@ -52,6 +57,7 @@
     "vite": "^5.4.21",
     "vitepress": "^1.6.4",
     "vitest": "^3.2.6",
+    "vue": "^3.5.38",
     "zod": "^4.4.3"
   }
 }

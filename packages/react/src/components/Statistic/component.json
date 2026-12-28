@@ -6,7 +6,7 @@
   "tags": ["statistic", "metric", "number", "kpi", "data-display", "count-up", "trend", "skeleton"],
   "status": "stable",
   "version": "0.1.0",
-  "frameworks": ["react"],
+  "frameworks": ["react", "vue", "web-component"],
   "source": {
     "type": "original",
     "capturedAt": "2026-06-26",

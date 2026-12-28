@@ -1,0 +1,178 @@
+/* CalendarScheduler: 周视图时间轴 + 扫描线零重叠泳道布局 */
+
+.ms-scheduler {
+  display: grid;
+  gap: 0.85rem;
+  padding: 1.1rem;
+  border-radius: var(--ms-radius-xl, 16px);
+  background: var(--ms-surface-card, var(--ms-color-surface));
+  border: 1px solid var(--ms-border-subtle, var(--ms-color-border));
+  box-shadow: var(--ms-shadow-card, none);
+  min-inline-size: 0;
+}
+
+.ms-scheduler__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.ms-scheduler__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.ms-scheduler__btn {
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--ms-radius-md, 10px);
+  border: 1px solid var(--ms-color-border);
+  background: var(--ms-color-surface);
+  color: var(--ms-color-fg);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.ms-scheduler__btn--primary {
+  background: var(--ms-color-primary);
+  border-color: var(--ms-color-primary);
+  color: var(--ms-color-on-primary, #ffffff);
+}
+
+@media (hover: hover) {
+  .ms-scheduler__btn:hover {
+    border-color: var(--ms-color-primary);
+  }
+}
+
+.ms-scheduler__scroll {
+  overflow-x: auto;
+  border-radius: var(--ms-radius-md, 10px);
+  border: 1px solid var(--ms-color-border);
+  background: color-mix(in oklab, var(--ms-color-bg) 72%, transparent);
+}
+
+.ms-scheduler__grid {
+  display: grid;
+  grid-template-columns: 3.6rem repeat(5, minmax(11.5rem, 1fr));
+  min-inline-size: 62rem;
+}
+
+.ms-scheduler__head-cell {
+  padding: 0.55rem 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ms-color-fg);
+  border-block-end: 1px solid var(--ms-color-border);
+  border-inline-end: 1px solid var(--ms-color-border);
+  background: color-mix(in oklab, var(--ms-color-surface) 88%, transparent);
+  align-self: stretch;
+}
+
+.ms-scheduler__gutter {
+  display: grid;
+  border-inline-end: 1px solid var(--ms-color-border);
+  align-self: stretch;
+}
+
+.ms-scheduler__hour-label {
+  block-size: 3rem;
+  padding: 0.2rem 0.4rem 0 0;
+  text-align: end;
+  font-family: var(--ms-font-mono);
+  font-size: 0.7rem;
+  color: var(--ms-color-fg-muted);
+  border-block-end: 1px dashed color-mix(in oklab, var(--ms-color-border) 55%, transparent);
+}
+
+.ms-scheduler__day-col {
+  position: relative;
+  border-inline-end: 1px solid var(--ms-color-border);
+  align-self: stretch;
+}
+
+.ms-scheduler__slot-btn {
+  display: block;
+  inline-size: 100%;
+  block-size: 3rem;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-block-end: 1px dashed color-mix(in oklab, var(--ms-color-border) 50%, transparent);
+  font: inherit;
+  color: transparent;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .ms-scheduler__slot-btn:hover {
+    background: color-mix(in oklab, var(--ms-color-primary) 7%, transparent);
+  }
+}
+
+.ms-scheduler__event {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  padding: 0.32rem 0.45rem;
+  border-radius: var(--ms-radius-sm, 8px);
+  border: 1px solid color-mix(in oklab, var(--ms-color-primary) 45%, var(--ms-color-border));
+  background: color-mix(in oklab, var(--ms-color-primary) 18%, var(--ms-color-surface));
+  color: var(--ms-color-fg);
+  font-size: 0.74rem;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.16);
+}
+
+.ms-scheduler__event[data-tone="accent"] {
+  border-color: color-mix(in oklab, var(--ms-color-accent) 55%, var(--ms-color-border));
+  background: color-mix(in oklab, var(--ms-color-accent) 18%, var(--ms-color-surface));
+}
+
+.ms-scheduler__event[data-tone="success"] {
+  border-color: color-mix(in oklab, var(--ms-color-success) 55%, var(--ms-color-border));
+  background: color-mix(in oklab, var(--ms-color-success) 18%, var(--ms-color-surface));
+}
+
+.ms-scheduler__event[data-tone="warning"] {
+  border-color: color-mix(in oklab, var(--ms-color-warning) 55%, var(--ms-color-border));
+  background: color-mix(in oklab, var(--ms-color-warning) 18%, var(--ms-color-surface));
+}
+
+.ms-scheduler__event-title {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ms-scheduler__event-time {
+  font-family: var(--ms-font-mono);
+  font-size: 0.68rem;
+  color: var(--ms-color-fg-muted);
+}
+
+.ms-scheduler__event-ops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.22rem;
+  margin-block-start: auto;
+}
+
+.ms-scheduler__mini-op {
+  padding: 0.08rem 0.3rem;
+  border-radius: 4px;
+  border: 1px solid var(--ms-color-border);
+  background: color-mix(in oklab, var(--ms-color-bg) 75%, transparent);
+  color: var(--ms-color-fg);
+  font: inherit;
+  font-size: 0.66rem;
+  cursor: pointer;
+}

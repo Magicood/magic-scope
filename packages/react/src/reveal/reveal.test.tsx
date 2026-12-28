@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { observe, Reveal, RevealGroup } from './index';
 
 /** 读 reveal.css 原文验证框架无关契约(jsdom 不解析外部 CSS,直接断言规则文本)。 */
-const revealCss = readFileSync(join(process.cwd(), 'packages/react/src/reveal/reveal.css'), 'utf8');
+const revealCss = readFileSync(join(process.cwd(), 'packages/styles/src/reveal.css'), 'utf8');
 
 describe('observe(单例 observer)', () => {
   it('环境无 IntersectionObserver 时立即回调可见 —— 内容绝不卡隐藏态(SSR/降级兜底)', () => {

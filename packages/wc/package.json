@@ -1,0 +1,60 @@
+{
+  "name": "@magic-scope/wc",
+  "version": "0.1.0",
+  "description": "magic-scope 原生 Web Components 组件库(零框架依赖 Custom Elements,兼容 HTML / Svelte / Angular / Astro / Vue / React)",
+  "type": "module",
+  "license": "Apache-2.0",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "keywords": [
+    "web-components",
+    "custom-elements",
+    "ui",
+    "components",
+    "design-system",
+    "framework-agnostic",
+    "magic-scope"
+  ],
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@magic-scope/browser": "workspace:*",
+    "@magic-scope/core": "workspace:*",
+    "@magic-scope/styles": "workspace:*",
+    "@magic-scope/tokens": "workspace:*"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Magicood/magic-scope.git",
+    "directory": "packages/wc"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

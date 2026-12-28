@@ -1,0 +1,156 @@
+/* ============================================================================
+ * DiffViewer —— 纯自研 LCS 行级 + 词级代码差异对比器样式
+ * ============================================================================ */
+
+.ms-diff {
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  container-type: inline-size;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-lg);
+  background: var(--ms-color-surface);
+  box-shadow:
+    inset 0 1px 0 var(--ms-specular),
+    var(--ms-shadow-sm);
+  color: var(--ms-color-fg);
+  font-family: var(--ms-font-sans);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.ms-diff__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ms-space-2);
+  padding: 0.55rem var(--ms-space-3);
+  border-block-end: 1px solid var(--ms-color-border);
+  background: var(--ms-color-surface-raised);
+}
+
+.ms-diff__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.8rem;
+}
+.ms-diff__filename {
+  font-family: var(--ms-font-mono);
+  font-weight: 600;
+}
+.ms-diff__stat-add {
+  font-family: var(--ms-font-mono);
+  font-weight: 600;
+  color: var(--ms-color-success);
+}
+.ms-diff__stat-del {
+  font-family: var(--ms-font-mono);
+  font-weight: 600;
+  color: var(--ms-color-danger);
+}
+
+.ms-diff__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+.ms-diff__btn {
+  padding: 0.25rem 0.58rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-sm);
+  background: var(--ms-color-surface);
+  color: var(--ms-color-fg-muted);
+  font: inherit;
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+.ms-diff__btn[data-active] {
+  border-color: var(--ms-color-primary);
+  background: color-mix(in oklch, var(--ms-color-primary) 16%, var(--ms-color-surface));
+  color: var(--ms-color-fg);
+}
+@media (hover: hover) {
+  .ms-diff__btn:hover {
+    color: var(--ms-color-fg);
+    border-color: var(--ms-color-border-strong);
+  }
+}
+
+.ms-diff__body {
+  overflow-x: auto;
+  font-family: var(--ms-font-mono);
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+
+.ms-diff__split-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+@container (max-inline-size: 38rem) {
+  .ms-diff__split-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.ms-diff__line {
+  display: grid;
+  grid-template-columns: 2.75rem 1.25rem minmax(0, 1fr);
+  align-items: stretch;
+  border-block-end: 1px solid color-mix(in oklch, var(--ms-color-border) 45%, transparent);
+  min-inline-size: 0;
+}
+.ms-diff__split-row > .ms-diff__line:first-child {
+  border-inline-end: 1px solid var(--ms-color-border);
+}
+
+.ms-diff__line--add {
+  background: color-mix(in oklch, var(--ms-color-success) 13%, transparent);
+}
+.ms-diff__line--remove {
+  background: color-mix(in oklch, var(--ms-color-danger) 13%, transparent);
+}
+.ms-diff__line--empty {
+  background: color-mix(in oklch, var(--ms-color-fg) 3%, transparent);
+}
+
+.ms-diff__ln {
+  padding: 0.1rem 0.45rem;
+  text-align: end;
+  color: var(--ms-color-fg-subtle);
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+}
+.ms-diff__sign {
+  text-align: center;
+  user-select: none;
+  font-weight: 700;
+}
+.ms-diff__line--add .ms-diff__sign {
+  color: var(--ms-color-success);
+}
+.ms-diff__line--remove .ms-diff__sign {
+  color: var(--ms-color-danger);
+}
+
+.ms-diff__code {
+  padding: 0.1rem 0.55rem 0.1rem 0.15rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-inline-size: 0;
+}
+.ms-diff__mark-add {
+  background: color-mix(in oklch, var(--ms-color-success) 32%, transparent);
+  color: inherit;
+  border-radius: 3px;
+}
+.ms-diff__mark-del {
+  background: color-mix(in oklch, var(--ms-color-danger) 32%, transparent);
+  color: inherit;
+  border-radius: 3px;
+}

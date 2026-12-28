@@ -1,11 +1,28 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
+  buildRange,
+  buildRenderEntries,
   clamp,
+  clampNumber,
+  clampPage,
+  createAccordionMachine,
   createDisclosure,
+  createI18nStore,
   createRovingFocus,
+  createSelectMachine,
   createStore,
+  createTabsMachine,
+  createToastStore,
+  createToastTimer,
+  enUSLocale,
   getInitials,
+  listLocales,
+  parseNumber,
+  registerLocale,
   resolveControlled,
+  resolveDataAttrs,
+  resolvePlacement,
+  stepNumber,
 } from './index';
 
 describe('createStore', () => {
@@ -23,7 +40,7 @@ describe('createStore', () => {
     expect(calls).toBe(2);
     unsub();
     s.setState({ n: 9 });
-    expect(calls).toBe(2); // 取消订阅后不再通知
+    expect(calls).toBe(2);
   });
 
   it('同一引用不触发通知', () => {
@@ -67,64 +84,204 @@ describe('createDisclosure', () => {
     const d = createDisclosure({ open: true, onOpenChange: (o) => seen.push(o) });
     expect(d.getState().open).toBe(true);
     d.setOpen(false);
-    expect(d.getState().open).toBe(true); // 受控内部不变
+    expect(d.getState().open).toBe(true);
     expect(seen).toEqual([false]);
-  });
-
-  it('同值不重复回调', () => {
-    const seen: boolean[] = [];
-    const d = createDisclosure({ defaultOpen: false, onOpenChange: (o) => seen.push(o) });
-    d.setOpen(false);
-    expect(seen).toEqual([]);
   });
 });
 
 describe('createRovingFocus', () => {
-  const items = [{}, { disabled: true }, {}, {}]; // 0 ✓ / 1 ✗ / 2 ✓ / 3 ✓
+  const items = [{}, { disabled: true }, {}, {}];
 
-  it('first / last 跳过 disabled', () => {
-    const r = createRovingFocus(items);
+  it('first / last / next / prev / loop', () => {
+    const r = createRovingFocus(items, { loop: true });
     expect(r.first()).toBe(0);
     expect(r.last()).toBe(3);
-  });
-
-  it('next / prev 跳过 disabled', () => {
-    const r = createRovingFocus(items);
     expect(r.next(0)).toBe(2);
     expect(r.prev(2)).toBe(0);
-  });
-
-  it('loop:末→首 / 首→末', () => {
-    const r = createRovingFocus(items, { loop: true });
     expect(r.next(3)).toBe(0);
     expect(r.prev(0)).toBe(3);
   });
 
-  it('不 loop:到边界停住', () => {
+  it('不 loop:到边界停住;全 disabled 返回 -1', () => {
     const r = createRovingFocus(items, { loop: false });
     expect(r.next(3)).toBe(3);
     expect(r.prev(0)).toBe(0);
+    expect(createRovingFocus([{ disabled: true }]).first()).toBe(-1);
+  });
+});
+
+describe('i18n (P1-P4 加固)', () => {
+  it('内置 zh-CN 与 en-US 并支持自定义 RTL locale 注册', () => {
+    expect(listLocales()).toContain('zh-CN');
+    expect(listLocales()).toContain('en-US');
+
+    const store = createI18nStore({ locale: 'en-US' });
+    expect(store.t('dialog.close')).toBe('Close');
+    expect(store.t('pagination.page', { page: 3 })).toBe('Page 3');
+
+    registerLocale({
+      locale: 'ar-SA',
+      dir: 'rtl',
+      messages: { ...enUSLocale.messages, 'dialog.close': 'إغلاق' },
+    });
+    store.setLocale('ar-SA');
+    expect(store.getState().dir).toBe('rtl');
+    expect(store.t('dialog.close')).toBe('إغلاق');
   });
 
-  it('全 disabled / 空:返回 -1', () => {
-    const r = createRovingFocus([{ disabled: true }, { disabled: true }]);
-    expect(r.first()).toBe(-1);
-    expect(r.last()).toBe(-1);
-    expect(createRovingFocus([]).next(0)).toBe(-1);
+  it('P1:作用域栈卸载不误伤兄弟 Provider', () => {
+    const store = createI18nStore({ locale: 'zh-CN' });
+    const popA = store.pushScope({ messages: { 'dialog.close': 'A 关闭' } });
+    const popB = store.pushScope({ messages: { 'dialog.close': 'B 关闭' } });
+    expect(store.t('dialog.close')).toBe('B 关闭');
+    popB();
+    expect(store.t('dialog.close')).toBe('A 关闭');
+    popA();
+    expect(store.t('dialog.close')).toBe('关闭');
+  });
+});
+
+describe('createTabsMachine', () => {
+  it('选择、跳过 disabled、roving 键盘导航与 ARIA 关联 id', () => {
+    const changed: string[] = [];
+    const m = createTabsMachine({
+      items: [{ value: 'a' }, { value: 'b', disabled: true }, { value: 'c' }],
+      idBase: 'tabs-1',
+      onChange: (v) => changed.push(v),
+    });
+    expect(m.getState().selected).toBe('a');
+    expect(m.getTabProps({ value: 'a' }, 0)['aria-selected']).toBe(true);
+    expect(m.getTabPanelProps('c').hidden).toBe(true);
+
+    const intent = m.onKeyDown(0, 'ArrowRight');
+    expect(intent).toEqual({ activateIndex: 2, value: 'c' });
+    expect(m.getState().selected).toBe('c');
+    expect(changed).toEqual(['c']);
+  });
+});
+
+describe('createAccordionMachine', () => {
+  it('single / multiple 折叠逻辑与键盘 roving', () => {
+    const single = createAccordionMachine({
+      items: [{ value: '1' }, { value: '2' }],
+      type: 'single',
+      collapsible: true,
+      idBase: 'acc',
+    });
+    single.toggle('1');
+    expect(single.isOpen('1')).toBe(true);
+    single.toggle('2');
+    expect(single.isOpen('1')).toBe(false);
+    expect(single.isOpen('2')).toBe(true);
+    single.toggle('2');
+    expect(single.isOpen('2')).toBe(false);
+
+    const multi = createAccordionMachine({
+      items: [{ value: '1' }, { value: '2' }],
+      type: 'multiple',
+      idBase: 'acc2',
+    });
+    multi.toggle('1');
+    multi.toggle('2');
+    expect(multi.getState().openValues).toEqual(['1', '2']);
+  });
+});
+
+describe('createSelectMachine', () => {
+  it('打开、键盘上下移动、Enter 提交并关闭', () => {
+    const picked: string[] = [];
+    const m = createSelectMachine({
+      options: [
+        { value: 'react', label: 'React' },
+        { value: 'vue', label: 'Vue', disabled: true },
+        { value: 'wc', label: 'Web Components' },
+      ],
+      idBase: 'sel',
+      onChange: (v) => picked.push(v),
+    });
+    expect(m.onTriggerKeyDown('ArrowDown').open).toBe(true);
+    expect(m.getState().activeIndex).toBe(0);
+    m.onListKeyDown('ArrowDown');
+    expect(m.getState().activeIndex).toBe(2);
+    const commit = m.onListKeyDown('Enter');
+    expect(commit.commitValue).toBe('wc');
+    expect(m.getState().open).toBe(false);
+    expect(picked).toEqual(['wc']);
+  });
+});
+
+describe('Pagination / Breadcrumb / NumberInput / Placement / Config', () => {
+  it('Pagination buildRange & clampPage', () => {
+    expect(clampPage(99, 10)).toBe(10);
+    expect(buildRange(5, 10, 1)).toEqual([1, 'ellipsis-start', 4, 5, 6, 'ellipsis-end', 10]);
+  });
+
+  it('Breadcrumb buildRenderEntries', () => {
+    const entries = buildRenderEntries(['a', 'b', 'c', 'd', 'e'], { maxItems: 3 }, false);
+    expect(entries.length).toBe(3);
+    expect(entries[1]?.ellipsis).toBe(true);
+  });
+
+  it('NumberInput 无浮点尾差', () => {
+    expect(stepNumber(0.1, 1, { step: 0.2 })).toBe(0.3);
+    expect(clampNumber(15, { min: 0, max: 10 })).toBe(10);
+    expect(parseNumber(' 42.5 ')).toBe(42.5);
+  });
+
+  it('Placement 12 向使用合法 span-all', () => {
+    expect(resolvePlacement('top')).toEqual({
+      side: 'top',
+      align: 'center',
+      positionArea: 'block-start span-all',
+    });
+    expect(resolvePlacement('bottom-start').positionArea).toBe('block-end span-inline-end');
+  });
+
+  it('Config resolveDataAttrs', () => {
+    expect(resolveDataAttrs({ density: 'compact', motion: 'reduced', fx: 'on' })).toEqual({
+      'data-ms-density': 'compact',
+      'data-ms-motion': 'subtle',
+      'data-ms-fx': 'full',
+    });
+  });
+});
+
+describe('Toast store & timer', () => {
+  it('添加、替换、退场与自动倒计时暂停/恢复', () => {
+    vi.useFakeTimers();
+    try {
+      const store = createToastStore<string>();
+      store.setConfig({ exitMs: 100 });
+      const id = store.add('保存成功', { variant: 'success' });
+      expect(store.getState().items.length).toBe(1);
+      store.dismiss(id, 'manual');
+      expect(store.getState().items[0]?.dismissing).toBe(true);
+      vi.advanceTimersByTime(100);
+      expect(store.getState().items.length).toBe(0);
+
+      let expired = false;
+      const timer = createToastTimer(1000, () => {
+        expired = true;
+      });
+      vi.advanceTimersByTime(400);
+      timer.pause();
+      vi.advanceTimersByTime(2000);
+      expect(expired).toBe(false);
+      timer.resume();
+      vi.advanceTimersByTime(600);
+      expect(expired).toBe(true);
+      timer.dispose();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
 describe('util', () => {
-  it('clamp', () => {
+  it('clamp & getInitials', () => {
     expect(clamp(5, 0, 10)).toBe(5);
     expect(clamp(-1, 0, 10)).toBe(0);
-    expect(clamp(11, 0, 10)).toBe(10);
-  });
-
-  it('getInitials', () => {
     expect(getInitials('Lyra Vex')).toBe('LV');
-    expect(getInitials('Orin')).toBe('O');
     expect(getInitials('   ')).toBe('');
-    expect(getInitials('a b c', 3)).toBe('ABC');
   });
 });

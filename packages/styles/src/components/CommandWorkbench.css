@@ -1,0 +1,169 @@
+/* ============================================================================
+ * CommandWorkbench —— 多层级 ⌘K 命令工作台样式
+ * ============================================================================ */
+
+.ms-cmd-wb__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(2.5rem, 10vh, 6rem) 1rem 1.5rem;
+  background: rgb(6 8 15 / 0.52);
+  backdrop-filter: blur(6px);
+}
+
+.ms-cmd-wb {
+  display: flex;
+  flex-direction: column;
+  inline-size: min(40rem, 100%);
+  max-block-size: min(32rem, calc(100vh - 6rem));
+  border: 1px solid var(--ms-color-border-strong);
+  border-radius: var(--ms-radius-xl, 1rem);
+  background: var(--ms-glass-surface);
+  background-image: var(--ms-surface-sheen);
+  backdrop-filter: var(--ms-glass-blur);
+  box-shadow:
+    inset 0 1px 0 var(--ms-specular),
+    var(--ms-shadow-floating);
+  color: var(--ms-color-fg);
+  font-family: var(--ms-font-sans);
+  overflow: hidden;
+}
+
+.ms-cmd-wb__header {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.78rem 0.95rem;
+  border-block-end: 1px solid var(--ms-color-border);
+}
+
+.ms-cmd-wb__crumbs {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex: 0 0 auto;
+}
+.ms-cmd-wb__crumb {
+  padding: 0.16rem 0.45rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-sm);
+  background: var(--ms-color-surface-sunken);
+  color: var(--ms-color-fg-muted);
+  font: inherit;
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+
+.ms-cmd-wb__input {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ms-color-fg);
+  font: inherit;
+  font-size: 0.95rem;
+  outline: none;
+}
+
+.ms-cmd-wb__list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 0.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.ms-cmd-wb__group {
+  padding: 0.45rem 0.55rem 0.2rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ms-color-fg-subtle);
+}
+
+.ms-cmd-wb__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  inline-size: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid transparent;
+  border-radius: var(--ms-radius-md);
+  background: transparent;
+  color: var(--ms-color-fg);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.ms-cmd-wb__item[data-active] {
+  border-color: color-mix(in oklch, var(--ms-color-primary) 42%, transparent);
+  background: color-mix(in oklch, var(--ms-color-primary) 15%, var(--ms-color-surface));
+}
+@media (hover: hover) {
+  .ms-cmd-wb__item:hover {
+    background: color-mix(in oklch, var(--ms-color-fg) 6%, transparent);
+  }
+}
+
+.ms-cmd-wb__item-main {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  gap: 0.1rem;
+}
+.ms-cmd-wb__item-label {
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+.ms-cmd-wb__item-label mark {
+  background: color-mix(in oklch, var(--ms-color-primary) 28%, transparent);
+  color: var(--ms-color-fg);
+  border-radius: 2px;
+  padding: 0 1px;
+}
+.ms-cmd-wb__item-desc {
+  font-size: 0.74rem;
+  color: var(--ms-color-fg-muted);
+}
+
+.ms-cmd-wb__keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  flex: 0 0 auto;
+}
+.ms-cmd-wb__key {
+  padding: 0.1rem 0.38rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-sm);
+  background: var(--ms-color-surface-sunken);
+  font-family: var(--ms-font-mono);
+  font-size: 0.68rem;
+  color: var(--ms-color-fg-muted);
+}
+
+.ms-cmd-wb__empty {
+  padding: 2rem 1rem;
+  text-align: center;
+  font-size: 0.84rem;
+  color: var(--ms-color-fg-subtle);
+}
+
+.ms-cmd-wb__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.9rem;
+  border-block-start: 1px solid var(--ms-color-border);
+  font-size: 0.72rem;
+  color: var(--ms-color-fg-subtle);
+  background: color-mix(in oklch, var(--ms-color-surface-sunken) 70%, transparent);
+}

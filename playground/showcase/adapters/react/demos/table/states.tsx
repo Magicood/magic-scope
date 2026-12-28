@@ -17,7 +17,7 @@ const rows: Row[] = [
 
 export default function Demo() {
   return (
-    <div style={{ display: 'grid', gap: '1.4rem', inlineSize: 'min(440px, 100%)' }}>
+    <div style={{ display: 'grid', gap: '1.4rem', inlineSize: 'min(640px, 100%)' }}>
       {/* 有数据 + loading:半透明 Spinner 遮罩(aria-busy) */}
       <Table columns={columns} data={rows} loading />
       {/* 空数据 + loading:渲染 N 行骨架占位,避免布局塌陷 */}

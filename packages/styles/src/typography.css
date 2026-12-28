@@ -1,0 +1,48 @@
+/* 文字排版 —— 共享尺度 token(组件内兜底)。归属 ms.tokens 层(同 device.css:结构尺度常量)。
+ *
+ * ⚠ 兼容/协调备注(不藏着):正经的 fluid type scale 由架构线在 @magic-scope/tokens 落地
+ *   (DESIGN §5.3,公开名 --ms-type-step-<n> / --ms-font-family-<role>),目前是 greenfield、
+ *   改 ThemeContract 属 major break。此处是**零跨线依赖的同名兜底**:架构线接入正式 token 后,
+ *   :where(:root) 默认会被真 token 覆盖(同名),Typography 组件无需改动。
+ *   clamp() 流式字号:Chrome/Safari/FF 全绿;clamp 本身 IE 不支持(本库 evergreen,无碍)。 */
+@layer ms.tokens {
+  :where(:root) {
+    /* —— 光学流式字号阶梯(对齐桌面 12/13/14/16/19/24/30/38/48px,杜绝 11.1/13.33 怪小数) —— */
+    --ms-type-step--2: clamp(0.75rem, 0.73rem + 0.08vw, 0.78125rem);
+    --ms-type-step--1: clamp(0.8125rem, 0.8rem + 0.1vw, 0.875rem);
+    --ms-type-step-0: clamp(0.9375rem, 0.91rem + 0.14vw, 1rem);
+    --ms-type-step-1: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+    --ms-type-step-2: clamp(1.25rem, 1.15rem + 0.45vw, 1.5rem);
+    --ms-type-step-3: clamp(1.5rem, 1.32rem + 0.75vw, 1.875rem);
+    --ms-type-step-4: clamp(1.875rem, 1.55rem + 1.25vw, 2.375rem);
+    --ms-type-step-5: clamp(2.25rem, 1.8rem + 1.8vw, 3rem);
+    --ms-type-step-6: clamp(2.75rem, 2.05rem + 2.8vw, 3.75rem);
+
+    /* —— 行高语义档 —— */
+    --ms-leading-none: 1;
+    --ms-leading-tight: 1.18;
+    --ms-leading-snug: 1.38;
+    --ms-leading-normal: 1.55;
+    --ms-leading-relaxed: 1.68;
+    --ms-leading-loose: 1.95;
+
+    /* —— 字距(展示大标题微负字距,正文自然清晰) —— */
+    --ms-tracking-tighter: -0.032em;
+    --ms-tracking-tight: -0.018em;
+    --ms-tracking-normal: -0.005em;
+    --ms-tracking-wide: 0.02em;
+    --ms-tracking-wider: 0.06em;
+    --ms-tracking-widest: 0.12em;
+
+    /* —— 字重语义档(映射 scale.ts 常量) —— */
+    --ms-font-weight-normal: 400;
+    --ms-font-weight-medium: 500;
+    --ms-font-weight-semibold: 600;
+    --ms-font-weight-bold: 700;
+
+    /* —— serif 角色当前无 token:兜底系统 serif 栈(含 CJK);
+       不复用 --ms-font-display(Cinzel 是装饰性 display 衬线,不适合正文) —— */
+    --ms-font-serif:
+      ui-serif, Georgia, Cambria, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif;
+  }
+}

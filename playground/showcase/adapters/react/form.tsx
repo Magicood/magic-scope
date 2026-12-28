@@ -36,7 +36,7 @@ function Playground({ values }: { values: ControlValues }) {
       labelWidth={labelWidth}
       disabled={disabled}
       onSubmit={(v) => setSubmitted(`${v.name || '(未填)'} · ${v.realm} · 同意=${v.agree}`)}
-      style={{ inlineSize: 'min(440px, 100%)' }}
+      style={{ inlineSize: 'min(600px, 100%)' }}
     >
       <Form.Field name="name" label="用户名" required rule={{ required: true, minLength: 2 }}>
         <Input placeholder="至少 2 个字符" />

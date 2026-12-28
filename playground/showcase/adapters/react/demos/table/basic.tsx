@@ -13,5 +13,5 @@ const data = [
 ];
 
 export default function Demo() {
-  return <Table columns={columns} data={data} style={{ inlineSize: 'min(420px, 100%)' }} />;
+  return <Table columns={columns} data={data} style={{ inlineSize: 'min(640px, 100%)' }} />;
 }

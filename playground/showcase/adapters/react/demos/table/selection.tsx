@@ -29,7 +29,7 @@ export default function Demo() {
       caption="团队成员(可勾选,选择态受控)"
       rowSelection={{ selectedKeys, onChange: (keys) => setSelectedKeys(keys) }}
       hoverable
-      style={{ inlineSize: 'min(440px, 100%)' }}
+      style={{ inlineSize: 'min(640px, 100%)' }}
     />
   );
 }

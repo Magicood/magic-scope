@@ -1,0 +1,172 @@
+/* ============================================================================
+ * Browser Advanced —— 前沿浏览器能力组件群（二期扩展）
+ * 涵盖:BarcodeScanner / WebAudioVisualizer / DeviceTelemetry /
+ *      GeolocationRadar / IdlePresenceDetector / WebCryptoVault
+ * ============================================================================ */
+
+.ms-barcode,
+.ms-audio-viz,
+.ms-telemetry,
+.ms-geo-radar,
+.ms-idle-guard,
+.ms-crypto-vault {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ms-space-3);
+  inline-size: 100%;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  container-type: inline-size;
+  padding: var(--ms-space-4);
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-lg);
+  background: var(--ms-color-surface);
+  background-image: var(--ms-surface-sheen);
+  box-shadow:
+    inset 0 1px 0 var(--ms-specular),
+    var(--ms-shadow-sm);
+  color: var(--ms-color-fg);
+  font-family: var(--ms-font-sans);
+  box-sizing: border-box;
+}
+
+.ms-browser-input,
+.ms-browser-select {
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: 0.42rem 0.65rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-color-surface-sunken);
+  color: var(--ms-color-fg);
+  font: inherit;
+  font-size: 0.82rem;
+  box-sizing: border-box;
+}
+.ms-browser-input:focus-visible,
+.ms-browser-select:focus-visible {
+  outline: none;
+  border-color: var(--ms-color-primary);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--ms-color-focus-ring) 30%, transparent);
+}
+
+/* —— WebAudioVisualizer —— */
+.ms-audio-viz__canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 11.5rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-color-surface-sunken);
+}
+.ms-audio-viz__metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ms-space-2);
+  font-family: var(--ms-font-mono);
+  font-size: 0.76rem;
+  color: var(--ms-color-fg-muted);
+}
+
+/* —— BarcodeScanner —— */
+.ms-barcode__preview {
+  inline-size: 100%;
+  max-block-size: 14rem;
+  border-radius: var(--ms-radius-md);
+  border: 1px solid var(--ms-color-border);
+  background: #000;
+  object-fit: cover;
+}
+.ms-barcode__results {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.ms-barcode__hit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-color-surface-sunken);
+  font-family: var(--ms-font-mono);
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+}
+
+/* —— DeviceTelemetry / GeolocationRadar —— */
+.ms-telemetry__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(10.5rem, 100%), 1fr));
+  gap: var(--ms-space-2);
+}
+.ms-telemetry__tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-inline-size: 0;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-color-surface-sunken);
+}
+.ms-telemetry__label {
+  font-size: 0.72rem;
+  color: var(--ms-color-fg-subtle);
+}
+.ms-telemetry__value {
+  font-family: var(--ms-font-mono);
+  font-size: 0.96rem;
+  font-weight: 650;
+  color: var(--ms-color-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+/* —— IdlePresenceDetector —— */
+.ms-idle-guard__meter {
+  inline-size: 100%;
+  block-size: 0.48rem;
+  border-radius: var(--ms-radius-full);
+  background: var(--ms-color-surface-sunken);
+  border: 1px solid var(--ms-color-border);
+  overflow: hidden;
+}
+.ms-idle-guard__fill {
+  block-size: 100%;
+  background: var(--ms-color-primary);
+  transition: inline-size 220ms linear;
+}
+.ms-idle-guard[data-idle] .ms-idle-guard__fill {
+  background: var(--ms-color-warning);
+}
+
+/* —— WebCryptoVault —— */
+.ms-crypto-vault__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ms-space-3);
+}
+@container (max-inline-size: 36rem) {
+  .ms-crypto-vault__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.ms-crypto-vault__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+  min-inline-size: 0;
+}
+.ms-crypto-vault__output {
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-color-surface-sunken);
+  font-family: var(--ms-font-mono);
+  font-size: 0.74rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  color: var(--ms-color-fg);
+}

@@ -42,7 +42,7 @@ export default function Demo() {
 
   return (
     <div
-      style={{ display: 'grid', gap: 'var(--ms-space-3, 0.75rem)', inlineSize: 'min(440px, 100%)' }}
+      style={{ display: 'grid', gap: 'var(--ms-space-3, 0.75rem)', inlineSize: 'min(560px, 100%)' }}
     >
       <Form
         form={form}

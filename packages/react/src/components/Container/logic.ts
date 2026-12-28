@@ -1,6 +1,6 @@
 /**
  * Container 纯逻辑(零 React) —— 把 size / padding 的关键字档与「断点对象」解析成
- * CSS 自定义属性。可单测、可平移到其它框架内核(对齐 CLAUDE.md 多框架对等约定)。
+ * CSS 自定义属性。可单测、可平移到其它框架内核(遵循多框架对等设计约定)。
  *
  * 响应式机制:CSS 的 @media 条件里 var() 不生效,故断点宽度由 breakpoints.ts 常量
  * 在 Container.css 里静态展开。本文件只负责把「断点对象」的每一档值写成对应的

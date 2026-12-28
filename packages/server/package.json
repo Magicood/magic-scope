@@ -1,0 +1,56 @@
+{
+  "name": "@magic-scope/server",
+  "version": "0.1.0",
+  "description": "magic-scope 自研零依赖 Node.js 配套后端引擎（分片秒传与断点续传、SSE 实时推送与多端协同、十万级服务端网格查询、表单持久化）",
+  "type": "module",
+  "license": "Apache-2.0",
+  "sideEffects": false,
+  "keywords": [
+    "magic-scope",
+    "server",
+    "sse",
+    "chunk-upload",
+    "resumable-upload",
+    "fullstack"
+  ],
+  "files": [
+    "dist"
+  ],
+  "bin": {
+    "magic-scope-server": "./dist/cli.js"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "dependencies": {
+    "@magic-scope/mcp": "workspace:*"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Magicood/magic-scope.git",
+    "directory": "packages/server"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

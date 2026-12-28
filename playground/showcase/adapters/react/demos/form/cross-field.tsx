@@ -31,7 +31,7 @@ export default function Demo() {
     <Form
       form={form}
       onSubmit={() => alert('两次密码一致,提交成功!')}
-      style={{ display: 'grid', gap: 'var(--ms-space-3, 0.75rem)', inlineSize: 'min(420px, 100%)' }}
+      style={{ display: 'grid', gap: 'var(--ms-space-3, 0.75rem)', inlineSize: 'min(560px, 100%)' }}
     >
       <Form.Field name="password" label="密码" required rule={{ required: true, minLength: 6 }}>
         <Input type="password" placeholder="至少 6 位" />

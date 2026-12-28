@@ -10,7 +10,7 @@ import { NavigationMenu, type NavMenuItem } from './NavigationMenu';
 
 /** 读 NavigationMenu.css 原文,用于断言 finding #2 的 CSS 契约(jsdom 不解析外部 CSS,直接验证规则文本)。 */
 const navMenuCss = readFileSync(
-  join(process.cwd(), 'packages/react/src/components/NavigationMenu/NavigationMenu.css'),
+  join(process.cwd(), 'packages/styles/src/components/NavigationMenu.css'),
   'utf8',
 );
 
