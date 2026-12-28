@@ -41,15 +41,16 @@ export function App() {
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
-  const updatePrefs = useCallback((patch: Partial<AetherPrefs>) => {
-    setPrefs((prev) => {
-      const next = { ...prev, ...patch };
+  const updatePrefs = useCallback(
+    (patch: Partial<AetherPrefs>) => {
+      const next: AetherPrefs = { ...prefs, ...patch };
+      setPrefs(next);
       if (patch.family !== undefined || patch.scheme !== undefined) {
-        setTheme(`${next.family}-${next.scheme}`);
+        setTheme(next.family, next.scheme);
       }
-      return next;
-    });
-  }, []);
+    },
+    [prefs],
+  );
 
   const commandItems = useMemo<CommandWorkbenchItem[]>(() => {
     const go = (hash: string) => {

@@ -38,7 +38,7 @@ export function App() {
   const switchTheme = useCallback((nextFamily: string, nextScheme: 'light' | 'dark') => {
     setFamily(nextFamily);
     setScheme(nextScheme);
-    withViewTransition(() => setTheme(`${nextFamily}-${nextScheme}`));
+    withViewTransition(() => setTheme(nextFamily, nextScheme));
   }, []);
 
   const handleAddToCart = (product: StudioProduct) => {

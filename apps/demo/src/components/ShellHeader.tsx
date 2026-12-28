@@ -55,8 +55,8 @@ export function ShellHeader({ route, prefs, onUpdatePrefs, onOpenCommand }: Shel
         >
           指挥台工作区
         </a>
-        <a className="ae-nav__link" href="../" title="返回 magic-scope 主展示站">
-          组件展示站 ↗
+        <a className="ae-nav__link ae-nav__link--ext" href="../" title="返回 magic-scope 主展示站">
+          展示站 ↗
         </a>
       </nav>
 
@@ -67,7 +67,6 @@ export function ShellHeader({ route, prefs, onUpdatePrefs, onOpenCommand }: Shel
           onClick={onOpenCommand}
           title="唤起全局命令台 (⌘K)"
         >
-          <span>快速跳转</span>
           <kbd>⌘K</kbd>
         </button>
 
@@ -92,7 +91,7 @@ export function ShellHeader({ route, prefs, onUpdatePrefs, onOpenCommand }: Shel
             aria-expanded={popOpen}
             onClick={() => setPopOpen((o) => !o)}
           >
-            主题与外观 ▾
+            外观 ▾
           </button>
 
           {popOpen && (

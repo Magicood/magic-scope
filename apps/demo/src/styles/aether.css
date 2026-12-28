@@ -543,16 +543,14 @@
   .ae-side__title {
     flex: 1 1 100%;
   }
-  .ae-brand__badge {
+  .ae-brand__badge,
+  .ae-nav__link--ext {
     display: none;
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 680px) {
   .ae-nav {
-    display: none;
-  }
-  .ae-chip-btn kbd {
     display: none;
   }
 }

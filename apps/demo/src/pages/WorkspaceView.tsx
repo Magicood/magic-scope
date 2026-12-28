@@ -61,12 +61,12 @@ import {
 
 export type WorkspaceSection = 'telemetry' | 'delivery' | 'topology' | 'edge' | 'incidents';
 
-const NAV_ITEMS: Array<{ id: WorkspaceSection; label: string; tag: string }> = [
-  { id: 'telemetry', label: '万级监控与告警规则', tag: '10K' },
-  { id: 'delivery', label: '敏捷发布与排期台', tag: '3 引擎' },
-  { id: 'topology', label: '拓扑 · Diff · 分屏', tag: '4 引擎' },
-  { id: 'edge', label: '浏览器前沿工具箱', tag: 'API' },
-  { id: 'incidents', label: '复盘文档与应急工单', tag: '协同' },
+const NAV_ITEMS: Array<{ id: WorkspaceSection; label: string }> = [
+  { id: 'telemetry', label: '万级监控与告警' },
+  { id: 'delivery', label: '敏捷发布与排期' },
+  { id: 'topology', label: '拓扑 · Diff · 分屏' },
+  { id: 'edge', label: '浏览器前沿工具箱' },
+  { id: 'incidents', label: '复盘与应急工单' },
 ];
 
 function LiveAlertPipMonitor() {
@@ -141,9 +141,6 @@ export function WorkspaceView({
               data-active={section === item.id ? '' : undefined}
             >
               <span>{item.label}</span>
-              <Badge size="sm" variant="soft" tone={section === item.id ? 'primary' : 'neutral'}>
-                {item.tag}
-              </Badge>
             </a>
           ))}
         </div>
