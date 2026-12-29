@@ -1,8 +1,12 @@
+import { useEffect, useRef } from 'react';
 import { CATALOG, CATEGORIES } from './core/catalog';
 
 export interface SidebarProps {
   activeId: string;
   query: string;
+  onQuery: (q: string) => void;
+  open: boolean;
+  onClose: () => void;
 }
 
 const ECOSYSTEM_ITEMS = [
@@ -38,10 +42,23 @@ const ECOSYSTEM_ITEMS = [
   },
 ] as const;
 
-/** 左侧导航：顶部仅留 3 个最核心总控入口，下方按分类排布全部基础组件与进阶生态实验室。 */
-export function Sidebar({ activeId, query }: SidebarProps) {
+/** 左侧导航：桌面端常驻侧栏，移动端（≤900px）自动转为左滑抽屉，内置组件筛选并点选后自动收起。 */
+export function Sidebar({ activeId, query, onQuery, open, onClose }: SidebarProps) {
+  const navRef = useRef<HTMLElement | null>(null);
   const q = query.trim().toLowerCase();
   const match = (text: string) => text.toLowerCase().includes(q);
+
+  useEffect(() => {
+    const el = navRef.current;
+    if (!el) return;
+    const onClick = (e: MouseEvent) => {
+      if ((e.target as HTMLElement | null)?.closest('a.sc-navlink')) {
+        onClose();
+      }
+    };
+    el.addEventListener('click', onClick);
+    return () => el.removeEventListener('click', onClick);
+  }, [onClose]);
 
   const visible = q
     ? CATALOG.filter((e) => match(e.name) || match(e.id) || match(e.summary))
@@ -52,7 +69,44 @@ export function Sidebar({ activeId, query }: SidebarProps) {
     : ECOSYSTEM_ITEMS;
 
   return (
-    <nav className="sc-sidebar" aria-label="组件导航">
+    <nav
+      ref={navRef}
+      className="sc-sidebar"
+      aria-label="组件导航"
+      data-open={open ? '' : undefined}
+    >
+      <div className="sc-sidebar__mobile-head">
+        <div className="sc-sidebar__mobile-row">
+          <span className="sc-sidebar__mobile-title">✦ 全部组件与实验室</span>
+          <button
+            type="button"
+            className="sc-sidebar__close"
+            aria-label="关闭导航抽屉"
+            onClick={onClose}
+          >
+            ✕
+          </button>
+        </div>
+        <div className="sc-sidebar__search">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+            <path
+              d="M11 11l3.5 3.5"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            />
+          </svg>
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => onQuery(e.target.value)}
+            placeholder="筛 94 个组件或实验室…"
+            aria-label="在导航抽屉中搜索组件"
+          />
+        </div>
+      </div>
+
       {!q && (
         <div className="sc-sidebar__overview">
           <a

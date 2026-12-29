@@ -34,13 +34,23 @@ function Segmented<T extends string>({ label, value, options, onChange }: SegPro
 export interface TopbarProps {
   activeId: string;
   query: string;
+  menuOpen: boolean;
+  onToggleMenu: () => void;
   onQuery: (q: string) => void;
   onOpenCommand: () => void;
   onOpenAi: () => void;
 }
 
-/** 极光工艺极简顶栏:品牌 + 4 项高频主入口 + 合一搜索/⌘K + 全局AI + 明暗快切与外观浮层（全视口零遮挡不溢出）。 */
-export function Topbar({ activeId, query, onQuery, onOpenCommand, onOpenAi }: TopbarProps) {
+/** 极光工艺极简顶栏:移动端抽屉按钮 + 品牌 + 4 项高频主入口 + 合一搜索/⌘K + 全局AI + 明暗快切与外观浮层（全视口零遮挡不溢出）。 */
+export function Topbar({
+  activeId,
+  query,
+  menuOpen,
+  onToggleMenu,
+  onQuery,
+  onOpenCommand,
+  onOpenAi,
+}: TopbarProps) {
   const prefs = useThemePrefs();
   const [panelOpen, setPanelOpen] = useState(false);
   const popRef = useRef<HTMLDivElement | null>(null);
@@ -60,6 +70,34 @@ export function Topbar({ activeId, query, onQuery, onOpenCommand, onOpenAi }: To
 
   return (
     <header className="sc-topbar">
+      <button
+        type="button"
+        className="sc-menu-btn"
+        aria-label={menuOpen ? '关闭组件导航菜单' : '打开组件导航菜单'}
+        aria-expanded={menuOpen}
+        onClick={onToggleMenu}
+      >
+        {menuOpen ? (
+          <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true">
+            <path
+              d="M4 4l10 10M14 4L4 14"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+            />
+          </svg>
+        ) : (
+          <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true">
+            <path
+              d="M2.5 4.5h13M2.5 9h13M2.5 13.5h13"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+            />
+          </svg>
+        )}
+      </button>
+
       <a className="sc-topbar__brand" href="#/~studio">
         <span className="sc-topbar__spark" aria-hidden="true">
           ✦
@@ -129,11 +167,31 @@ export function Topbar({ activeId, query, onQuery, onOpenCommand, onOpenAi }: To
 
         <button
           type="button"
+          className="sc-search-icon-btn"
+          onClick={onOpenCommand}
+          aria-label="搜索组件或打开命令面板"
+          title="搜索组件与命令 (⌘K)"
+        >
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+            <circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" strokeWidth="1.7" />
+            <path
+              d="M11 11l3.5 3.5"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+            />
+          </svg>
+        </button>
+
+        <button
+          type="button"
           className="sc-ai-trigger"
           onClick={onOpenAi}
           title="在当前任意页面随时唤起全局 AI 副驾驶 (⌘J)"
         >
-          <span>✦ AI 助手</span>
+          <span>
+            ✦ AI<span className="sc-ai-trigger__extra"> 助手</span>
+          </span>
           <kbd>⌘J</kbd>
         </button>
 

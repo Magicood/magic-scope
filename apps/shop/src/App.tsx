@@ -106,7 +106,9 @@ function LuminaAppInner() {
           <span className="lm-brand__dot" aria-hidden="true">
             ◐
           </span>
-          <span>Lumina Studio</span>
+          <span>
+            Lumina<span className="lm-brand__sub"> Studio</span>
+          </span>
         </a>
 
         <nav className="lm-nav" aria-label="商城导航">
@@ -172,6 +174,33 @@ function LuminaAppInner() {
           </button>
         </div>
       </header>
+
+      <nav className="lm-mobile-nav" aria-label="移动端商城导航">
+        <a className="lm-mobile-nav__item" href="#/" data-active={route === '/' ? '' : undefined}>
+          精选造物
+        </a>
+        <a
+          className="lm-mobile-nav__item"
+          href="#/studio"
+          data-active={route.startsWith('/studio') ? '' : undefined}
+        >
+          创意工坊
+        </a>
+        <a
+          className="lm-mobile-nav__item"
+          href="#/checkout"
+          data-active={route.startsWith('/checkout') ? '' : undefined}
+        >
+          结算追踪
+        </a>
+        <a
+          className="lm-mobile-nav__item"
+          href="#/admin"
+          data-active={route.startsWith('/admin') ? '' : undefined}
+        >
+          商家中台
+        </a>
+      </nav>
 
       {route.startsWith('/studio') ? (
         <CreativeStudioView />

@@ -4,6 +4,7 @@
 .ms-server-grid,
 .ms-mcp-console {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.9rem;
   padding: 1.15rem;
   border-radius: var(--ms-radius-xl, 16px);
@@ -11,6 +12,7 @@
   border: 1px solid var(--ms-border-subtle, var(--ms-color-border));
   box-shadow: var(--ms-shadow-card, none);
   min-inline-size: 0;
+  max-inline-size: 100%;
 }
 
 .ms-fullstack-hub__head {
@@ -57,18 +59,20 @@
 
 @media (max-width: 780px) {
   .ms-fullstack-hub__split {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 .ms-fullstack-hub__box {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.55rem;
   padding: 0.85rem;
   border-radius: var(--ms-radius-md, 10px);
   border: 1px solid var(--ms-color-border);
   background: color-mix(in oklab, var(--ms-color-bg) 55%, transparent);
   min-inline-size: 0;
+  max-inline-size: 100%;
 }
 
 .ms-sse-feed {
@@ -106,6 +110,8 @@
 
 .ms-server-grid__table-wrap {
   overflow: auto;
+  min-inline-size: 0;
+  max-inline-size: 100%;
   max-block-size: 21rem;
   border-radius: var(--ms-radius-md, 10px);
   border: 1px solid var(--ms-color-border);
@@ -151,13 +157,15 @@
 
 @media (max-width: 780px) {
   .ms-mcp-console__grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 .ms-mcp-console__tools {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.4rem;
+  min-inline-size: 0;
 }
 
 .ms-mcp-console__tool-btn {
@@ -196,6 +204,8 @@
 .ms-mcp-console__pre {
   margin: 0;
   padding: 0.8rem;
+  min-inline-size: 0;
+  max-inline-size: 100%;
   border-radius: var(--ms-radius-md, 10px);
   border: 1px solid var(--ms-color-border);
   background: color-mix(in oklab, var(--ms-color-bg) 82%, transparent);

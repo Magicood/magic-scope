@@ -4,6 +4,7 @@
 .ms-opfs,
 .ms-transcoder {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.9rem;
   padding: 1.15rem;
   border-radius: var(--ms-radius-xl, 16px);
@@ -11,6 +12,7 @@
   border: 1px solid var(--ms-border-subtle, var(--ms-color-border));
   box-shadow: var(--ms-shadow-card, none);
   min-inline-size: 0;
+  max-inline-size: 100%;
 }
 
 .ms-hw-bridge__grid {
@@ -69,12 +71,13 @@
 
 @media (max-width: 720px) {
   .ms-opfs__layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 .ms-opfs__list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.4rem;
   min-inline-size: 0;
 }
@@ -102,6 +105,7 @@
 
 .ms-opfs__editor {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.55rem;
   min-inline-size: 0;
 }

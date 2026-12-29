@@ -2,6 +2,7 @@
 
 .ms-scheduler {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.85rem;
   padding: 1.1rem;
   border-radius: var(--ms-radius-xl, 16px);
@@ -9,6 +10,7 @@
   border: 1px solid var(--ms-border-subtle, var(--ms-color-border));
   box-shadow: var(--ms-shadow-card, none);
   min-inline-size: 0;
+  max-inline-size: 100%;
 }
 
 .ms-scheduler__bar {

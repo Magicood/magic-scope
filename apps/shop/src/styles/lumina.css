@@ -157,6 +157,45 @@
   border-color: var(--ms-color-primary);
 }
 
+.lm-mobile-nav {
+  display: none;
+  position: sticky;
+  inset-block-start: 52px;
+  z-index: 35;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem max(0.7rem, env(safe-area-inset-left, 0px));
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  border-block-end: 1px solid var(--ms-color-border);
+  background: color-mix(in oklch, var(--ms-color-bg) 88%, transparent);
+  backdrop-filter: blur(16px) saturate(150%);
+}
+.lm-mobile-nav::-webkit-scrollbar {
+  display: none;
+}
+.lm-mobile-nav__item {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  padding: 0.26rem 0.68rem;
+  border-radius: var(--ms-radius-full);
+  border: 1px solid var(--ms-color-border);
+  background: var(--ms-color-surface);
+  color: var(--ms-color-fg-muted);
+  font-size: 0.76rem;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.lm-mobile-nav__item[data-active] {
+  color: var(--ms-color-on-primary);
+  background: var(--ms-color-primary);
+  border-color: var(--ms-color-primary);
+  font-weight: 600;
+}
+
 /* —— 页面容器 —— */
 .lm-main {
   inline-size: 100%;
@@ -164,6 +203,7 @@
   margin-inline: auto;
   padding: clamp(1.35rem, 3vw, 2.5rem) clamp(1rem, 2.5vw, 1.75rem) 4rem;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(1.5rem, 3vw, 2.4rem);
 }
 
@@ -237,13 +277,13 @@
 
 .lm-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(265px, 100%), 1fr));
   gap: 1rem;
 }
 
 .lm-split-2 {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
   gap: 1rem;
   align-items: start;
 }
@@ -389,8 +429,50 @@
 }
 
 @media (max-width: 720px) {
+  .lm-header {
+    min-block-size: 52px;
+    gap: 0.4rem;
+    padding: 0.38rem max(0.65rem, env(safe-area-inset-left, 0px)) 0.38rem
+      max(0.65rem, env(safe-area-inset-right, 0px));
+  }
   .lm-nav {
     display: none;
+  }
+  .lm-mobile-nav {
+    display: flex;
+  }
+}
+
+@media (max-width: 480px) {
+  .lm-brand {
+    font-size: 0.94rem;
+    gap: 0.38rem;
+  }
+  .lm-brand__dot {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    font-size: 0.78rem;
+  }
+  .lm-brand__sub {
+    display: none;
+  }
+  .lm-header__right {
+    gap: 0.28rem;
+  }
+  .lm-pill-btn {
+    padding: 0.26rem 0.46rem;
+    font-size: 0.74rem;
+  }
+  .lm-icon-btn {
+    inline-size: 1.85rem;
+    block-size: 1.85rem;
+  }
+  .lm-hero {
+    padding: 1.15rem 1rem;
+  }
+  .lm-card-meta,
+  .lm-card-foot {
+    flex-wrap: wrap;
   }
 }
 
@@ -415,7 +497,7 @@
 
 @media (max-width: 920px) {
   .lm-balanced-2 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -427,7 +509,7 @@
 
 @media (max-width: 720px) {
   .lm-kpi-3 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -482,7 +564,7 @@
 
 @media (max-width: 720px) {
   .lm-custom-bind {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

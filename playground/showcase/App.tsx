@@ -84,12 +84,14 @@ function CoreToasterMount() {
 export function App() {
   const [activeId, setActiveId] = useState<string>(currentId);
   const [query, setQuery] = useState('');
+  const [menuOpen, setMenuOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
   const [aiTab, setAiTab] = useState<CopilotTab>('compose');
   const prefs = useThemePrefs();
 
   const openAiDrawer = (tab: CopilotTab = 'compose') => {
+    setMenuOpen(false);
     setAiTab(tab);
     setAiOpen(true);
   };
@@ -97,12 +99,15 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setActiveId(currentId());
+      setMenuOpen(false);
       window.scrollTo({ top: 0 });
     };
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'j') {
         e.preventDefault();
         setAiOpen((v) => !v);
+      } else if (e.key === 'Escape') {
+        setMenuOpen(false);
       }
     };
     window.addEventListener('hashchange', onHash);
@@ -115,6 +120,15 @@ export function App() {
       window.removeEventListener('keydown', onKey);
     };
   }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [menuOpen]);
 
   const commandItems = useMemo<CommandWorkbenchItem[]>(() => {
     const go = (hash: string) => {
@@ -223,12 +237,52 @@ export function App() {
       <Topbar
         activeId={id}
         query={query}
+        menuOpen={menuOpen}
+        onToggleMenu={() => setMenuOpen((v) => !v)}
         onQuery={setQuery}
-        onOpenCommand={() => setCmdOpen(true)}
+        onOpenCommand={() => {
+          setMenuOpen(false);
+          setCmdOpen(true);
+        }}
         onOpenAi={() => openAiDrawer('compose')}
       />
+      <nav className="sc-mobile-tabs" aria-label="移动端快捷入口">
+        {[
+          { route: STUDIO_ROUTE, label: '工作台' },
+          { route: AI_ROUTE, label: '✦ AI 编排' },
+          { route: GALLERY_ROUTE, label: '主题' },
+          { route: SCENARIOS_ROUTE, label: '场景' },
+          { route: BROWSER_ROUTE, label: '浏览器' },
+          { route: MOTION_ROUTE, label: '动效' },
+          { route: FULLSTACK_ROUTE, label: '全栈' },
+          { route: EVENTS_ROUTE, label: '事件' },
+        ].map((item) => (
+          <a
+            key={item.route}
+            className="sc-mobile-tab"
+            href={`#/${item.route}`}
+            data-active={id === item.route ? '' : undefined}
+          >
+            {item.label}
+          </a>
+        ))}
+      </nav>
       <div className="sc-body">
-        <Sidebar activeId={id} query={query} />
+        <button
+          type="button"
+          className="sc-drawer-backdrop"
+          aria-label="关闭组件导航"
+          data-open={menuOpen ? '' : undefined}
+          tabIndex={menuOpen ? 0 : -1}
+          onClick={() => setMenuOpen(false)}
+        />
+        <Sidebar
+          activeId={id}
+          query={query}
+          onQuery={setQuery}
+          open={menuOpen}
+          onClose={() => setMenuOpen(false)}
+        />
         <main className="sc-main">
           {special === STUDIO_ROUTE ? (
             <PageBoundary key="studio">

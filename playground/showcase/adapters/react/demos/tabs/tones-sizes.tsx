@@ -27,10 +27,34 @@ const sizeItems: TabItem[] = [
 
 export default function Demo() {
   return (
-    <div style={{ display: 'grid', gap: '1.5rem', inlineSize: '100%' }}>
-      <div style={{ display: 'grid', gap: '0.75rem' }}>
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'minmax(0, 1fr)',
+        gap: '1.5rem',
+        inlineSize: '100%',
+        minInlineSize: 0,
+      }}
+    >
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'minmax(0, 1fr)',
+          gap: '0.75rem',
+          minInlineSize: 0,
+        }}
+      >
         {TONES.map(({ tone, label }) => (
-          <div key={tone} style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+          <div
+            key={tone}
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              gap: '0.5rem 1rem',
+              minInlineSize: 0,
+            }}
+          >
             <span
               style={{
                 inlineSize: '7rem',
@@ -45,7 +69,7 @@ export default function Demo() {
           </div>
         ))}
       </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', minInlineSize: 0 }}>
         <Tabs items={sizeItems} defaultValue="overview" tone="accent" size="sm" />
         <Tabs items={sizeItems} defaultValue="overview" tone="accent" size="md" />
         <Tabs items={sizeItems} defaultValue="overview" tone="accent" size="lg" />

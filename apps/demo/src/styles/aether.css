@@ -199,6 +199,9 @@
   inset-inline-end: 0;
   inline-size: max-content;
   min-inline-size: 14.5rem;
+  max-inline-size: calc(100vw - 1.25rem);
+  max-block-size: calc(100dvh - 5rem);
+  overflow-y: auto;
   z-index: 60;
   display: grid;
   gap: 0.7rem;
@@ -247,6 +250,45 @@
   border-color: var(--ms-color-primary);
 }
 
+.ae-mobile-nav {
+  display: none;
+  position: sticky;
+  inset-block-start: 52px;
+  z-index: 35;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem max(0.7rem, env(safe-area-inset-left, 0px));
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  border-block-end: 1px solid var(--ms-color-border);
+  background: color-mix(in oklch, var(--ms-color-bg) 88%, transparent);
+  backdrop-filter: blur(16px) saturate(150%);
+}
+.ae-mobile-nav::-webkit-scrollbar {
+  display: none;
+}
+.ae-mobile-nav__item {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  padding: 0.26rem 0.65rem;
+  border-radius: var(--ms-radius-full);
+  border: 1px solid var(--ms-color-border);
+  background: var(--ms-color-surface);
+  color: var(--ms-color-fg-muted);
+  font-size: 0.76rem;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.ae-mobile-nav__item[data-active] {
+  color: var(--ms-color-on-primary);
+  background: var(--ms-color-primary);
+  border-color: var(--ms-color-primary);
+  font-weight: 600;
+}
+
 /* —— 概览落地页 —— */
 .ae-landing {
   inline-size: 100%;
@@ -254,11 +296,13 @@
   margin-inline: auto;
   padding: clamp(1.5rem, 4vw, 3.25rem) clamp(1rem, 2.5vw, 1.75rem) 4rem;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(1.75rem, 3.5vw, 2.75rem);
 }
 
 .ae-hero {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.2rem;
   padding: clamp(1.5rem, 3.5vw, 2.6rem);
   border-radius: var(--ms-radius-xl, 18px);
@@ -326,13 +370,13 @@
 
 .ae-kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
   gap: 0.9rem;
 }
 
 .ae-feature-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: 1rem;
 }
 
@@ -347,6 +391,12 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
+}
+.ae-card-head > :first-child {
+  min-inline-size: 0;
+}
+.ae-card-head > :last-child {
+  flex: 0 0 auto;
 }
 
 .ae-card-title {
@@ -379,7 +429,7 @@
 
 .ae-split-2 {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
   gap: 1rem;
   align-items: start;
 }
@@ -454,6 +504,7 @@
   min-inline-size: 0;
   padding: clamp(1rem, 2.2vw, 1.75rem);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
   max-inline-size: 1360px;
 }
@@ -532,16 +583,33 @@
   .ae-side {
     position: static;
     block-size: auto;
+    padding: 0.65rem 0.85rem;
     border-inline-end: 0;
     border-block-end: 1px solid var(--ms-color-border);
+    gap: 0.55rem;
   }
   .ae-side__group {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
     gap: 0.35rem;
+    align-items: center;
+  }
+  .ae-side__group::-webkit-scrollbar {
+    display: none;
   }
   .ae-side__title {
-    flex: 1 1 100%;
+    flex: 0 0 auto;
+    margin: 0;
+    padding-inline: 0.25rem;
+    white-space: nowrap;
+  }
+  .ae-side__item {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 0.34rem 0.6rem;
+    font-size: 0.78rem;
   }
   .ae-brand__badge,
   .ae-nav__link--ext {
@@ -549,9 +617,50 @@
   }
 }
 
-@media (max-width: 680px) {
+@media (max-width: 720px) {
+  .ae-header {
+    min-block-size: 52px;
+    gap: 0.4rem;
+    padding: 0.38rem max(0.65rem, env(safe-area-inset-left, 0px)) 0.38rem
+      max(0.65rem, env(safe-area-inset-right, 0px));
+  }
   .ae-nav {
     display: none;
+  }
+  .ae-mobile-nav {
+    display: flex;
+  }
+}
+
+@media (max-width: 480px) {
+  .ae-brand {
+    font-size: 0.92rem;
+    gap: 0.35rem;
+  }
+  .ae-brand__mark {
+    inline-size: 1.55rem;
+    block-size: 1.55rem;
+    font-size: 0.8rem;
+  }
+  .ae-header__right {
+    gap: 0.3rem;
+  }
+  .ae-chip-btn {
+    padding: 0.26rem 0.46rem;
+    font-size: 0.74rem;
+  }
+  .ae-icon-btn {
+    inline-size: 1.85rem;
+    block-size: 1.85rem;
+  }
+  .ae-swatch-grid--4 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ae-hero {
+    padding: 1.15rem 1rem;
+  }
+  .ae-card-pad {
+    padding: 0.95rem;
   }
 }
 
@@ -603,7 +712,7 @@
 
 @media (max-width: 920px) {
   .ae-balanced-2 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
