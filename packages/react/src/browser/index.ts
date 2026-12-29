@@ -36,3 +36,15 @@ export {
   type VoiceInputProps,
   WakeLockSwitch,
 } from './BrowserCapabilities';
+export {
+  HapticPad,
+  type HapticPadProps,
+  KeyboardAvoidBar,
+  type KeyboardAvoidBarProps,
+  MobileCameraCapture,
+  type MobileCameraCaptureProps,
+  MotionSensorCard,
+  type MotionSensorCardProps,
+  OrientationLockBar,
+  type OrientationLockBarProps,
+} from './BrowserMobile';

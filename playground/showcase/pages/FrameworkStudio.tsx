@@ -396,7 +396,7 @@ export function FrameworkStudio() {
           底层由 <code>@magic-scope/tokens</code>（28 套 OKLCH 主题）、
           <code>@magic-scope/styles</code>（共享级联层与极光材质）、
           <code>@magic-scope/core</code>（22 大无头场景引擎）、
-          <code>@magic-scope/browser</code>（28 项前沿 Web API）、
+          <code>@magic-scope/browser</code>（34 项全端/移动前沿 Web API）、
           <code>@magic-scope/server</code>（配套全栈后端）与 <code>@magic-scope/mcp</code>（独立 AI
           协议服务）统一驱动，上层原生对齐 <strong>React</strong>、<strong>Vue 3</strong> 与{' '}
           <strong>Web Components</strong>。
@@ -460,7 +460,7 @@ export function FrameworkStudio() {
                 </Badge>
               }
             >
-              <CardTitle subtitle="94 核心 + 21 浏览器 + 18 场景">React 19</CardTitle>
+              <CardTitle subtitle="94 核心 + 26 浏览器 + 22 场景">React 19</CardTitle>
             </CardHeader>
             <CardBody>
               <ReactLiveColumn />

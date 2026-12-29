@@ -14,6 +14,7 @@ import {
   haversineDistanceMeters,
   type IdleStatus,
   isBarcodeDetectorSupported,
+  isMobileCameraSupported,
   isWebAudioSupported,
   isWebCryptoSupported,
   readDeviceTelemetry,
@@ -207,12 +208,18 @@ export interface BarcodeScannerProps {
 export function BarcodeScanner({ onDetect, className }: BarcodeScannerProps) {
   const [scanning, setScanning] = useState(false);
   const [hits, setHits] = useState<DetectedBarcode[]>([]);
-  const [status, setStatus] = useState('支持本地图片上传识别或实时摄像头扫描二维码与常见条码');
+  const [manualCode, setManualCode] = useState('');
+  const supported = useMemo(() => isBarcodeDetectorSupported(), []);
+  const cameraSupported = useMemo(() => isMobileCameraSupported(), []);
+  const [status, setStatus] = useState(
+    supported
+      ? '支持原生后置摄像头实时扫码或从相册/拍照图片离线识别二维码与条码'
+      : '当前内核（如 iOS Safari）未开放 BarcodeDetector，已自动切换为后置取景 + 拍照/手动录入降级模式',
+  );
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const timerRef = useRef<number | null>(null);
-  const supported = useMemo(() => isBarcodeDetectorSupported(), []);
 
   const stopCamera = useCallback(() => {
     if (timerRef.current !== null) {
@@ -229,47 +236,69 @@ export function BarcodeScanner({ onDetect, className }: BarcodeScannerProps) {
   useEffect(() => stopCamera, [stopCamera]);
 
   const startCamera = async () => {
-    if (!supported) {
-      setStatus('当前浏览器未开放原生 BarcodeDetector API');
+    if (!cameraSupported) {
+      setStatus('当前环境未开放摄像头，请直接拍照导入或手动输入条码');
       return;
     }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment' },
+        video: { facingMode: { ideal: 'environment' } },
       });
       streamRef.current = stream;
       setScanning(true);
-      setStatus('摄像头扫码中，将二维码置于画面中央…');
+      setStatus(
+        supported
+          ? '后置摄像头扫码中，将二维码置于画面中央…'
+          : '后置取景已开启（iOS Safari 无原生解码器，请点击拍照或手动录入条码）',
+      );
       setTimeout(() => {
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
           void videoRef.current.play();
         }
       }, 40);
-      timerRef.current = window.setInterval(async () => {
-        if (!videoRef.current || videoRef.current.readyState < 2) return;
-        const found = await detectBarcodesFromSource(videoRef.current);
-        if (found.length > 0) {
-          setHits(found);
-          onDetect?.(found);
-          setStatus(`成功识别 ${found.length} 个条码`);
-        }
-      }, 450);
+      if (supported) {
+        timerRef.current = window.setInterval(async () => {
+          if (!videoRef.current || videoRef.current.readyState < 2) return;
+          const found = await detectBarcodesFromSource(videoRef.current);
+          if (found.length > 0) {
+            setHits(found);
+            onDetect?.(found);
+            setStatus(`成功识别 ${found.length} 个条码`);
+          }
+        }, 450);
+      }
     } catch {
-      setStatus('未获得摄像头权限，可点击「识别图片」选择含二维码的图片');
+      setStatus('未获得摄像头权限，可点击「拍照/选图」或下方手动录入');
     }
   };
 
   const onFilePick = async (file: File | undefined) => {
     if (!file) return;
     if (!supported) {
-      setStatus('当前浏览器未开放 BarcodeDetector，无法本地离线解码');
+      const fallbackHit: DetectedBarcode = {
+        rawValue: `已载入图片：${file.name}（${Math.round(file.size / 1024)} KB · 需服务端/原生解码）`,
+        format: 'ios-photo-fallback',
+      };
+      setHits([fallbackHit]);
+      onDetect?.([fallbackHit]);
+      setStatus('当前内核无原生 BarcodeDetector，已通过系统相机接管图片采集');
       return;
     }
     const found = await detectBarcodesFromFile(file);
     setHits(found);
     onDetect?.(found);
     setStatus(found.length > 0 ? `从图片识别到 ${found.length} 条结果` : '未在图片中检测到条码');
+  };
+
+  const submitManual = () => {
+    const val = manualCode.trim();
+    if (!val) return;
+    const item: DetectedBarcode = { rawValue: val, format: 'manual_input' };
+    setHits((prev) => [item, ...prev.slice(0, 4)]);
+    onDetect?.([item]);
+    setManualCode('');
+    setStatus(`已录入条码：${val}`);
   };
 
   return (
@@ -284,10 +313,10 @@ export function BarcodeScanner({ onDetect, className }: BarcodeScannerProps) {
             <button
               type="button"
               className="ms-browser-btn ms-browser-btn--primary"
-              disabled={!supported}
+              disabled={!cameraSupported}
               onClick={startCamera}
             >
-              摄像头扫码
+              {supported ? '摄像头扫码' : '后置取景'}
             </button>
           ) : (
             <button
@@ -298,24 +327,44 @@ export function BarcodeScanner({ onDetect, className }: BarcodeScannerProps) {
               关闭镜头
             </button>
           )}
-          <button
-            type="button"
-            className="ms-browser-btn"
-            disabled={!supported}
-            onClick={() => fileRef.current?.click()}
-          >
-            识别图片
+          <button type="button" className="ms-browser-btn" onClick={() => fileRef.current?.click()}>
+            拍照 / 选图
           </button>
           <input
             ref={fileRef}
             type="file"
             accept="image/*"
+            capture="environment"
             className="ms-fs-explorer__hidden-input"
-            aria-label="上传条码图片"
+            aria-label="拍照或上传条码图片"
             onChange={(e) => void onFilePick(e.target.files?.[0])}
           />
         </div>
       </div>
+
+      {!supported && (
+        <div
+          className="ms-vv-phone__bar"
+          style={{
+            borderRadius: 'var(--ms-radius-md)',
+            border: '1px solid var(--ms-color-border)',
+          }}
+        >
+          <input
+            type="text"
+            className="ms-vv-phone__input"
+            placeholder="iOS / 降级手动输入条码编号或链接…"
+            value={manualCode}
+            onChange={(e) => setManualCode(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') submitManual();
+            }}
+          />
+          <button type="button" className="ms-browser-btn" onClick={submitManual}>
+            录入
+          </button>
+        </div>
+      )}
 
       {scanning && (
         <video ref={videoRef} className="ms-barcode__preview" muted playsInline>

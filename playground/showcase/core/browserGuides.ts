@@ -21,14 +21,19 @@ export type BrowserGuideKey =
   | 'filesystem'
   | 'wakelock'
   | 'share'
-  | 'tabsync';
+  | 'tabsync'
+  | 'haptics'
+  | 'motionSensor'
+  | 'keyboardAvoid'
+  | 'mobileCamera'
+  | 'orientationBadge';
 
 export const BROWSER_GUIDES: Record<BrowserGuideKey, UsageGuideSpec> = {
   capabilityMatrix: {
     id: 'capability-matrix',
-    title: 'CapabilityMatrix · 浏览器 28 项能力探测矩阵',
+    title: 'CapabilityMatrix · 浏览器 34 项能力探测矩阵（全端 / 移动 / 桌面）',
     summary:
-      '一键探测当前浏览器对 28 项前沿 Web Platform API 的支持情况与自动降级策略，常用于系统自检页、诊断面板或功能开关前置判断。',
+      '自动识别当前宿主（iOS Safari / 微信 WebView / Android Chrome / 桌面端），一键探测 34 项前沿 Web API（含 6 项手机浏览器核心 API），区分全端、移动优先与仅桌面范围，并支持按范围实时筛选。',
     requirement: '任意浏览器 / SSR 安全',
     fallback: '无原生依赖，服务端渲染自动返回全 false 矩阵，不会抛出 ReferenceError。',
     apis: [
@@ -36,7 +41,12 @@ export const BROWSER_GUIDES: Record<BrowserGuideKey, UsageGuideSpec> = {
       {
         name: 'probeBrowserCapabilities()',
         type: '() => BrowserCapabilityInfo[]',
-        desc: '无头探测函数，返回 28 项结构化能力元数据',
+        desc: '无头探测函数，返回 34 项带 platformScope 的能力元数据',
+      },
+      {
+        name: 'detectBrowserEnvironment()',
+        type: '() => BrowserEnvironmentInfo',
+        desc: '识别 iOS / Android / 微信 WebView / PWA 独立态与触控能力',
       },
     ],
     sources: {
@@ -924,6 +934,186 @@ const sync = createTabSync('my-app-sync');`,
       react: `<TabSyncBadge channel="app-sync" />`,
       vue: `<TabSyncBadge channel="app-sync" />`,
       wc: `<ms-tab-sync channel="app-sync"></ms-tab-sync>`,
+    },
+  },
+
+  haptics: {
+    id: 'haptic-pad',
+    title: 'HapticPad · 移动端触觉震动反馈（Android + iOS 18）',
+    summary:
+      '封装 Android 原生 navigator.vibrate() 与 iOS 18 Safari 原生 <input type="checkbox" switch> Taptic 触觉桥，为按钮、开关与滑动手势提供真机微震反馈。',
+    requirement: '需由用户点击手势触发；Android Chrome / iOS 18+ Safari 原生有效',
+    fallback: '桌面浏览器或旧版 WebView 自动触发视觉波纹脉冲反馈，绝不抛错。',
+    apis: [
+      {
+        name: 'triggerHaptic(preset)',
+        type: "(preset: 'light' | 'medium' | 'heavy' | 'success' | 'warning' | 'error' | number[]) => HapticOutcome",
+        desc: '触发预设或自定义毫秒波形震动，返回实际命中通道',
+      },
+    ],
+    sources: {
+      react: `import { HapticPad } from '@magic-scope/react/browser';
+
+<HapticPad />`,
+      vue: `<script setup lang="ts">
+import { HapticPad } from '@magic-scope/vue';
+</script>
+
+<template>
+  <HapticPad />
+</template>`,
+      wc: `<ms-haptic-pad></ms-haptic-pad>`,
+      headless: `import { triggerHaptic } from '@magic-scope/browser';
+
+// 任意点击事件回调中调用：
+triggerHaptic('success'); // [14, 40, 22] ms`,
+    },
+  },
+
+  motionSensor: {
+    id: 'motion-sensor',
+    title: 'MotionSensorCard · 陀螺仪 3D 视差、水平仪与摇一摇',
+    summary:
+      '封装 DeviceOrientationEvent 与 DeviceMotionEvent，内置 iOS 13+ 显式 requestPermission() 授权流、归一化倾角映射与防抖摇一摇计数。',
+    requirement: 'HTTPS 安全上下文；iOS 13+ 必须通过按钮点击触发授权',
+    fallback: '无硬件陀螺仪的桌面端自动开放模拟倾角滑块与模拟摇一摇按钮。',
+    apis: [
+      {
+        name: 'requestMotionPermission()',
+        type: "() => Promise<'granted' | 'denied' | 'unsupported'>",
+        desc: '处理 iOS 显式运动与方向传感器授权',
+      },
+      {
+        name: 'watchMotionSensor(cb)',
+        type: '(cb: (reading) => void) => () => void',
+        desc: '订阅实时 alpha/beta/gamma、归一化 tiltX/tiltY 与摇一摇计数',
+      },
+    ],
+    sources: {
+      react: `import { MotionSensorCard } from '@magic-scope/react/browser';
+
+<MotionSensorCard />`,
+      vue: `<script setup lang="ts">
+import { MotionSensorCard } from '@magic-scope/vue';
+</script>
+
+<template>
+  <MotionSensorCard />
+</template>`,
+      wc: `<ms-motion-sensor-card></ms-motion-sensor-card>`,
+      headless: `import { requestMotionPermission, watchMotionSensor } from '@magic-scope/browser';
+
+if ((await requestMotionPermission()) === 'granted') {
+  const stop = watchMotionSensor(({ tiltX, tiltY, shakeCount }) => {
+    console.log({ tiltX, tiltY, shakeCount });
+  });
+}`,
+    },
+  },
+
+  keyboardAvoid: {
+    id: 'keyboard-avoid',
+    title: 'KeyboardAvoidBar · VisualViewport 软键盘感知与避让',
+    summary:
+      '监听手机浏览器 window.visualViewport 的 resize 与 scroll 事件，精准测算软键盘弹出高度与双指缩放比，避免底部输入栏或提交按钮被键盘遮挡。',
+    requirement: 'iOS Safari 13+ / Android Chrome / 微信 WebView 原生支持',
+    fallback: '无 VisualViewport 时自动回退 window.innerHeight，并提供桌面模拟键盘高度滑块。',
+    apis: [
+      {
+        name: 'watchVisualViewport(cb)',
+        type: '(cb: (metrics: VisualViewportMetrics) => void) => () => void',
+        desc: '订阅实时布局高、可视高、键盘抬起高度与缩放比',
+      },
+    ],
+    sources: {
+      react: `import { KeyboardAvoidBar } from '@magic-scope/react/browser';
+
+<KeyboardAvoidBar />`,
+      vue: `<script setup lang="ts">
+import { KeyboardAvoidBar } from '@magic-scope/vue';
+</script>
+
+<template>
+  <KeyboardAvoidBar />
+</template>`,
+      wc: `<ms-keyboard-avoid-bar></ms-keyboard-avoid-bar>`,
+      headless: `import { watchVisualViewport } from '@magic-scope/browser';
+
+const stop = watchVisualViewport(({ keyboardHeight, keyboardOpen }) => {
+  document.documentElement.style.setProperty('--kb-h', \`\${keyboardHeight}px\`);
+});`,
+    },
+  },
+
+  mobileCamera: {
+    id: 'mobile-camera',
+    title: 'MobileCameraCapture · 移动相机（前后摄 / 闪光灯 / 直拍兜底）',
+    summary:
+      '基于 getUserMedia(facingMode) 与 playsInline 提供移动端实时取景、前后摄切换、后置手电筒开关（torch）与画布抓拍；无权限时一键唤起 input[capture="environment"] 系统相机。',
+    requirement: 'HTTPS 安全上下文；微信/iOS WebView 受限时可直接走系统相机直拍',
+    fallback: '无摄像头权限或禁用实时流时平滑回退系统原生拍照上传。',
+    apis: [
+      { name: 'onCapture', type: '(dataUrl: string) => void', desc: '拍照或系统相机导入后的回调' },
+      {
+        name: 'openMobileCamera(facing)',
+        type: "(facing?: 'environment' | 'user') => Promise<CameraStreamResult | null>",
+        desc: '打开指定镜头并返回闪光灯支持探测结果',
+      },
+    ],
+    sources: {
+      react: `import { MobileCameraCapture } from '@magic-scope/react/browser';
+
+<MobileCameraCapture onCapture={(url) => console.log('Captured:', url)} />`,
+      vue: `<script setup lang="ts">
+import { MobileCameraCapture } from '@magic-scope/vue';
+</script>
+
+<template>
+  <MobileCameraCapture @capture="(url) => console.log(url)" />
+</template>`,
+      wc: `<ms-mobile-camera></ms-mobile-camera>`,
+      headless: `import { openMobileCamera, toggleCameraTorch, captureVideoSnapshot } from '@magic-scope/browser';
+
+const cam = await openMobileCamera('environment');
+if (cam?.torchSupported) await toggleCameraTorch(cam.stream, true);`,
+    },
+  },
+
+  orientationBadge: {
+    id: 'orientation-badge',
+    title: 'OrientationLockBar · 屏幕方向锁 & PWA 主屏应用角标',
+    summary:
+      '实时感知手机横竖屏与旋转角度，支持在全屏或 PWA 独立窗口模式下锁定方向，并集成 Badging API（navigator.setAppBadge）控制手机桌面图标未读角标。',
+    requirement: '方向锁定需全屏或已安装 PWA；App Badging 需已安装 PWA / 支持的移动端浏览器',
+    fallback: '普通网页标签下自动基于视口宽高比监测横竖屏，并在页内同步预览角标数值。',
+    apis: [
+      {
+        name: 'lockScreenOrientation(mode)',
+        type: "(mode: 'portrait' | 'landscape') => Promise<{ ok, reason? }>",
+        desc: '安全锁定屏幕方向并返回受限原因',
+      },
+      {
+        name: 'setAppBadgeCount(count)',
+        type: '(count: number) => Promise<boolean>',
+        desc: '写入或清空（0）主屏应用图标未读数',
+      },
+    ],
+    sources: {
+      react: `import { OrientationLockBar } from '@magic-scope/react/browser';
+
+<OrientationLockBar />`,
+      vue: `<script setup lang="ts">
+import { OrientationLockBar } from '@magic-scope/vue';
+</script>
+
+<template>
+  <OrientationLockBar />
+</template>`,
+      wc: `<ms-orientation-lock-bar></ms-orientation-lock-bar>`,
+      headless: `import { lockScreenOrientation, setAppBadgeCount } from '@magic-scope/browser';
+
+await lockScreenOrientation('landscape');
+await setAppBadgeCount(5);`,
     },
   },
 };

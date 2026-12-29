@@ -91,7 +91,7 @@ const MORPH_CARDS = [
     tag: 'MULTI FRAMEWORK',
     title: '三框架零偏差同源内核',
     metric: 'React · Vue 3 · WC',
-    desc: '94 基础组件 + 22 复合场景 + 21 浏览器能力组件共享同一套无头状态机与 CSS 契约。',
+    desc: '94 基础组件 + 22 复合场景 + 26 浏览器能力组件共享同一套无头状态机与 CSS 契约。',
   },
 ] as const;
 

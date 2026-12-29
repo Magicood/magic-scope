@@ -1,6 +1,7 @@
 import {
   createTabSync,
   createWakeLock,
+  detectBrowserEnvironment,
   isEyeDropperSupported,
   parseHexColor,
   pickScreenColor,
@@ -12,13 +13,52 @@ import { defineElement, hEl, MsElement } from '../base';
 
 export class MsCapabilityMatrixElement extends MsElement {
   static observedAttributes = ['title'];
+  private _filter: 'all' | 'supported' | 'mobile-first' | 'desktop-only' = 'all';
+
   protected render(): void {
     const reports = probeBrowserCapabilities();
+    const env = detectBrowserEnvironment();
     const okCount = reports.filter((r) => r.supported).length;
+    const mobileTotal = reports.filter((r) => r.platformScope === 'mobile-first').length;
     const title = this.str('title', '当前浏览器前沿 Web API 探测矩阵');
+    const list =
+      this._filter === 'supported'
+        ? reports.filter((r) => r.supported)
+        : this._filter === 'mobile-first' || this._filter === 'desktop-only'
+          ? reports.filter((r) => r.platformScope === this._filter)
+          : reports;
+    const scopeLabel = (s: string) =>
+      s === 'mobile-first' ? '移动优先' : s === 'desktop-only' ? '仅桌面' : '全端';
+
+    const filters = hEl(
+      'div',
+      { class: 'ms-cap-matrix__filters' },
+      (
+        [
+          ['all', `全部 (${reports.length})`],
+          ['supported', `原生可用 (${okCount})`],
+          ['mobile-first', `移动优先 (${mobileTotal})`],
+          ['desktop-only', '仅桌面'],
+        ] as const
+      ).map(([k, lab]) => {
+        const b = hEl(
+          'button',
+          {
+            type: 'button',
+            class: this._filter === k ? 'ms-browser-btn ms-browser-btn--primary' : 'ms-browser-btn',
+          },
+          lab,
+        );
+        b.addEventListener('click', () => {
+          this._filter = k;
+          this.render();
+        });
+        return b;
+      }),
+    );
 
     const grid = hEl('div', { class: 'ms-cap-matrix__grid' });
-    for (const item of reports) {
+    for (const item of list) {
       grid.appendChild(
         hEl(
           'div',
@@ -29,6 +69,11 @@ export class MsCapabilityMatrixElement extends MsElement {
           [
             hEl('div', { class: 'ms-cap-matrix__row' }, [
               hEl('span', { class: 'ms-cap-matrix__name' }, item.name),
+              hEl(
+                'span',
+                { class: 'ms-cap-matrix__scope', 'data-scope': item.platformScope },
+                scopeLabel(item.platformScope),
+              ),
               hEl('span', { class: 'ms-cap-matrix__tag' }, item.supported ? '原生' : '降级'),
             ]),
             hEl(
@@ -45,9 +90,24 @@ export class MsCapabilityMatrixElement extends MsElement {
       hEl('div', { class: 'ms-browser-head' }, [
         hEl('div', {}, [
           hEl('h3', { class: 'ms-browser-title' }, title),
-          hEl('p', { class: 'ms-browser-sub' }, '原生 Web Component 零依赖探测'),
+          hEl(
+            'p',
+            { class: 'ms-browser-sub' },
+            '原生 Web Component 零依赖探测，区分移动端与桌面端',
+          ),
         ]),
         hEl('span', { class: 'ms-cap-matrix__stats' }, `原生支持 ${okCount} / ${reports.length}`),
+      ]),
+      hEl('div', { class: 'ms-cap-matrix__env' }, [
+        hEl('div', { class: 'ms-cap-matrix__env-badges' }, [
+          hEl('strong', {}, `当前宿主：${env.label}`),
+          hEl(
+            'span',
+            { class: 'ms-cap-matrix__scope', 'data-scope': env.isMobile ? 'mobile-first' : 'all' },
+            env.isWebView ? 'WebView 内嵌态' : env.isMobile ? '移动触控端' : '桌面端',
+          ),
+        ]),
+        filters,
       ]),
       grid,
     ]);

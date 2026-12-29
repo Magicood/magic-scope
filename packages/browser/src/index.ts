@@ -14,6 +14,7 @@ export * from './filesystem';
 export * from './geolocation';
 export * from './hardware';
 export * from './idle';
+export * from './mobile';
 export * from './opfs';
 export * from './passkey';
 export * from './pip';

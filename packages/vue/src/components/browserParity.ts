@@ -543,10 +543,11 @@ export const BarcodeScanner = defineComponent({
             h('p', { class: 'ms-browser-sub' }, status.value),
           ]),
           h('label', { class: 'ms-browser-btn ms-browser-btn--primary' }, [
-            '识别本地图片',
+            '拍照 / 识别图片',
             h('input', {
               type: 'file',
               accept: 'image/*',
+              capture: 'environment',
               class: 'ms-fs-explorer__hidden-input',
               onChange: (e: Event) => void onFile(e),
             }),

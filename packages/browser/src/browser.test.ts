@@ -10,6 +10,7 @@ import {
   createWakeLock,
   decryptAesGcm,
   deleteOpfsFile,
+  detectBrowserEnvironment,
   digestText,
   encryptAesGcm,
   entriesFromFileList,
@@ -19,6 +20,7 @@ import {
   generateSecureToken,
   haversineDistanceMeters,
   listOpfsFiles,
+  negotiateVideoMimeType,
   openPipSession,
   parseHexColor,
   probeBrowserAiCapabilities,
@@ -28,17 +30,20 @@ import {
   probeWebGpuAdapter,
   readDeviceTelemetry,
   readOpfsFile,
+  readScreenOrientation,
+  readViewportMetrics,
   runVectorBench,
   runViewTransition,
   shareNative,
   summarizeWithBrowserAi,
+  triggerHaptic,
   writeOpfsFile,
 } from './index';
 
 describe('@magic-scope/browser 能力探测与优雅降级', () => {
-  it('probeBrowserCapabilities 返回全部 28 项前沿能力元数据', () => {
+  it('probeBrowserCapabilities 返回全部 34 项前沿能力元数据（含 6 项手机端能力与平台范围）', () => {
     const caps = probeBrowserCapabilities();
-    expect(caps.length).toBe(28);
+    expect(caps.length).toBe(34);
     expect(caps.map((c) => c.id)).toContain('browserAi');
     expect(caps.map((c) => c.id)).toContain('webGpu');
     expect(caps.map((c) => c.id)).toContain('webAuthn');
@@ -50,9 +55,47 @@ describe('@magic-scope/browser 能力探测与优雅降级', () => {
     expect(caps.map((c) => c.id)).toContain('opfs');
     expect(caps.map((c) => c.id)).toContain('offscreenCanvas');
     expect(caps.map((c) => c.id)).toContain('webBluetooth');
+    expect(caps.map((c) => c.id)).toContain('haptics');
+    expect(caps.map((c) => c.id)).toContain('deviceMotion');
+    expect(caps.map((c) => c.id)).toContain('visualViewport');
+    expect(caps.map((c) => c.id)).toContain('mobileCamera');
+    expect(caps.map((c) => c.id)).toContain('screenOrientation');
+    expect(caps.map((c) => c.id)).toContain('appBadging');
     for (const c of caps) {
       expect(c.fallback.length).toBeGreaterThan(0);
+      expect(['all', 'mobile-first', 'desktop-only']).toContain(c.platformScope);
     }
+  });
+
+  it('移动端宿主识别、触觉震动降级、视口/方向读取与视频 MIME 协商工作正常', () => {
+    const iosWechat = detectBrowserEnvironment(
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 MicroMessenger/8.0.50',
+    );
+    expect(iosWechat.platform).toBe('ios');
+    expect(iosWechat.browser).toBe('wechat');
+    expect(iosWechat.isMobile).toBe(true);
+    expect(iosWechat.isWebView).toBe(true);
+    expect(iosWechat.label).toBe('iOS · 微信 WebView');
+
+    const androidChrome = detectBrowserEnvironment(
+      'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
+    );
+    expect(androidChrome.platform).toBe('android');
+    expect(androidChrome.browser).toBe('chrome');
+    expect(androidChrome.isMobile).toBe(true);
+
+    const haptic = triggerHaptic('success');
+    expect(haptic.pattern).toEqual([14, 40, 22]);
+    expect(['vibrate', 'ios-switch', 'visual-fallback']).toContain(haptic.method);
+
+    const vp = readViewportMetrics();
+    expect(vp.scale).toBeGreaterThan(0);
+
+    const orient = readScreenOrientation();
+    expect(orient.type.length).toBeGreaterThan(0);
+
+    const mime = negotiateVideoMimeType();
+    expect(['mp4', 'webm']).toContain(mime.extension);
   });
 
   it('parseHexColor 精确转换 HEX → RGB / HSL / OKLCH', () => {

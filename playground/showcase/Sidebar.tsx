@@ -19,8 +19,9 @@ const ECOSYSTEM_ITEMS = [
   {
     id: '~browser',
     label: '◈ 浏览器前沿能力',
-    count: '28',
-    keywords: 'browser webgpu webauthn opfs eyedropper pip 录屏 语音 吸色 浏览器',
+    count: '34',
+    keywords:
+      'browser webgpu webauthn opfs eyedropper pip 录屏 语音 吸色 浏览器 手机 陀螺仪 震动 haptics 软键盘 相机',
   },
   {
     id: '~motion',

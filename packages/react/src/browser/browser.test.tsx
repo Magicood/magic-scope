@@ -23,6 +23,13 @@ import {
   VoiceInput,
   WakeLockSwitch,
 } from './BrowserCapabilities';
+import {
+  HapticPad,
+  KeyboardAvoidBar,
+  MobileCameraCapture,
+  MotionSensorCard,
+  OrientationLockBar,
+} from './BrowserMobile';
 
 describe('React Browser Capabilities', () => {
   it('CapabilityMatrix 探测并展示全部现代 Web API 状态', () => {
@@ -116,5 +123,28 @@ describe('React Browser Capabilities', () => {
     expect(screen.getByText(/浏览器端侧内置 AI/)).toBeInTheDocument();
     expect(screen.getByText(/WebGPU 显卡适配器探测/)).toBeInTheDocument();
     expect(screen.getByText(/WebAuthn \/ Passkeys/)).toBeInTheDocument();
+  });
+
+  it('五期手机浏览器专项组件（HapticPad / MotionSensorCard / KeyboardAvoidBar / MobileCameraCapture / OrientationLockBar）正常渲染与交互', () => {
+    render(
+      <div>
+        <HapticPad />
+        <MotionSensorCard />
+        <KeyboardAvoidBar />
+        <MobileCameraCapture />
+        <OrientationLockBar />
+      </div>,
+    );
+    expect(screen.getByText('Haptics 触觉震动反馈引擎')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /成功 Success/ }));
+    expect(screen.getByText(/已触发「成功 Success」/)).toBeInTheDocument();
+
+    expect(screen.getByText(/陀螺仪 3D 视差/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /模拟摇一摇/ }));
+    expect(screen.getByText('摇一摇计数：1 次')).toBeInTheDocument();
+
+    expect(screen.getByText(/VisualViewport 软键盘感知与底部避让/)).toBeInTheDocument();
+    expect(screen.getByText(/移动相机工作台/)).toBeInTheDocument();
+    expect(screen.getByText(/屏幕方向锁 & PWA 主屏应用角标/)).toBeInTheDocument();
   });
 });

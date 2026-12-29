@@ -3,6 +3,7 @@ import {
   createSpeechRecognizer,
   createTabSync,
   createWakeLock,
+  detectBrowserEnvironment,
   formatDurationMs,
   isDocumentPipSupported,
   isEyeDropperSupported,
@@ -27,13 +28,28 @@ export const CapabilityMatrix = defineComponent({
   },
   setup(props) {
     const reports = ref(probeBrowserCapabilities());
+    const filter = ref<'all' | 'supported' | 'mobile-first' | 'desktop-only'>('all');
+    const env = detectBrowserEnvironment();
     return () => {
       const supportedCount = reports.value.filter((r) => r.supported).length;
+      const mobileTotal = reports.value.filter((r) => r.platformScope === 'mobile-first').length;
+      const list =
+        filter.value === 'supported'
+          ? reports.value.filter((r) => r.supported)
+          : filter.value === 'mobile-first' || filter.value === 'desktop-only'
+            ? reports.value.filter((r) => r.platformScope === filter.value)
+            : reports.value;
+      const scopeLabel = (s: string) =>
+        s === 'mobile-first' ? '移动优先' : s === 'desktop-only' ? '仅桌面' : '全端';
       return h('section', { class: 'ms-cap-matrix' }, [
         h('div', { class: 'ms-browser-head' }, [
           h('div', null, [
             h('h3', { class: 'ms-browser-title' }, props.title),
-            h('p', { class: 'ms-browser-sub' }, 'Vue 3 原生封装，支持自动探测与优雅降级'),
+            h(
+              'p',
+              { class: 'ms-browser-sub' },
+              'Vue 3 原生封装，自动区分全端 / 移动优先 / 仅桌面能力',
+            ),
           ]),
           h('div', { class: 'ms-cap-matrix__stats' }, [
             h('span', null, `原生支持 ${supportedCount} / ${reports.value.length}`),
@@ -50,10 +66,48 @@ export const CapabilityMatrix = defineComponent({
             ),
           ]),
         ]),
+        h('div', { class: 'ms-cap-matrix__env' }, [
+          h('div', { class: 'ms-cap-matrix__env-badges' }, [
+            h('strong', null, `当前宿主：${env.label}`),
+            h(
+              'span',
+              {
+                class: 'ms-cap-matrix__scope',
+                'data-scope': env.isMobile ? 'mobile-first' : 'all',
+              },
+              env.isWebView ? 'WebView 内嵌态' : env.isMobile ? '移动触控端' : '桌面端',
+            ),
+          ]),
+          h(
+            'div',
+            { class: 'ms-cap-matrix__filters' },
+            (
+              [
+                ['all', `全部 (${reports.value.length})`],
+                ['supported', `原生可用 (${supportedCount})`],
+                ['mobile-first', `移动优先 (${mobileTotal})`],
+                ['desktop-only', '仅桌面'],
+              ] as const
+            ).map(([k, lab]) =>
+              h(
+                'button',
+                {
+                  key: k,
+                  type: 'button',
+                  class: ['ms-browser-btn', filter.value === k && 'ms-browser-btn--primary'],
+                  onClick: () => {
+                    filter.value = k;
+                  },
+                },
+                lab,
+              ),
+            ),
+          ),
+        ]),
         h(
           'div',
           { class: 'ms-cap-matrix__grid' },
-          reports.value.map((item) =>
+          list.map((item) =>
             h(
               'div',
               {
@@ -64,6 +118,11 @@ export const CapabilityMatrix = defineComponent({
               [
                 h('div', { class: 'ms-cap-matrix__row' }, [
                   h('span', { class: 'ms-cap-matrix__name' }, item.name),
+                  h(
+                    'span',
+                    { class: 'ms-cap-matrix__scope', 'data-scope': item.platformScope },
+                    scopeLabel(item.platformScope),
+                  ),
                   h('span', { class: 'ms-cap-matrix__tag' }, item.supported ? '原生' : '降级'),
                 ]),
                 h(
@@ -380,10 +439,12 @@ export const ScreenRecorder = defineComponent({
     const state = ref<RecorderState>('idle');
     const elapsedMs = ref(0);
     const url = ref<string | null>(null);
+    const ext = ref<'mp4' | 'webm'>('webm');
     const supported = isScreenCaptureSupported();
     const ctrl = createScreenRecorder((s) => {
       state.value = s;
     });
+    const canStart = supported || ctrl.canRecordCamera || ctrl.canRecordCanvas;
     let timer: number | undefined;
 
     onBeforeUnmount(() => {
@@ -405,13 +466,25 @@ export const ScreenRecorder = defineComponent({
     const stop = async () => {
       if (timer) window.clearInterval(timer);
       const res = await ctrl.stop();
-      if (res) url.value = res.url;
+      if (res) {
+        url.value = res.url;
+        ext.value = res.extension;
+      }
     };
 
     return () =>
       h('section', { class: 'ms-screen-recorder' }, [
         h('div', { class: 'ms-browser-head' }, [
-          h('h3', { class: 'ms-browser-title' }, '浏览器原生录屏器'),
+          h('div', null, [
+            h('h3', { class: 'ms-browser-title' }, '浏览器原生录屏器'),
+            h(
+              'p',
+              { class: 'ms-browser-sub' },
+              supported
+                ? '桌面端支持 getDisplayMedia 录屏并自动协商 MP4/WebM'
+                : '移动端自动切换为手机镜头 / 画布流录制（兼容 iOS MP4）',
+            ),
+          ]),
           h('span', { class: 'ms-screen-recorder__timer' }, [
             h('span', {
               class: 'ms-screen-recorder__rec',
@@ -427,10 +500,10 @@ export const ScreenRecorder = defineComponent({
                 {
                   type: 'button',
                   class: 'ms-browser-btn ms-browser-btn--primary',
-                  disabled: !supported,
+                  disabled: !canStart,
                   onClick: start,
                 },
-                '开始录屏',
+                supported ? '开始录屏' : '移动镜头 / 画布录制',
               )
             : h(
                 'button',
@@ -444,8 +517,12 @@ export const ScreenRecorder = defineComponent({
           url.value
             ? h(
                 'a',
-                { class: 'ms-browser-btn', href: url.value, download: 'recording.webm' },
-                '下载 WebM',
+                {
+                  class: 'ms-browser-btn',
+                  href: url.value,
+                  download: `recording.${ext.value}`,
+                },
+                `下载 ${ext.value.toUpperCase()}`,
               )
             : null,
         ]),

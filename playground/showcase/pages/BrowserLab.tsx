@@ -6,11 +6,16 @@ import {
   EyeDropper,
   FileSystemExplorer,
   GeolocationRadar,
+  HapticPad,
   HardwareBridge,
   IdlePresenceDetector,
   ImageTranscoder,
+  KeyboardAvoidBar,
+  MobileCameraCapture,
+  MotionSensorCard,
   NativeShareButton,
   OpfsDrive,
+  OrientationLockBar,
   PasskeyGuard,
   PipWindow,
   ScreenRecorder,
@@ -31,7 +36,7 @@ import { CodeBlock } from '../ui/CodeBlock';
 import { UsageGuidePanel } from '../ui/UsageGuidePanel';
 
 type LabFw = 'react' | 'vue' | 'wc';
-type BrowserGroup = 'all' | 'window' | 'media' | 'device';
+type BrowserGroup = 'all' | 'mobile' | 'window' | 'media' | 'device';
 
 const QUICKSTART_INSTALL = {
   react: `pnpm add @magic-scope/react @magic-scope/browser @magic-scope/tokens
@@ -57,7 +62,7 @@ import '@magic-scope/vue/styles.css';`,
 import { registerAll } from '@magic-scope/wc';
 import '@magic-scope/wc/styles.css';
 
-// 一键注册全部 21 个 <ms-*> 原生浏览器能力自定义元素
+// 一键注册全部 26 个 <ms-*> 原生浏览器能力自定义元素
 registerAll();`,
   headless: `pnpm add @magic-scope/browser
 
@@ -217,7 +222,7 @@ function LiveFocusTimer() {
   );
 }
 
-/** 浏览器前沿能力实验室：28 项现代 Web Platform API 探测 + 21 个组件 React/Vue 3/Web Components 全量对齐。 */
+/** 浏览器前沿能力实验室：34 项现代 Web Platform API（含 6 项移动端核心能力）+ 26 个组件三框架全量对齐。 */
 export function BrowserLab() {
   const prefs = useThemePrefs();
   const [fw, setFw] = useState<LabFw>('react');
@@ -240,24 +245,24 @@ export function BrowserLab() {
       <header className="sc-studio-hero">
         <div className="sc-studio-hero__badge">
           <span className="sc-studio-hero__dot" aria-hidden="true" />
-          @magic-scope/browser · 28 项现代 Web API · 21 组件三框架全量对齐
+          @magic-scope/browser · 34 项现代 Web API（含手机浏览器专项）· 26 组件三框架全量对齐
         </div>
         <h1 className="sc-studio-hero__title">
           把浏览器前沿底层能力，
           <span className="sc-studio-hero__accent">装进开箱即用的 UI 组件</span>
         </h1>
         <p className="sc-studio-hero__desc">
-          提供「开箱即用三框架 UI 组件（React / Vue 3 / Web Components 全量 21 项）」与「零 UI
-          侵入纯 JS 无头引擎」两层用法。每一项能力下方均附有
-          <strong>专属使用说明、浏览器环境前提、自动降级策略、API 表与四端复制代码</strong>。
+          覆盖<strong>桌面端与手机端（iOS Safari / Android Chrome / 微信 WebView）</strong>
+          两大生态：提供「开箱即用三框架 UI 组件（26 项全对齐）」与「零 UI 侵入纯 JS
+          无头引擎」两层用法，每项均附有专属说明、平台范围标注、降级策略与四端复制代码。
         </p>
         <div className="sc-studio-bar">
           <fieldset className="sc-studio-modes" aria-label="实验室框架切换">
             {(
               [
-                ['react', 'React 原生版 (21)'],
-                ['vue', 'Vue 3 原生版 (21)'],
-                ['wc', 'Web Components 原生版 (21)'],
+                ['react', 'React 原生版 (26)'],
+                ['vue', 'Vue 3 原生版 (26)'],
+                ['wc', 'Web Components 原生版 (26)'],
               ] as const
             ).map(([k, lab]) => (
               <button
@@ -276,6 +281,7 @@ export function BrowserLab() {
             {(
               [
                 ['all', '全部能力'],
+                ['mobile', '📱 手机浏览器专享 (5)'],
                 ['window', '窗口与色彩'],
                 ['media', '音视频与算力'],
                 ['device', '端侧 AI 与硬件磁盘'],
@@ -320,7 +326,7 @@ export function BrowserLab() {
         </div>
         <div className="sc-quickstart-steps">
           <div className="sc-quickstart-step">
-            <strong>① 三框架 UI 直插（21×3 全对齐）</strong>
+            <strong>① 三框架 UI 直插（26×3 全对齐）</strong>
             <span>
               React 从 <code>@magic-scope/react/browser</code> 引入；Vue 3 从{' '}
               <code>@magic-scope/vue</code> 引入；原生/任意框架用 <code>&lt;ms-*&gt;</code> 标签。
@@ -354,12 +360,66 @@ export function BrowserLab() {
             ) : fw === 'vue' ? (
               <VueWidget
                 comp={MsVue.CapabilityMatrix}
-                props={{ title: 'Vue 3 浏览器能力探测矩阵（28 项 Web API）' }}
+                props={{ title: 'Vue 3 浏览器能力探测矩阵（34 项 Web API）' }}
               />
             ) : (
-              <WcWidget html='<ms-capability-matrix title="Web Components 原生能力探测矩阵（28 项 Web API）"></ms-capability-matrix>' />
+              <WcWidget html='<ms-capability-matrix title="Web Components 原生能力探测矩阵（34 项 Web API）"></ms-capability-matrix>' />
             )}
           </GuidedCard>
+        )}
+
+        {(group === 'all' || group === 'mobile') && (
+          <>
+            <div className="sc-lab-grid-2">
+              <GuidedCard guideKey="haptics" fw={fw}>
+                {fw === 'react' ? (
+                  <HapticPad />
+                ) : fw === 'vue' ? (
+                  <VueWidget comp={MsVue.HapticPad} />
+                ) : (
+                  <WcWidget html="<ms-haptic-pad></ms-haptic-pad>" />
+                )}
+              </GuidedCard>
+              <GuidedCard guideKey="motionSensor" fw={fw}>
+                {fw === 'react' ? (
+                  <MotionSensorCard />
+                ) : fw === 'vue' ? (
+                  <VueWidget comp={MsVue.MotionSensorCard} />
+                ) : (
+                  <WcWidget html="<ms-motion-sensor-card></ms-motion-sensor-card>" />
+                )}
+              </GuidedCard>
+            </div>
+            <div className="sc-lab-grid-2">
+              <GuidedCard guideKey="keyboardAvoid" fw={fw}>
+                {fw === 'react' ? (
+                  <KeyboardAvoidBar />
+                ) : fw === 'vue' ? (
+                  <VueWidget comp={MsVue.KeyboardAvoidBar} />
+                ) : (
+                  <WcWidget html="<ms-keyboard-avoid-bar></ms-keyboard-avoid-bar>" />
+                )}
+              </GuidedCard>
+              <GuidedCard guideKey="mobileCamera" fw={fw}>
+                {fw === 'react' ? (
+                  <MobileCameraCapture />
+                ) : fw === 'vue' ? (
+                  <VueWidget comp={MsVue.MobileCameraCapture} />
+                ) : (
+                  <WcWidget html="<ms-mobile-camera></ms-mobile-camera>" />
+                )}
+              </GuidedCard>
+            </div>
+            <GuidedCard guideKey="orientationBadge" fw={fw}>
+              {fw === 'react' ? (
+                <OrientationLockBar />
+              ) : fw === 'vue' ? (
+                <VueWidget comp={MsVue.OrientationLockBar} />
+              ) : (
+                <WcWidget html="<ms-orientation-lock-bar></ms-orientation-lock-bar>" />
+              )}
+            </GuidedCard>
+          </>
         )}
 
         {(group === 'all' || group === 'device') && (
@@ -575,7 +635,7 @@ export function BrowserLab() {
                 <WakeLockSwitch />
                 <NativeShareButton
                   title="magic-scope · 自研多框架极光组件库"
-                  text="体验 28 项现代浏览器能力与 22 大复杂业务场景引擎"
+                  text="体验 34 项全端/手机浏览器能力与 22 大复杂业务场景引擎"
                 />
                 <TabSyncBadge channel="magic-scope-studio-sync" />
               </div>

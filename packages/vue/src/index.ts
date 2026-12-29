@@ -7,6 +7,7 @@ export const version = '0.1.0';
 export * from './components/actions';
 export * from './components/batch3';
 export * from './components/browser';
+export * from './components/browserMobile';
 export * from './components/browserParity';
 export * from './components/ConfigProvider';
 export * from './components/composite';

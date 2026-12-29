@@ -4,11 +4,13 @@ import {
   createSpeechRecognizer,
   createTabSync,
   createWakeLock,
+  detectBrowserEnvironment,
   entriesFromFileList,
   formatDurationMs,
   isDocumentPipSupported,
   isEyeDropperSupported,
   isFileSystemAccessSupported,
+  isMobileCameraSupported,
   isScreenCaptureSupported,
   isSpeechRecognitionSupported,
   isSpeechSynthesisSupported,
@@ -19,6 +21,7 @@ import {
   parseHexColor,
   pickScreenColor,
   probeBrowserCapabilities,
+  type RecorderSourceMode,
   type RecorderState,
   type SampledColor,
   saveLocalTextFile,
@@ -42,7 +45,25 @@ export function CapabilityMatrix({
   className,
 }: CapabilityMatrixProps) {
   const [reports, setReports] = useState<BrowserCapabilityInfo[]>(() => probeBrowserCapabilities());
+  const [filter, setFilter] = useState<'all' | 'supported' | 'mobile-first' | 'desktop-only'>(
+    'all',
+  );
+  const env = useMemo(() => detectBrowserEnvironment(), []);
   const supportedCount = reports.filter((r) => r.supported).length;
+  const mobileNativeCount = reports.filter(
+    (r) => r.platformScope === 'mobile-first' && r.supported,
+  ).length;
+  const mobileTotalCount = reports.filter((r) => r.platformScope === 'mobile-first').length;
+
+  const visibleReports = useMemo(() => {
+    if (filter === 'supported') return reports.filter((r) => r.supported);
+    if (filter === 'mobile-first') return reports.filter((r) => r.platformScope === 'mobile-first');
+    if (filter === 'desktop-only') return reports.filter((r) => r.platformScope === 'desktop-only');
+    return reports;
+  }, [reports, filter]);
+
+  const scopeLabel = (scope: BrowserCapabilityInfo['platformScope']) =>
+    scope === 'mobile-first' ? '移动优先' : scope === 'desktop-only' ? '仅桌面' : '全端';
 
   return (
     <section className={['ms-cap-matrix', className].filter(Boolean).join(' ')}>
@@ -50,7 +71,7 @@ export function CapabilityMatrix({
         <div>
           <h3 className="ms-browser-title">{title}</h3>
           <p className="ms-browser-sub">
-            所有能力均提供无感降级路径，支持原生时优先启用浏览器底层能力
+            区分全端、移动优先与仅桌面 API；所有不支持项均提供无感降级路径
           </p>
         </div>
         <div className="ms-cap-matrix__stats">
@@ -66,8 +87,48 @@ export function CapabilityMatrix({
           </button>
         </div>
       </div>
+
+      <div className="ms-cap-matrix__env">
+        <div className="ms-cap-matrix__env-badges">
+          <strong>当前宿主：{env.label}</strong>
+          <span className="ms-cap-matrix__scope" data-scope={env.isMobile ? 'mobile-first' : 'all'}>
+            {env.isWebView
+              ? 'WebView 内嵌态'
+              : env.isStandalonePwa
+                ? 'PWA 独立态'
+                : env.isMobile
+                  ? '移动触控端'
+                  : '桌面端'}
+          </span>
+          <span className="ms-cap-matrix__scope" data-scope="mobile-first">
+            移动能力 {mobileNativeCount}/{mobileTotalCount}
+          </span>
+        </div>
+        <div className="ms-cap-matrix__filters">
+          {(
+            [
+              ['all', `全部 (${reports.length})`],
+              ['supported', `原生可用 (${supportedCount})`],
+              ['mobile-first', `移动优先 (${mobileTotalCount})`],
+              ['desktop-only', '仅桌面'],
+            ] as const
+          ).map(([k, lab]) => (
+            <button
+              key={k}
+              type="button"
+              className={['ms-browser-btn', filter === k && 'ms-browser-btn--primary']
+                .filter(Boolean)
+                .join(' ')}
+              onClick={() => setFilter(k)}
+            >
+              {lab}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <div className="ms-cap-matrix__grid">
-        {reports.map((item) => (
+        {visibleReports.map((item) => (
           <div
             key={item.id}
             className="ms-cap-matrix__card"
@@ -76,6 +137,9 @@ export function CapabilityMatrix({
             <div className="ms-cap-matrix__row">
               <span className="ms-cap-matrix__name" title={item.name}>
                 {item.name}
+              </span>
+              <span className="ms-cap-matrix__scope" data-scope={item.platformScope}>
+                {scopeLabel(item.platformScope)}
               </span>
               <span className="ms-cap-matrix__tag">{item.supported ? '原生' : '降级'}</span>
             </div>
@@ -333,13 +397,28 @@ export interface ScreenRecorderProps {
 }
 
 export function ScreenRecorder({ className, onRecorded }: ScreenRecorderProps) {
+  const screenSupported = useMemo(() => isScreenCaptureSupported(), []);
+  const cameraSupported = useMemo(
+    () => isMobileCameraSupported() && typeof MediaRecorder !== 'undefined',
+    [],
+  );
+  const defaultMode: RecorderSourceMode = screenSupported
+    ? 'screen'
+    : cameraSupported
+      ? 'camera'
+      : 'canvas';
+  const [sourceMode, setSourceMode] = useState<RecorderSourceMode>(defaultMode);
   const [state, setState] = useState<RecorderState>('idle');
   const [elapsedMs, setElapsedMs] = useState(0);
   const [includeAudio, setIncludeAudio] = useState(true);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
+  const [videoExt, setVideoExt] = useState<'mp4' | 'webm'>('webm');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const controllerRef = useRef<ReturnType<typeof createScreenRecorder> | null>(null);
-  const supported = useMemo(() => isScreenCaptureSupported(), []);
+  const canStart =
+    (sourceMode === 'screen' && screenSupported) ||
+    (sourceMode === 'camera' && cameraSupported) ||
+    (sourceMode === 'canvas' && typeof MediaRecorder !== 'undefined');
 
   useEffect(() => {
     if (state !== 'recording') return;
@@ -363,9 +442,9 @@ export function ScreenRecorder({ className, onRecorded }: ScreenRecorderProps) {
     setElapsedMs(0);
     const ctrl = createScreenRecorder(setState);
     controllerRef.current = ctrl;
-    const stream = await ctrl.start({ audio: includeAudio });
+    const stream = await ctrl.start({ audio: includeAudio, mode: sourceMode });
     if (!stream) {
-      setErrorMsg('未能启动屏幕采集（用户取消或环境不支持）');
+      setErrorMsg('未能启动采集（用户取消、缺少摄像头权限或当前环境未开放 MediaRecorder）');
     }
   };
 
@@ -373,6 +452,7 @@ export function ScreenRecorder({ className, onRecorded }: ScreenRecorderProps) {
     const res = await controllerRef.current?.stop();
     if (res) {
       setVideoUrl(res.url);
+      setVideoExt(res.extension);
       onRecorded?.(res.url, res.blob);
     }
   };
@@ -383,7 +463,8 @@ export function ScreenRecorder({ className, onRecorded }: ScreenRecorderProps) {
         <div>
           <h3 className="ms-browser-title">浏览器原生录屏器</h3>
           <p className="ms-browser-sub">
-            基于 getDisplayMedia + MediaRecorder，零插件本地生成 WebM 录像
+            桌面支持 getDisplayMedia 录屏；手机端自动切为摄像头/画布流录制并按 iOS/Android 协商
+            MP4/WebM
           </p>
         </div>
         <span className="ms-screen-recorder__timer">
@@ -397,14 +478,38 @@ export function ScreenRecorder({ className, onRecorded }: ScreenRecorderProps) {
       </div>
 
       <div className="ms-screen-recorder__bar">
+        {(
+          [
+            ['screen', '屏幕', screenSupported],
+            ['camera', '手机镜头', cameraSupported],
+            ['canvas', '画布流', typeof MediaRecorder !== 'undefined'],
+          ] as const
+        ).map(([mode, lab, enabled]) => (
+          <button
+            key={mode}
+            type="button"
+            className={['ms-browser-btn', sourceMode === mode && 'ms-browser-btn--primary']
+              .filter(Boolean)
+              .join(' ')}
+            disabled={state === 'recording' || state === 'paused' || !enabled}
+            onClick={() => setSourceMode(mode)}
+          >
+            {lab}
+          </button>
+        ))}
+
         {state === 'idle' || state === 'stopped' ? (
           <button
             type="button"
             className="ms-browser-btn ms-browser-btn--primary"
-            disabled={!supported}
+            disabled={!canStart}
             onClick={start}
           >
-            开始录屏
+            {sourceMode === 'screen'
+              ? '开始录屏'
+              : sourceMode === 'camera'
+                ? '开始镜头录制'
+                : '录制画布流'}
           </button>
         ) : (
           <>
@@ -436,8 +541,12 @@ export function ScreenRecorder({ className, onRecorded }: ScreenRecorderProps) {
         </button>
 
         {videoUrl && (
-          <a className="ms-browser-btn" href={videoUrl} download={`magic-scope-${Date.now()}.webm`}>
-            下载 WebM
+          <a
+            className="ms-browser-btn"
+            href={videoUrl}
+            download={`magic-scope-${Date.now()}.${videoExt}`}
+          >
+            下载 {videoExt.toUpperCase()}
           </a>
         )}
       </div>

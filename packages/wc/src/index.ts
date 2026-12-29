@@ -26,6 +26,14 @@ import {
   registerBrowserElements,
 } from './components/browser';
 import {
+  MsHapticPadElement,
+  MsKeyboardAvoidBarElement,
+  MsMobileCameraElement,
+  MsMotionSensorCardElement,
+  MsOrientationLockBarElement,
+  registerBrowserMobileElements,
+} from './components/browserMobile';
+import {
   MsBarcodeScannerElement,
   MsBrowserAiProbeElement,
   MsFileSystemExplorerElement,
@@ -181,6 +189,7 @@ export {
   MsFormDesignerElement,
   MsGanttTimelineElement,
   MsGeolocationRadarElement,
+  MsHapticPadElement,
   MsHardwareBridgeElement,
   MsIdlePresenceDetectorElement,
   MsImageCropperElement,
@@ -190,12 +199,16 @@ export {
   MsJsonInspectorElement,
   MsKanbanBoardElement,
   MsKbdElement,
+  MsKeyboardAvoidBarElement,
   MsLinkElement,
   MsMasonryElement,
+  MsMobileCameraElement,
+  MsMotionSensorCardElement,
   MsNotificationCenterElement,
   MsNumberInputElement,
   MsOpfsDriveElement,
   MsOrgChartElement,
+  MsOrientationLockBarElement,
   MsPaginationElement,
   MsPasskeyGuardElement,
   MsPipWindowElement,
@@ -236,6 +249,7 @@ export {
   registerActionElements,
   registerBatch3Elements,
   registerBrowserElements,
+  registerBrowserMobileElements,
   registerBrowserParityElements,
   registerCompositeElements,
   registerDisplayElements,
@@ -260,6 +274,7 @@ export function registerAll(): void {
   registerProviderElements();
   registerExtendedElements();
   registerBrowserElements();
+  registerBrowserMobileElements();
   registerBrowserParityElements();
   registerScenarioElements();
   registerCompositeElements();
@@ -358,5 +373,10 @@ declare global {
     'ms-screen-recorder': MsScreenRecorderElement;
     'ms-voice-input': MsVoiceInputElement;
     'ms-webgpu-bench': MsWebGpuBenchElement;
+    'ms-haptic-pad': MsHapticPadElement;
+    'ms-motion-sensor-card': MsMotionSensorCardElement;
+    'ms-keyboard-avoid-bar': MsKeyboardAvoidBarElement;
+    'ms-mobile-camera': MsMobileCameraElement;
+    'ms-orientation-lock-bar': MsOrientationLockBarElement;
   }
 }

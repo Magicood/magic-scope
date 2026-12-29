@@ -492,6 +492,7 @@ export class MsBarcodeScannerElement extends MsElement {
     const input = hEl('input', {
       type: 'file',
       accept: 'image/*',
+      capture: 'environment',
       class: 'ms-fs-explorer__hidden-input',
     }) as HTMLInputElement;
     input.addEventListener('change', async () => {
@@ -500,7 +501,11 @@ export class MsBarcodeScannerElement extends MsElement {
       this._status = '识别中…';
       this.render();
       this._hits = await detectBarcodesFromFile(file);
-      this._status = this._hits.length ? `已识别 ${this._hits.length} 项码值` : '未检测到条码';
+      this._status = this._hits.length
+        ? `已识别 ${this._hits.length} 项码值`
+        : isBarcodeDetectorSupported()
+          ? '未检测到条码'
+          : `已通过相机采集 ${file.name}（当前内核无原生解码器）`;
       if (this.isConnected) this.render();
     });
 
@@ -511,7 +516,10 @@ export class MsBarcodeScannerElement extends MsElement {
             hEl('h3', { class: 'ms-browser-title' }, '原生 <ms-barcode-scanner> 条码识别'),
             hEl('p', { class: 'ms-browser-sub' }, this._status),
           ]),
-          hEl('label', { class: 'ms-browser-btn ms-browser-btn--primary' }, ['识别图片', input]),
+          hEl('label', { class: 'ms-browser-btn ms-browser-btn--primary' }, [
+            '拍照 / 识别图片',
+            input,
+          ]),
         ]),
         this._hits.length > 0
           ? hEl(
@@ -602,6 +610,7 @@ export class MsScreenRecorderElement extends MsElement {
   private _state: RecorderState = 'idle';
   private _elapsed = 0;
   private _url = '';
+  private _ext: 'mp4' | 'webm' = 'webm';
   private _timer: number | undefined;
   private _ctrl = createScreenRecorder((s) => {
     this._state = s;
@@ -617,15 +626,16 @@ export class MsScreenRecorderElement extends MsElement {
 
   protected render(): void {
     const supported = isScreenCaptureSupported();
+    const canStart = supported || this._ctrl.canRecordCamera || this._ctrl.canRecordCanvas;
     const isIdle = this._state === 'idle' || this._state === 'stopped';
     const btn = hEl(
       'button',
       {
         type: 'button',
         class: `ms-browser-btn ${isIdle ? 'ms-browser-btn--primary' : 'ms-browser-btn--danger'}`,
-        disabled: isIdle && !supported,
+        disabled: isIdle && !canStart,
       },
-      isIdle ? '开始录屏' : '结束录制',
+      isIdle ? (supported ? '开始录屏' : '镜头 / 画布录制') : '结束录制',
     );
     btn.addEventListener('click', async () => {
       if (isIdle) {
@@ -643,6 +653,7 @@ export class MsScreenRecorderElement extends MsElement {
         if (res) {
           if (this._url) URL.revokeObjectURL(this._url);
           this._url = res.url;
+          this._ext = res.extension;
         }
         if (this.isConnected) this.render();
       }
@@ -651,7 +662,7 @@ export class MsScreenRecorderElement extends MsElement {
     this.replaceChildren(
       hEl('section', { class: 'ms-screen-recorder' }, [
         hEl('div', { class: 'ms-browser-head' }, [
-          hEl('h3', { class: 'ms-browser-title' }, '原生 <ms-screen-recorder> 屏幕录制器'),
+          hEl('h3', { class: 'ms-browser-title' }, '原生 <ms-screen-recorder> 屏幕/移动录制器'),
           hEl('span', { class: 'ms-screen-recorder__timer' }, formatDurationMs(this._elapsed)),
         ]),
         hEl('div', { class: 'ms-screen-recorder__bar' }, [
@@ -659,8 +670,8 @@ export class MsScreenRecorderElement extends MsElement {
           this._url
             ? hEl(
                 'a',
-                { class: 'ms-browser-btn', href: this._url, download: 'wc-record.webm' },
-                '下载 WebM',
+                { class: 'ms-browser-btn', href: this._url, download: `wc-record.${this._ext}` },
+                `下载 ${this._ext.toUpperCase()}`,
               )
             : null,
         ]),

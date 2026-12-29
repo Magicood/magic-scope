@@ -127,6 +127,7 @@
 @import "./components/BrowserCapabilities.css" layer(ms.components);
 @import "./components/BrowserAdvanced.css" layer(ms.components);
 @import "./components/BrowserHardwareOpfs.css" layer(ms.components);
+@import "./components/BrowserMobile.css" layer(ms.components);
 @import "./components/DataGrid.css" layer(ms.components);
 @import "./components/KanbanBoard.css" layer(ms.components);
 @import "./components/FlowCanvas.css" layer(ms.components);
