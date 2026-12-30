@@ -515,5 +515,19 @@ describe('@magic-scope/vue Browser Capabilities, Scenarios & Extended Components
       const w = mount(comp as never);
       expect(w.html().length).toBeGreaterThan(0);
     }
+
+    for (const ent of [
+      'EnterpriseForm',
+      'EnterpriseTable',
+      'ApprovalWorkflow',
+      'PermissionMatrix',
+      'ImportWizard',
+      'AuditTrail',
+    ] as const) {
+      const comp = mod[ent];
+      expect(comp).toBeDefined();
+      const w = mount(comp as never);
+      expect(w.html()).toContain('ms-ent-shell');
+    }
   });
 });

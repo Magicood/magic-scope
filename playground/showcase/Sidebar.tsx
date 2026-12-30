@@ -25,9 +25,9 @@ export function Sidebar({ activeId, query, onQuery, open, onClose }: SidebarProp
     {
       id: '~scenarios',
       label: txt.sidebar.scenarios,
-      count: '22',
+      count: '28',
       keywords:
-        'scenarios 下拉刷新 上拉加载 滑动操作 瀑布流 通知中心 对话流 筛选 组织架构 看板 表格',
+        'scenarios 企业表单 多步表单 联动 子表 多级表头 树形表格 审批流 rbac 权限矩阵 csv 导入 审计 回滚 下拉刷新 上拉加载 滑动操作 瀑布流 通知中心 对话流 筛选 组织架构 看板 表格',
     },
     {
       id: '~browser',

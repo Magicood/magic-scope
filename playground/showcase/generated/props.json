@@ -5825,7 +5825,7 @@
     {
       "name": "variant",
       "type": "\"link\" | \"solid\" | \"soft\" | \"outline\" | \"ghost\"",
-      "default": "solid",
+      "default": "—",
       "description": "视觉变体:实底(发光)/ 柔色 / 描边 / 幽灵 / 链接。默认 solid。",
       "required": false,
       "native": false
@@ -5833,7 +5833,7 @@
     {
       "name": "tone",
       "type": "\"primary\" | \"accent\" | \"success\" | \"warning\" | \"danger\" | \"info\"",
-      "default": "primary",
+      "default": "—",
       "description": "语义色调,经全库 tone resolver 派生配色。默认 primary。",
       "required": false,
       "native": false
@@ -5841,7 +5841,7 @@
     {
       "name": "size",
       "type": "\"sm\" | \"md\" | \"lg\"",
-      "default": "md",
+      "default": "—",
       "description": "尺寸(随 data-ms-density 缩放)。默认 md。",
       "required": false,
       "native": false
@@ -5849,7 +5849,7 @@
     {
       "name": "shape",
       "type": "\"square\" | \"default\" | \"pill\"",
-      "default": "default",
+      "default": "—",
       "description": "形状:默认圆角 / 胶囊 / 直角。默认 default。",
       "required": false,
       "native": false
@@ -5857,7 +5857,7 @@
     {
       "name": "loading",
       "type": "boolean",
-      "default": "false",
+      "default": "—",
       "description": "加载态:显示旋转图标、保持宽度防抖动、禁用交互、aria-busy。",
       "required": false,
       "native": false
@@ -5881,7 +5881,7 @@
     {
       "name": "iconOnly",
       "type": "boolean",
-      "default": "false",
+      "default": "—",
       "description": "仅图标(正方形紧凑);务必配 aria-label。",
       "required": false,
       "native": false
@@ -5889,7 +5889,7 @@
     {
       "name": "fullWidth",
       "type": "boolean",
-      "default": "false",
+      "default": "—",
       "description": "块级铺满容器。",
       "required": false,
       "native": false
@@ -5897,7 +5897,7 @@
     {
       "name": "glow",
       "type": "\"off\" | \"auto\" | \"hover\" | \"always\"",
-      "default": "auto",
+      "default": "—",
       "description": "发光强度(实例级,覆盖全局 fx):auto 由变体决定 / off / hover 仅悬停 / always 常亮。",
       "required": false,
       "native": false
@@ -5905,7 +5905,7 @@
     {
       "name": "ripple",
       "type": "boolean",
-      "default": "true",
+      "default": "—",
       "description": "点击水波纹:按下时从指针坐标向外扩散极光水波纹(默认开启,受 motion 总闸与 reduced-motion 调制)。",
       "required": false,
       "native": false
@@ -5913,7 +5913,7 @@
     {
       "name": "shine",
       "type": "boolean",
-      "default": "false",
+      "default": "—",
       "description": "悬停极光扫光:悬停时斜向高光掠过按钮表面(受 fx/motion 总闸控制)。",
       "required": false,
       "native": false
@@ -5921,7 +5921,7 @@
     {
       "name": "asChild",
       "type": "boolean",
-      "default": "false",
+      "default": "—",
       "description": "渲染为子元素(如 <a> / 路由 Link)并保留按钮样式(Radix Slot 风格;由子元素自带内容)。",
       "required": false,
       "native": false
@@ -7367,7 +7367,7 @@
     {
       "name": "variant",
       "type": "\"outline\" | \"elevated\"",
-      "default": "elevated",
+      "default": "—",
       "description": "视觉变体:elevated(surface 底 + 柔和阴影)/ outline(透明底 + 描边)。默认 elevated。",
       "required": false,
       "native": false
@@ -7375,7 +7375,7 @@
     {
       "name": "tone",
       "type": "\"primary\" | \"accent\" | \"success\" | \"warning\" | \"danger\" | \"info\" | \"neutral\"",
-      "default": "neutral",
+      "default": "—",
       "description": "语义色调,经全库统一 tone resolver 派生配色(描边 / 发光 / 柔底)。默认 neutral(无强语义色,沿用中性表面)。",
       "required": false,
       "native": false
@@ -7383,7 +7383,7 @@
     {
       "name": "padding",
       "type": "\"none\" | \"sm\" | \"md\" | \"lg\"",
-      "default": "md",
+      "default": "—",
       "description": "内边距档位(随密度 --ms-density-scale 缩放):none 供满血媒体 / sm / md / lg。默认 md。",
       "required": false,
       "native": false
@@ -7391,7 +7391,7 @@
     {
       "name": "interactive",
       "type": "boolean",
-      "default": "false",
+      "default": "—",
       "description": "可交互:true 时 hover 上浮 + 发光、暴露键盘聚焦环(tabIndex/focus-visible),并支持 Enter/Space 触发 onClick。",
       "required": false,
       "native": false
@@ -7399,7 +7399,7 @@
     {
       "name": "spotlight",
       "type": "boolean",
-      "default": "false",
+      "default": "—",
       "description": "指针聚光灯:悬停移动鼠标时卡片表面跟随呈现柔和极光径向高光(受全局光影总闸控制)。",
       "required": false,
       "native": false
@@ -7407,7 +7407,7 @@
     {
       "name": "tilt",
       "type": "boolean",
-      "default": "false",
+      "default": "—",
       "description": "3D 光学微倾:移动鼠标时基于容器坐标产生细腻透视倾斜(受全局动效总闸与 reduced-motion 调制)。",
       "required": false,
       "native": false
@@ -7423,7 +7423,7 @@
     {
       "name": "asChild",
       "type": "boolean",
-      "default": "false",
+      "default": "—",
       "description": "渲染为子元素(如 <a> / <article> / 路由 Link)并保留卡片样式与 interactive 行为(Radix Slot 风格;由子元素自带内容)。",
       "required": false,
       "native": false
@@ -18051,6 +18051,30 @@
       "type": "string",
       "default": "—",
       "description": "语言标识（如 'zh-CN' / 'en-US' / 'ja-JP' / 'ko-KR' / 'ar-SA'），自动切换对应语言包并设置根 lang 与 dir（RTL）。",
+      "required": false,
+      "native": false
+    },
+    {
+      "name": "tokens",
+      "type": "Record<string, string>",
+      "default": "—",
+      "description": "局部作用域 CSS 设计令牌覆盖（如 `{ '--ms-radius-md': '10px', '--ms-color-primary': '#0F766E' }`），不污染全局 `:root`。",
+      "required": false,
+      "native": false
+    },
+    {
+      "name": "componentDefaults",
+      "type": "ComponentDefaultsMap",
+      "default": "—",
+      "description": "全局组件级默认 props 覆盖（如 `{ Button: { variant: 'outline' }, Card: { variant: 'outline' } }`），方便团队统一白标定制。",
+      "required": false,
+      "native": false
+    },
+    {
+      "name": "componentClassNames",
+      "type": "ComponentClassNamesMap",
+      "default": "—",
+      "description": "全局组件级附加类名（如 `{ Button: 'acme-btn' }`），与实例 `className` 自动合并。",
       "required": false,
       "native": false
     },

@@ -144,3 +144,4 @@
 @import "./components/FormDesigner.css" layer(ms.components);
 @import "./components/FullstackHub.css" layer(ms.components);
 @import "./components/FeedAndComposite.css" layer(ms.components);
+@import "./components/EnterpriseScenarios.css" layer(ms.components);

@@ -23,6 +23,9 @@
 | `size` | `"sm" \| "md" \| "lg"` | — | 默认控件尺寸档,纯经 context 下发(无对应 CSS data 属性),供组件 size 缺省兜底。 |
 | `messages` | `PartialMessages` | — | 文案覆盖。给出时内部用 i18n 的 MessagesProvider 包裹 children 下发(可与父级文案合并)。<br>不传则不额外套 Provider(透传父级文案)。 |
 | `locale` | `string` | — | 语言标识（如 'zh-CN' / 'en-US' / 'ja-JP' / 'ko-KR' / 'ar-SA'），自动切换对应语言包并设置根 lang 与 dir（RTL）。 |
+| `tokens` | `Record<string, string>` | — | 局部作用域 CSS 设计令牌覆盖（如 `{ '--ms-radius-md': '10px', '--ms-color-primary': '#0F766E' }`），不污染全局 `:root`。 |
+| `componentDefaults` | `ComponentDefaultsMap` | — | 全局组件级默认 props 覆盖（如 `{ Button: { variant: 'outline' }, Card: { variant: 'outline' } }`），方便团队统一白标定制。 |
+| `componentClassNames` | `ComponentClassNamesMap` | — | 全局组件级附加类名（如 `{ Button: 'acme-btn' }`），与实例 `className` 自动合并。 |
 | `as` | `ElementType` | — | 多态根标签(默认 div)。语义场景可换 section / main 等。 |
 | `asChild` | `boolean` | `false` | 渲染为唯一子元素并把 data-ms-&#42; 与 props 合并上去(Slot 模式)。<br>用于「不想多包一层 div、直接把全局开关挂到已有根节点(如布局容器 / &lt;html&gt; 镜像)」的场景。 |
 | `...props` | `ComponentPropsWithoutRef<'div'>` | — | 透传原生 div 属性(className / style / aria-&#42; / 事件等)。 |

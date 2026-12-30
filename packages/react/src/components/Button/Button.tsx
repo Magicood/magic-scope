@@ -7,6 +7,7 @@ import type {
 } from 'react';
 import { cloneElement, forwardRef, isValidElement } from 'react';
 import { composeEventHandlers, composeRefs, mergeAsChildProps } from '../../utils/compose';
+import { useComponentConfig } from '../ConfigProvider';
 
 export type ButtonVariant = 'solid' | 'soft' | 'outline' | 'ghost' | 'link';
 export type ButtonTone = 'primary' | 'accent' | 'success' | 'warning' | 'danger' | 'info';
@@ -49,107 +50,103 @@ export interface ButtonProps extends ComponentPropsWithoutRef<'button'> {
  * loading / 图标(前/后/纯图标)/ fullWidth / 形状 / 实例级 glow / 内置点击水波纹 ripple 与悬停扫光 shine / asChild 多态渲染。
  * 配套 ButtonGroup(吸附相邻按钮)。样式见同目录 Button.css,需引入 @magic-scope/react/styles.css。
  */
-export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  (
-    {
-      variant = 'solid',
-      tone = 'primary',
-      size = 'md',
-      shape = 'default',
-      loading = false,
-      leftIcon,
-      rightIcon,
-      iconOnly = false,
-      fullWidth = false,
-      glow = 'auto',
-      ripple = true,
-      shine = false,
-      asChild = false,
-      type = 'button',
-      className,
-      children,
-      disabled,
-      onPointerDown,
-      ...props
-    },
-    ref,
-  ) => {
-    const classes = [
-      'ms-button',
-      `ms-button--${variant}`,
-      `ms-button--${size}`,
-      `ms-tone-${tone}`,
-      shape !== 'default' && `ms-button--${shape}`,
-      iconOnly && 'ms-button--icon-only',
-      fullWidth && 'ms-button--full',
-      loading && 'ms-button--loading',
-      glow !== 'auto' && `ms-button--glow-${glow}`,
-      ripple && variant !== 'link' && 'ms-button--ripple',
-      shine && 'ms-button--shine',
-      className,
-    ]
-      .filter(Boolean)
-      .join(' ');
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>((rawProps, ref) => {
+  const {
+    variant = 'solid',
+    tone = 'primary',
+    size = 'md',
+    shape = 'default',
+    loading = false,
+    leftIcon,
+    rightIcon,
+    iconOnly = false,
+    fullWidth = false,
+    glow = 'auto',
+    ripple = true,
+    shine = false,
+    asChild = false,
+    type = 'button',
+    className,
+    children,
+    disabled,
+    onPointerDown,
+    ...props
+  } = useComponentConfig('Button', rawProps);
+  const classes = [
+    'ms-button',
+    `ms-button--${variant}`,
+    `ms-button--${size}`,
+    `ms-tone-${tone}`,
+    shape !== 'default' && `ms-button--${shape}`,
+    iconOnly && 'ms-button--icon-only',
+    fullWidth && 'ms-button--full',
+    loading && 'ms-button--loading',
+    glow !== 'auto' && `ms-button--glow-${glow}`,
+    ripple && variant !== 'link' && 'ms-button--ripple',
+    shine && 'ms-button--shine',
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ');
 
-    const handlePointerDown =
-      ripple && variant !== 'link'
-        ? composeEventHandlers(onPointerDown, (event: ReactPointerEvent<HTMLButtonElement>) => {
-            if (disabled || loading) return;
-            const el = event.currentTarget;
-            const rect = el.getBoundingClientRect();
-            if (rect.width > 0 && rect.height > 0) {
-              el.style.setProperty('--ms-rx', `${(event.clientX - rect.left).toFixed(0)}px`);
-              el.style.setProperty('--ms-ry', `${(event.clientY - rect.top).toFixed(0)}px`);
-            }
-            delete el.dataset.msRippling;
-            void el.offsetWidth;
-            el.dataset.msRippling = '';
-          })
-        : onPointerDown;
+  const handlePointerDown =
+    ripple && variant !== 'link'
+      ? composeEventHandlers(onPointerDown, (event: ReactPointerEvent<HTMLButtonElement>) => {
+          if (disabled || loading) return;
+          const el = event.currentTarget;
+          const rect = el.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            el.style.setProperty('--ms-rx', `${(event.clientX - rect.left).toFixed(0)}px`);
+            el.style.setProperty('--ms-ry', `${(event.clientY - rect.top).toFixed(0)}px`);
+          }
+          delete el.dataset.msRippling;
+          void el.offsetWidth;
+          el.dataset.msRippling = '';
+        })
+      : onPointerDown;
 
-    // asChild:把样式与按钮 props 合并到子元素(子元素自带内容),用于链接 / 路由 Link。
-    // 事件 compose(子元素与 Button 的同名处理器都执行)、ref 合并到子元素(外部 ref 能拿到真实 DOM)。
-    if (asChild && isValidElement(children)) {
-      const child = children as ReactElement<Record<string, unknown>>;
-      const childRef = (child as { ref?: Ref<unknown> }).ref;
-      const merged = mergeAsChildProps(
-        { ...props, onPointerDown: handlePointerDown, className: classes },
-        child.props,
-      );
-      return cloneElement(child, {
-        ...merged,
-        ref: composeRefs(ref as Ref<unknown>, childRef),
-      } as Record<string, unknown>);
-    }
-
-    return (
-      <button
-        ref={ref}
-        type={type}
-        disabled={disabled || loading}
-        aria-busy={loading || undefined}
-        onPointerDown={handlePointerDown}
-        className={classes}
-        {...props}
-      >
-        {loading && <span className="ms-button__spinner" aria-hidden="true" />}
-        <span className="ms-button__content">
-          {leftIcon != null && (
-            <span className="ms-button__icon" aria-hidden="true">
-              {leftIcon}
-            </span>
-          )}
-          {children != null && <span className="ms-button__label">{children}</span>}
-          {rightIcon != null && (
-            <span className="ms-button__icon" aria-hidden="true">
-              {rightIcon}
-            </span>
-          )}
-        </span>
-      </button>
+  // asChild:把样式与按钮 props 合并到子元素(子元素自带内容),用于链接 / 路由 Link。
+  // 事件 compose(子元素与 Button 的同名处理器都执行)、ref 合并到子元素(外部 ref 能拿到真实 DOM)。
+  if (asChild && isValidElement(children)) {
+    const child = children as ReactElement<Record<string, unknown>>;
+    const childRef = (child as { ref?: Ref<unknown> }).ref;
+    const merged = mergeAsChildProps(
+      { ...props, onPointerDown: handlePointerDown, className: classes },
+      child.props,
     );
-  },
-);
+    return cloneElement(child, {
+      ...merged,
+      ref: composeRefs(ref as Ref<unknown>, childRef),
+    } as Record<string, unknown>);
+  }
+
+  return (
+    <button
+      ref={ref}
+      type={type}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+      onPointerDown={handlePointerDown}
+      className={classes}
+      {...props}
+    >
+      {loading && <span className="ms-button__spinner" aria-hidden="true" />}
+      <span className="ms-button__content">
+        {leftIcon != null && (
+          <span className="ms-button__icon" aria-hidden="true">
+            {leftIcon}
+          </span>
+        )}
+        {children != null && <span className="ms-button__label">{children}</span>}
+        {rightIcon != null && (
+          <span className="ms-button__icon" aria-hidden="true">
+            {rightIcon}
+          </span>
+        )}
+      </span>
+    </button>
+  );
+});
 Button.displayName = 'Button';
 
 export interface ButtonGroupProps extends ComponentPropsWithoutRef<'div'> {

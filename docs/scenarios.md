@@ -1,8 +1,19 @@
-# 复合场景与手势引擎（22 项）
+# 复合场景与企业级重度引擎（28 项）
 
-`magic-scope` 不止提供基础控件，还在 `@magic-scope/core` 中纯手写了 **22 大高复杂度业务场景与移动端手势状态机**，并在 `@magic-scope/react/scenarios`、`@magic-scope/vue` 与 `@magic-scope/wc` 三个框架包中实现了 **22/22 全量对齐**。
+`magic-scope` 不止提供基础控件，还在 `@magic-scope/core` 中纯手写了 **28 大企业级重度业务、高复杂度工作台与移动端手势状态机**，并在 `@magic-scope/react/scenarios`、`@magic-scope/vue` 与 `@magic-scope/wc` 三个框架包中实现了 **28/28 全量对齐** 与 9 语种内置 i18n。
 
 > 在线互动体验：[打开复杂场景实验室](https://magicood.github.io/magic-scope/#/~scenarios)
+
+## 企业级重度业务 6 件套（新增）
+
+| 能力 | React / Vue 组件 | Web Components 标签 | 核心机制 |
+| --- | --- | --- | --- |
+| 多步联动与子表表单 | `EnterpriseForm` | `<ms-enterprise-form>` | 多步向导、显隐/禁用/动态选项联动、可重复明细子表实时汇总、跨字段校验、外部 Zod/Valibot 适配器与本地草稿恢复 |
+| 多级表头树形表格 | `EnterpriseTable` | `<ms-enterprise-table>` | N 级分组表头自动算 `rowSpan`/`colSpan`、左右固定列偏移、拖拽调宽本地持久化、树形异步懒加载、行内编辑、汇总行与 CSV 导出 |
+| 条件审批流与仿真 | `ApprovalWorkflow` | `<ms-approval-workflow>` | 多分支条件路由、会签（AND）/ 或签（OR）、抄送、SLA 升级与实时路径仿真推演沙箱 |
+| RBAC 权限与脱敏矩阵 | `PermissionMatrix` | `<ms-permission-matrix>` | 角色继承防环解析、模块×动作级联勾选、双角色差异 Diff、数据范围（全量/部门/本人）与字段脱敏预览 |
+| CSV 清洗导入向导 | `ImportWizard` | `<ms-import-wizard>` | 零依赖 RFC 4180 解析器、模糊列映射、逐行校验判重、仅看错误行修复与一键自动清洗 |
+| 审计追踪与快照回滚 | `AuditTrail` | `<ms-audit-trail>` | 风险分级检索、对象 `before → after` 字段级结构化 Diff、追加式不可篡改快照回滚与合规报告导出 |
 
 ## 移动端与信息流交互（8 项）
 

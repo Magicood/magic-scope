@@ -567,6 +567,77 @@ export const MCP_COMPONENT_CATALOG: ReadonlyArray<McpComponentEntry> = [
     keyEvents: [],
     keywords: ['十万级', '服务端分页', '后端表格', '大数据查询'],
   },
+  {
+    id: 'enterprise-form',
+    name: 'EnterpriseForm',
+    layer: 'scenario',
+    category: 'enterprise',
+    summary:
+      '企业级多步联动与子表表单引擎：显隐/禁用/选项联动、可重复明细表实时汇总、跨字段校验、外部 Schema 适配器与草稿恢复',
+    frameworks: ['react', 'vue', 'wc'],
+    keyProps: ['steps', 'fields', 'crossRules', 'externalValidator', 'draftStorageKey'],
+    keyEvents: ['onSubmit'],
+    keywords: ['复杂表单', '多步表单', '联动表单', '明细子表', '草稿', 'enterprise'],
+  },
+  {
+    id: 'enterprise-table',
+    name: 'EnterpriseTable',
+    layer: 'scenario',
+    category: 'enterprise',
+    summary:
+      '企业级重度表格引擎：多级分组表头、左右固定列、列宽拖拽持久化、树形异步懒加载、行内编辑与底部汇总行',
+    frameworks: ['react', 'vue', 'wc'],
+    keyProps: ['columns', 'rows', 'storageKey', 'loadChildren'],
+    keyEvents: [],
+    keywords: ['多级表头', '树形表格', '懒加载', '固定列', '列宽拖拽', '汇总行'],
+  },
+  {
+    id: 'approval-workflow',
+    name: 'ApprovalWorkflow',
+    layer: 'scenario',
+    category: 'enterprise',
+    summary: '企业多分支条件审批流与路径实时仿真沙箱：会签(AND)/或签(OR)、抄送、SLA 升级与条件推演',
+    frameworks: ['react', 'vue', 'wc'],
+    keyProps: ['initialNodes', 'initialSimInput'],
+    keyEvents: [],
+    keywords: ['审批流', '工作流', '会签', '或签', '条件分支', 'workflow'],
+  },
+  {
+    id: 'permission-matrix',
+    name: 'PermissionMatrix',
+    layer: 'scenario',
+    category: 'enterprise',
+    summary:
+      '企业 RBAC 权限矩阵与字段脱敏台：角色继承链、模块动作级联、双角色差异对比与数据范围策略导出',
+    frameworks: ['react', 'vue', 'wc'],
+    keyProps: ['initialRoles', 'modules'],
+    keyEvents: [],
+    keywords: ['rbac', '权限矩阵', '角色对比', '脱敏', '数据权限'],
+  },
+  {
+    id: 'import-wizard',
+    name: 'ImportWizard',
+    layer: 'scenario',
+    category: 'enterprise',
+    summary:
+      '企业 4 步批量 CSV/TSV 清洗导入向导：RFC 4180 解析、模糊列映射、判重、行内纠错与一键自动清洗',
+    frameworks: ['react', 'vue', 'wc'],
+    keyProps: ['schema', 'initialCsv'],
+    keyEvents: ['onCommit'],
+    keywords: ['批量导入', 'csv', 'excel', '数据清洗', '列映射', 'import'],
+  },
+  {
+    id: 'audit-trail',
+    name: 'AuditTrail',
+    layer: 'scenario',
+    category: 'enterprise',
+    summary:
+      '企业合规审计追踪与快照回滚台：多维风险检索、字段级 before→after 结构化 Diff 与追加式回滚',
+    frameworks: ['react', 'vue', 'wc'],
+    keyProps: ['initialEntries'],
+    keyEvents: [],
+    keywords: ['审计日志', '合规', '快照回滚', 'diff', 'audit'],
+  },
 ];
 
 export const MCP_BROWSER_CAPABILITIES: ReadonlyArray<McpBrowserCapability> = [

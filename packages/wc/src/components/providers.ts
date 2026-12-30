@@ -13,9 +13,9 @@ import {
 } from '@magic-scope/core';
 import { defineElement, hEl, MsElement } from '../base';
 
-/** `<ms-config-provider>` —— CSS-first 全局配置容器（density / motion / fx / tone / locale）。 */
+/** `<ms-config-provider>` —— CSS-first 全局配置容器（density / motion / fx / tone / locale / tokens）。 */
 export class MsConfigProviderElement extends MsElement {
-  static observedAttributes = ['density', 'motion', 'fx', 'tone', 'locale'];
+  static observedAttributes = ['density', 'motion', 'fx', 'tone', 'locale', 'tokens'];
 
   protected override render(): void {
     const density = (this.getAttribute('density') ?? undefined) as ConfigDensity | undefined;
@@ -23,6 +23,7 @@ export class MsConfigProviderElement extends MsElement {
     const fx = (this.getAttribute('fx') ?? undefined) as ConfigFx | undefined;
     const tone = (this.getAttribute('tone') ?? undefined) as ConfigTone | undefined;
     const locale = this.getAttribute('locale') ?? undefined;
+    const tokens = this.json<Record<string, string> | undefined>('tokens', undefined);
 
     const pack = locale ? getLocale(locale) : undefined;
     const attrs = resolveDataAttrs({ density, motion, fx, tone });
@@ -38,6 +39,7 @@ export class MsConfigProviderElement extends MsElement {
           className: 'ms-config-provider',
           lang: locale,
           dir: pack?.dir,
+          style: tokens,
           ...attrs,
         },
         this.slotContent(),

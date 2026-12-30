@@ -364,6 +364,12 @@ describe('@magic-scope/wc Navigation, Overlays & Providers', () => {
       'ms-context-menu',
       'ms-hover-card',
       'ms-popconfirm',
+      'ms-enterprise-form',
+      'ms-enterprise-table',
+      'ms-approval-workflow',
+      'ms-permission-matrix',
+      'ms-import-wizard',
+      'ms-audit-trail',
     ];
     const html = tags.map((t) => `<${t}></${t}>`).join('');
     const host = mountHtml(html);

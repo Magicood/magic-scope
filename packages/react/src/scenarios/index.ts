@@ -13,6 +13,20 @@ export {
 export { DataGrid, type DataGridProps } from './DataGrid';
 export { DiffViewer, type DiffViewerProps } from './DiffViewer';
 export {
+  ApprovalWorkflow,
+  type ApprovalWorkflowProps,
+  AuditTrail,
+  type AuditTrailProps,
+  EnterpriseForm,
+  type EnterpriseFormProps,
+  EnterpriseTable,
+  type EnterpriseTableProps,
+  ImportWizard,
+  type ImportWizardProps,
+  PermissionMatrix,
+  type PermissionMatrixProps,
+} from './EnterpriseModules';
+export {
   InfiniteScroll,
   type InfiniteScrollProps,
   Masonry,

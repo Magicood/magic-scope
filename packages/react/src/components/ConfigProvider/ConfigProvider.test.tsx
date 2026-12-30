@@ -4,6 +4,8 @@ import { render, screen } from '@testing-library/react';
 import { createRef } from 'react';
 import { describe, expect, it } from 'vitest';
 import { useMessages } from '../../i18n';
+import { Button } from '../Button';
+import { Card } from '../Card';
 import { ConfigProvider, useConfig } from './ConfigProvider';
 
 describe('ConfigProvider', () => {
@@ -179,6 +181,37 @@ describe('ConfigProvider', () => {
     expect(screen.getByTestId('cfg')).toHaveAttribute('lang', 'ar-SA');
     expect(screen.getByTestId('cfg')).toHaveAttribute('dir', 'rtl');
     expect(screen.getByTestId('probe')).toHaveTextContent('لا توجد بيانات');
+  });
+
+  it('本地白标定制：tokens 局部令牌、componentDefaults 默认 props 与 componentClassNames 全局类名（实例优先）', () => {
+    render(
+      <ConfigProvider
+        data-testid="cfg"
+        tokens={{ '--ms-radius-md': '10px' }}
+        componentDefaults={{
+          Button: { variant: 'outline', shape: 'pill' },
+          Card: { variant: 'outline' },
+        }}
+        componentClassNames={{
+          Button: 'acme-btn',
+          Card: 'acme-card',
+        }}
+      >
+        <Button data-testid="btn-default">默认遵循配置</Button>
+        <Button data-testid="btn-override" variant="solid">
+          实例优先
+        </Button>
+        <Card data-testid="card-default">卡片</Card>
+      </ConfigProvider>,
+    );
+    expect(screen.getByTestId('cfg').style.getPropertyValue('--ms-radius-md')).toBe('10px');
+    expect(screen.getByTestId('btn-default')).toHaveClass(
+      'ms-button--outline',
+      'ms-button--pill',
+      'acme-btn',
+    );
+    expect(screen.getByTestId('btn-override')).toHaveClass('ms-button--solid', 'acme-btn');
+    expect(screen.getByTestId('card-default')).toHaveClass('ms-card--outline', 'acme-card');
   });
 
   it('透传原生属性与 style 到根', () => {

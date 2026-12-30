@@ -5,6 +5,7 @@
 export const version = '0.1.0';
 
 export * from './catalog';
+export * from './localCli';
 export * from './protocol';
 export * from './stdio';
 export * from './tools';

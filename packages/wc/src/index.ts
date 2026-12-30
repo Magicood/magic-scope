@@ -67,6 +67,15 @@ import {
   registerDisplayElements,
 } from './components/display';
 import {
+  MsApprovalWorkflowElement,
+  MsAuditTrailElement,
+  MsEnterpriseFormElement,
+  MsEnterpriseTableElement,
+  MsImportWizardElement,
+  MsPermissionMatrixElement,
+  registerEnterpriseScenarioElements,
+} from './components/enterpriseScenarios';
+import {
   MsDescriptionsElement,
   MsRateElement,
   MsResultElement,
@@ -167,6 +176,8 @@ export * from './components/parityNavData';
 export {
   MsAccordionElement,
   MsAlertElement,
+  MsApprovalWorkflowElement,
+  MsAuditTrailElement,
   MsAvatarElement,
   MsBadgeElement,
   MsBarcodeScannerElement,
@@ -191,6 +202,8 @@ export {
   MsDividerElement,
   MsDrawerElement,
   MsEmptyElement,
+  MsEnterpriseFormElement,
+  MsEnterpriseTableElement,
   MsEyeDropperElement,
   MsFileSystemExplorerElement,
   MsFileUploadManagerElement,
@@ -203,6 +216,7 @@ export {
   MsIdlePresenceDetectorElement,
   MsImageCropperElement,
   MsImageTranscoderElement,
+  MsImportWizardElement,
   MsInfiniteScrollElement,
   MsInputElement,
   MsJsonInspectorElement,
@@ -220,6 +234,7 @@ export {
   MsOrientationLockBarElement,
   MsPaginationElement,
   MsPasskeyGuardElement,
+  MsPermissionMatrixElement,
   MsPipWindowElement,
   MsPopoverElement,
   MsProFilterBarElement,
@@ -262,6 +277,7 @@ export {
   registerBrowserParityElements,
   registerCompositeElements,
   registerDisplayElements,
+  registerEnterpriseScenarioElements,
   registerExtendedElements,
   registerFeedbackElements,
   registerFeedCompositeElements,
@@ -293,6 +309,7 @@ export function registerAll(): void {
   registerParityNavDataElements();
   registerFeedCompositeElements();
   registerScenarioParityElements();
+  registerEnterpriseScenarioElements();
 }
 
 declare global {
@@ -387,5 +404,11 @@ declare global {
     'ms-keyboard-avoid-bar': MsKeyboardAvoidBarElement;
     'ms-mobile-camera': MsMobileCameraElement;
     'ms-orientation-lock-bar': MsOrientationLockBarElement;
+    'ms-enterprise-form': MsEnterpriseFormElement;
+    'ms-enterprise-table': MsEnterpriseTableElement;
+    'ms-approval-workflow': MsApprovalWorkflowElement;
+    'ms-permission-matrix': MsPermissionMatrixElement;
+    'ms-import-wizard': MsImportWizardElement;
+    'ms-audit-trail': MsAuditTrailElement;
   }
 }

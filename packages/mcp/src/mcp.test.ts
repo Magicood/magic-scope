@@ -1,6 +1,11 @@
 import { PassThrough } from 'node:stream';
 import { describe, expect, it } from 'vitest';
-import { createMagicScopeMcpEngine, startStdioMcpServer } from './index';
+import {
+  createMagicScopeMcpEngine,
+  generateEjectComponentSource,
+  generateLocalThemeFile,
+  startStdioMcpServer,
+} from './index';
 
 describe('@magic-scope/mcp 独立 MCP 服务端协议与工具测试', () => {
   it('完成 initialize / tools/list / resources/list / prompts/list 握手流程', async () => {
@@ -118,5 +123,24 @@ describe('@magic-scope/mcp 独立 MCP 服务端协议与工具测试', () => {
     expect(parsed.id).toBe(99);
     expect(parsed.result).toEqual({});
     srv.stop();
+  });
+
+  it('本地定制脚手架：generateLocalThemeFile 与 generateEjectComponentSource 支持三框架源码生成', () => {
+    const theme = generateLocalThemeFile({ brand: '#0F766E', radiusMd: '10px' });
+    expect(theme.css).toContain('@layer ms.overrides');
+    expect(theme.css).toContain('--ms-radius-md: 10px');
+    expect(theme.providerSnippet).toContain('componentDefaults');
+
+    const reactEject = generateEjectComponentSource('EnterpriseForm', 'react');
+    expect(reactEject.filename).toBe('LocalEnterpriseForm.tsx');
+    expect(reactEject.content).toContain('@magic-scope/react/scenarios');
+
+    const vueEject = generateEjectComponentSource('Button', 'vue');
+    expect(vueEject.filename).toBe('LocalButton.ts');
+    expect(vueEject.content).toContain('useComponentConfig');
+
+    const wcEject = generateEjectComponentSource('EnterpriseTable', 'wc');
+    expect(wcEject.filename).toBe('local-enterprise-table.ts');
+    expect(wcEject.content).toContain('ms-enterprise-table');
   });
 });

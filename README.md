@@ -27,9 +27,12 @@
 ## 核心特性
 
 - **100% 逐行自研、零第三方 UI / 算法库包装**：所有状态机、RK4 弹簧物理积分、虚拟滚动窗口、LCS 行/词级 Diff、DAG 拓扑图防环引擎、OKLCH 色彩变换与浏览器能力封装均从零手写。
-- **React 18/19 · Vue 3 · Web Components 142/142 全量对齐**：
-  - **94 个基础组件**：完整覆盖操作、文字排版、布局、表单、数据展示、反馈、导航、浮层与基础设施。
-  - **22 大复合场景与手势引擎**：`DataGrid` 万级虚拟表格、`PullToRefresh` 下拉刷新、`InfiniteScroll` 上拉加载、`SwipeAction` 滑动操作、`Masonry` 瀑布流、`NotificationCenter` 通知中心、`ChatThread` 对话流、`ProFilterBar` 多维筛选栏、`OrgChart` 组织架构图、`KanbanBoard` 敏捷看板、`FlowCanvas` 节点流、`DiffViewer` 代码对比、`RichTextComposer` 块级编辑器、`QueryBuilder` 嵌套规则构建、`GanttTimeline` 甘特排期、`JsonInspector` 审查树、`SplitWorkbench` IDE 分屏、`CalendarScheduler` 防重叠排班、`ImageCropper` 图像裁剪、`FileUploadManager` 分片秒传、`FormDesigner` 表单设计器、`CommandWorkbench` ⌘K 命令台。
+- **React 18/19 · Vue 3 · Web Components 148/148 全量对齐**：
+  - **94 个基础组件**：完整覆盖操作、文字排版、布局、表单、数据展示、反馈、导航、浮层与基础设施，支持 `ConfigProvider` 全局 `tokens` 作用域白标、`componentDefaults` 与 `componentClassNames` 本地定制。
+  - **28 大企业重度与复合场景引擎**：
+    - **企业重度 6 件套**：`EnterpriseForm`（多步联动、可重复明细子表汇总、跨字段/异步校验、Zod 适配器、本地草稿恢复）、`EnterpriseTable`（N 级分组表头、左右固定列、列宽拖拽持久化、树形异步懒加载、底部汇总行）、`ApprovalWorkflow`（会签/或签条件分支与实时 SLA 路径仿真）、`PermissionMatrix`（RBAC 继承链、双角色 Diff、字段级脱敏策略）、`ImportWizard`（零依赖 RFC 4180 CSV 解析、模糊列映射、判重纠错与一键清洗）、`AuditTrail`（字段级 `before→after` Diff 与不可篡改快照回滚）。
+    - **工作台 & 手势 22 件套**：`DataGrid` 万级虚拟表格、`PullToRefresh` 下拉刷新、`InfiniteScroll` 上拉加载、`SwipeAction` 滑动操作、`Masonry` 瀑布流、`NotificationCenter` 通知中心、`ChatThread` 对话流、`ProFilterBar` 多维筛选栏、`OrgChart` 组织架构图、`KanbanBoard` 敏捷看板、`FlowCanvas` 节点流、`DiffViewer` 代码对比、`RichTextComposer` 块级编辑器、`QueryBuilder` 嵌套规则构建、`GanttTimeline` 甘特排期、`JsonInspector` 审查树、`SplitWorkbench` IDE 分屏、`CalendarScheduler` 防重叠排班、`ImageCropper` 图像裁剪、`FileUploadManager` 分片秒传、`FormDesigner` 表单设计器、`CommandWorkbench` ⌘K 命令台。
+  - **4 层本地化定制体系**：支持 `@layer ms.overrides` 零 `!important` 覆写、`ConfigProvider` 全局默认 props & 局部令牌、无头 `@magic-scope/core` 引擎换壳，以及 `npx @magic-scope/mcp init-theme` / `eject` 一键生成本地可自由修改的主题与组件源码。
   - **34 项全端 + 手机浏览器前沿 Web API（26 个三框架对齐组件）**：
     - 自动识别宿主环境（`iOS Safari` / `Android Chrome` / `微信 WebView` / `PWA 独立态` / `桌面端`），清晰区分「全端 / 移动优先 / 仅桌面」并提供无感降级。
     - **手机浏览器专项（5 大组件）**：`HapticPad`（Android `navigator.vibrate` + iOS 18 `checkbox[switch]` 触觉桥）、`MotionSensorCard`（陀螺仪 3D 视差 / 电子水平仪 / 摇一摇 + iOS 13+ 显式授权）、`KeyboardAvoidBar`（`VisualViewport` 软键盘高度感知与底部栏防遮挡）、`MobileCameraCapture`（前后摄切换 / 闪光灯 `torch` / `capture="environment"` 直拍兜底）、`OrientationLockBar`（横竖屏感知锁定 + PWA 主屏角标 `setAppBadge`）。

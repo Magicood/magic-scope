@@ -535,6 +535,184 @@ const physics = computePullResistance(140, 68, 124);`,
     },
   },
 
+  entform: {
+    id: 'guide-entform',
+    title: 'EnterpriseForm · 企业级多步联动与明细子表表单引擎',
+    summary:
+      '针对 ERP / 采购 / 报销等重度复杂表单：内置字段显隐联动（visibleWhen）、级联动态选项（optionsWhen）、派生金额计算（compute）、可重复增删复制的明细子表、跨字段联合校验、防竞态异步校验、外部 Zod/Valibot 校验钩子以及 localStorage 本地草稿恢复。',
+    apis: [
+      {
+        name: 'steps / fields',
+        type: 'EnterpriseFormStep[] / EnterpriseFieldSchema[]',
+        desc: '分步向导与联动 Schema 定义',
+      },
+      {
+        name: 'crossRules / externalValidator',
+        type: 'EnterpriseCrossRule[] / Fn',
+        desc: '跨字段联合校验与外部 Schema 适配器',
+      },
+      { name: 'draftStorageKey', type: 'string', desc: '本地草稿自动暂存与恢复键名' },
+    ],
+    sources: {
+      react: `import { EnterpriseForm } from '@magic-scope/react/scenarios';
+
+<EnterpriseForm
+  draftStorageKey="po-draft-v1"
+  externalValidator={(vals) => (Number(vals.grandTotal) > 500000 ? { grandTotal: '超出年度上限' } : {})}
+  onSubmit={(vals) => console.log('已通过全部联动与跨字段校验:', vals)}
+/>`,
+      vue: `<EnterpriseForm title="采购多步联动审批单" />`,
+      wc: `<ms-enterprise-form title="采购多步联动审批单"></ms-enterprise-form>`,
+      headless: `import { createEnterpriseFormEngine } from '@magic-scope/core';
+
+const form = createEnterpriseFormEngine({ steps, fields, crossRules, draftStorageKey: 'po-draft' });
+await form.nextStep();`,
+    },
+  },
+
+  enttable: {
+    id: 'guide-enttable',
+    title: 'EnterpriseTable · 企业重度表格（多级表头 / 树形懒加载 / 固定列 / 汇总）',
+    summary:
+      '突破基础表格瓶颈：N 级嵌套分组表头自动编译 rowSpan/colSpan、左右 sticky 固定列偏移计算、表头拖拽调列宽与显隐偏好持久化到 localStorage、树形层级异步懒加载子节点、行内编辑与底部 SUM/AVG/COUNT 汇总行，支持一键 CSV 导出。',
+    apis: [
+      {
+        name: 'columns / rows',
+        type: 'EnterpriseColumnNode[] / EnterpriseTreeRow[]',
+        desc: '支持嵌套 children 分组列与树形行数据',
+      },
+      {
+        name: 'loadChildren',
+        type: '(row) => Promise<Row[]>',
+        desc: '点击展开树节点时的异步懒加载钩子',
+      },
+      {
+        name: 'storageKey',
+        type: 'string',
+        desc: '用户拖拽列宽、显隐与固定列偏好的本地持久化键名',
+      },
+    ],
+    sources: {
+      react: `import { EnterpriseTable } from '@magic-scope/react/scenarios';
+
+<EnterpriseTable storageKey="finance-grid-prefs" loadChildren={fetchSubUnits} />`,
+      vue: `<EnterpriseTable title="财务多级表头与树形表格" />`,
+      wc: `<ms-enterprise-table title="财务多级表头与树形表格"></ms-enterprise-table>`,
+      headless: `import { buildGroupedHeaderRows, createEnterpriseTableEngine } from '@magic-scope/core';
+
+const table = createEnterpriseTableEngine({ columns, rows, storageKey: 'grid-v1' });
+await table.toggleExpand('bu-ai');`,
+    },
+  },
+
+  approval: {
+    id: 'guide-approval',
+    title: 'ApprovalWorkflow · 多分支条件审批流与路径仿真沙箱',
+    summary:
+      '支持会签（AND）/ 或签（OR）、抄送节点、SLA 超时升级规则以及多条件分支路由；右侧内置实时路径推演沙箱，管理员改金额/部门/加急态即可即时预览完整命中链路与预计总 SLA。',
+    apis: [
+      { name: 'initialNodes', type: 'ApprovalStageNode[]', desc: '审批节点、条件谓词与 SLA 配置' },
+      {
+        name: 'simulateApprovalFlow(nodes, input)',
+        type: 'ApprovalSimResult',
+        desc: '纯函数无头推演引擎，可前后端复用',
+      },
+    ],
+    sources: {
+      react: `import { ApprovalWorkflow } from '@magic-scope/react/scenarios';
+
+<ApprovalWorkflow />`,
+      vue: `<ApprovalWorkflow title="采购审批流配置台" />`,
+      wc: `<ms-approval-workflow title="采购审批流配置台"></ms-approval-workflow>`,
+      headless: `import { simulateApprovalFlow } from '@magic-scope/core';
+
+const sim = simulateApprovalFlow(stages, { amount: 150000, department: 'rd', category: 'cloud', urgent: true });`,
+    },
+  },
+
+  rbac: {
+    id: 'guide-rbac',
+    title: 'PermissionMatrix · 企业 RBAC 权限矩阵与字段级脱敏台',
+    summary:
+      '面向多角色企业后台：支持角色继承链（防环检测）、模块×动作（view/create/edit/delete/export/approve）级联勾选、双角色权限差异对比、数据范围（all/department/self）与手机号/证件号字段脱敏实时预览。',
+    apis: [
+      {
+        name: 'initialRoles / modules',
+        type: 'RbacRoleDef[] / RbacModuleDef[]',
+        desc: '角色继承与模块动作清单',
+      },
+      {
+        name: 'applyFieldMask(val, mode)',
+        type: 'string',
+        desc: '纯函数脱敏工具（none / partial / hidden）',
+      },
+    ],
+    sources: {
+      react: `import { PermissionMatrix } from '@magic-scope/react/scenarios';
+
+<PermissionMatrix />`,
+      vue: `<PermissionMatrix title="角色权限与数据脱敏" />`,
+      wc: `<ms-permission-matrix title="角色权限与数据脱敏"></ms-permission-matrix>`,
+      headless: `import { createPermissionMatrixEngine } from '@magic-scope/core';
+
+const rbac = createPermissionMatrixEngine(roles, modules);
+rbac.can('manager', 'orders', 'approve'); // true`,
+    },
+  },
+
+  importwiz: {
+    id: 'guide-importwiz',
+    title: 'ImportWizard · 企业 4 步批量 CSV/TSV 清洗与纠错导入向导',
+    summary:
+      '零第三方依赖纯自研 RFC 4180 解析器：支持粘贴/上传 CSV/TSV、智能模糊列头映射、逐行类型校验与唯一键判重、一键「仅看错误行」行内修复以及「一键自动清洗」（去空格/统一小写邮箱/规范手机号与金额符号）。',
+    apis: [
+      {
+        name: 'schema / initialCsv',
+        type: 'ImportTargetField[] / string',
+        desc: '目标表字段规则、别名与初始样例数据',
+      },
+      { name: 'onCommit', type: '(validRows) => void', desc: '校验通过的干净数据集入库回调' },
+    ],
+    sources: {
+      react: `import { ImportWizard } from '@magic-scope/react/scenarios';
+
+<ImportWizard onCommit={(rows) => submitBatch(rows)} />`,
+      vue: `<ImportWizard title="批量客户导入清洗" />`,
+      wc: `<ms-import-wizard title="批量客户导入清洗"></ms-import-wizard>`,
+      headless: `import { createImportWizardEngine } from '@magic-scope/core';
+
+const wiz = createImportWizardEngine(schema, csvText);
+wiz.autoCleanAll();
+const cleanRows = wiz.commitValidRows();`,
+    },
+  },
+
+  audit: {
+    id: 'guide-audit',
+    title: 'AuditTrail · 企业合规审计追踪与字段级快照回滚台',
+    summary:
+      '内置多维风险级别筛选（critical/high/medium/low）、自动计算任意对象 before → after 字段级结构化 Diff，以及追加式不可篡改快照回滚（生成带追溯 ID 的补偿审计条目）与合规报告导出。',
+    apis: [
+      { name: 'initialEntries', type: 'AuditLogEntry[]', desc: '带前后状态快照的审计日志流' },
+      {
+        name: 'computeRecordFieldDiffs(before, after)',
+        type: 'AuditFieldDiff[]',
+        desc: '结构化字段差异算法',
+      },
+    ],
+    sources: {
+      react: `import { AuditTrail } from '@magic-scope/react/scenarios';
+
+<AuditTrail />`,
+      vue: `<AuditTrail title="安全合规审计台" />`,
+      wc: `<ms-audit-trail title="安全合规审计台"></ms-audit-trail>`,
+      headless: `import { createAuditTrailEngine } from '@magic-scope/core';
+
+const audit = createAuditTrailEngine(entries);
+audit.rollbackEntry('AUD-0001', 'Security Admin');`,
+    },
+  },
+
   masonry: {
     id: 'guide-masonry',
     title: 'Masonry · 响应式最短列均衡瀑布流',

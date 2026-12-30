@@ -131,7 +131,54 @@ export type MessageKey =
   | 'image.zoomOut'
   | 'image.rotate'
   | 'image.reset'
-  | 'image.close';
+  | 'image.close'
+  | 'scenario.pullToRefresh'
+  | 'scenario.releaseToRefresh'
+  | 'scenario.refreshing'
+  | 'scenario.loadMore'
+  | 'scenario.noMore'
+  | 'scenario.search'
+  | 'scenario.undo'
+  | 'scenario.redo'
+  | 'scenario.markAllRead'
+  | 'scenario.unreadOnly'
+  | 'browser.native'
+  | 'browser.fallback'
+  | 'browser.unsupported'
+  | 'browser.rescan'
+  | 'browser.mobileFirst'
+  | 'browser.desktopOnly'
+  | 'enterprise.prevStep'
+  | 'enterprise.nextStep'
+  | 'enterprise.submit'
+  | 'enterprise.reset'
+  | 'enterprise.saveDraft'
+  | 'enterprise.clearDraft'
+  | 'enterprise.draftSaved'
+  | 'enterprise.addRow'
+  | 'enterprise.removeRow'
+  | 'enterprise.duplicateRow'
+  | 'enterprise.subtotal'
+  | 'enterprise.grandTotal'
+  | 'enterprise.errorsFound'
+  | 'enterprise.exportCsv'
+  | 'enterprise.exportJson'
+  | 'enterprise.columns'
+  | 'enterprise.pinLeft'
+  | 'enterprise.pinRight'
+  | 'enterprise.unpin'
+  | 'enterprise.summary'
+  | 'enterprise.simulate'
+  | 'enterprise.compareRoles'
+  | 'enterprise.allow'
+  | 'enterprise.deny'
+  | 'enterprise.errorsOnly'
+  | 'enterprise.allRows'
+  | 'enterprise.autoFix'
+  | 'enterprise.commitImport'
+  | 'enterprise.rollback'
+  | 'enterprise.before'
+  | 'enterprise.after';
 
 /** 完整字典:每个 key 都有值。 */
 export type Messages = Record<MessageKey, Message>;
@@ -268,6 +315,53 @@ export const defaultMessages: Messages = {
   'image.rotate': '旋转',
   'image.reset': '还原',
   'image.close': '关闭',
+  'scenario.pullToRefresh': '下拉刷新',
+  'scenario.releaseToRefresh': '松开立即刷新',
+  'scenario.refreshing': '刷新中…',
+  'scenario.loadMore': '加载更多',
+  'scenario.noMore': '没有更多数据',
+  'scenario.search': '搜索…',
+  'scenario.undo': '撤销',
+  'scenario.redo': '重做',
+  'scenario.markAllRead': '全部标为已读',
+  'scenario.unreadOnly': '仅看未读',
+  'browser.native': '原生支持',
+  'browser.fallback': '降级可用',
+  'browser.unsupported': '暂不支持',
+  'browser.rescan': '重新探测',
+  'browser.mobileFirst': '移动优先',
+  'browser.desktopOnly': '仅桌面',
+  'enterprise.prevStep': '上一步',
+  'enterprise.nextStep': '下一步',
+  'enterprise.submit': '提交审批',
+  'enterprise.reset': '重置',
+  'enterprise.saveDraft': '暂存草稿',
+  'enterprise.clearDraft': '清除草稿',
+  'enterprise.draftSaved': '草稿已保存至本地',
+  'enterprise.addRow': '新增明细行',
+  'enterprise.removeRow': '删除',
+  'enterprise.duplicateRow': '复制',
+  'enterprise.subtotal': '小计',
+  'enterprise.grandTotal': '合计总额',
+  'enterprise.errorsFound': '存在 {count} 处待修正项',
+  'enterprise.exportCsv': '导出 CSV',
+  'enterprise.exportJson': '导出 JSON',
+  'enterprise.columns': '列设置',
+  'enterprise.pinLeft': '左固定',
+  'enterprise.pinRight': '右固定',
+  'enterprise.unpin': '取消固定',
+  'enterprise.summary': '汇总',
+  'enterprise.simulate': '仿真推演路径',
+  'enterprise.compareRoles': '角色权限对比',
+  'enterprise.allow': '允许',
+  'enterprise.deny': '拒绝',
+  'enterprise.errorsOnly': '仅看错误行',
+  'enterprise.allRows': '全部数据',
+  'enterprise.autoFix': '一键自动清洗',
+  'enterprise.commitImport': '确认入库',
+  'enterprise.rollback': '回滚此快照',
+  'enterprise.before': '变更前',
+  'enterprise.after': '变更后',
 };
 
 export const zhCNLocale: LocalePack = {

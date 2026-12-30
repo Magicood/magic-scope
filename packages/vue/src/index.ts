@@ -13,6 +13,7 @@ export * from './components/ConfigProvider';
 export * from './components/composite';
 export * from './components/dataParity';
 export * from './components/display';
+export * from './components/enterpriseScenarios';
 export * from './components/extended';
 export * from './components/feedback';
 export * from './components/feedComposite';

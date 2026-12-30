@@ -39,6 +39,9 @@ export type {
  * 诚实备注:多数视觉开关(density / motion / fx)靠 CSS data 属性沿级联生效,组件读样式即可,
  * 不必读 context;context 主要给那种「需要在渲染逻辑里拿默认 tone / size / density」的场景兜底。
  */
+export type ComponentDefaultsMap = Record<string, Record<string, unknown>>;
+export type ComponentClassNamesMap = Record<string, string>;
+
 export interface ConfigContextValue {
   /** 默认密度档(同时已落到根 data-ms-density,组件多数情况只需读 CSS)。 */
   density: ConfigDensity | undefined;
@@ -46,24 +49,56 @@ export interface ConfigContextValue {
   size: ConfigSize | undefined;
   /** 默认语义色调,供组件 tone prop 缺省时兜底。 */
   tone: ConfigTone | undefined;
+  /** 全局组件级默认 props 覆写表（如 `{ Button: { variant: 'outline', shape: 'pill' } }`）。 */
+  componentDefaults: ComponentDefaultsMap;
+  /** 全局组件级默认类名槽位（如 `{ Button: 'brand-btn', Card: 'brand-card' }`）。 */
+  componentClassNames: ComponentClassNamesMap;
 }
 
 const DEFAULT_CONFIG: ConfigContextValue = {
   density: undefined,
   size: undefined,
   tone: undefined,
+  componentDefaults: {},
+  componentClassNames: {},
 };
 
 const ConfigContext = createContext<ConfigContextValue>(DEFAULT_CONFIG);
 
 /**
- * 读取最近 ConfigProvider 的默认值(density / size / tone)。
- * 无祖先 Provider 时返回全 undefined 的兜底值(组件按自身默认行事)。
- *
- * 典型用法:`const { size } = useConfig(); const finalSize = props.size ?? size ?? 'md';`
+ * 读取最近 ConfigProvider 的默认值(density / size / tone / componentDefaults / componentClassNames)。
+ * 无祖先 Provider 时返回安全兜底值(组件按自身默认行事)。
  */
 export function useConfig(): ConfigContextValue {
   return useContext(ConfigContext);
+}
+
+/**
+ * 合并 ConfigProvider 注入的组件级默认 props 与全局类名（实例显式传入的 prop 永远优先）。
+ * 典型用法：`const merged = useComponentConfig('Button', props);`
+ */
+export function useComponentConfig<T extends { className?: string | undefined }>(
+  componentName: string,
+  props: T,
+): T {
+  const { componentDefaults, componentClassNames } = useConfig();
+  const defaults = componentDefaults[componentName] as Partial<T> | undefined;
+  const globalClass = componentClassNames[componentName];
+  if (!defaults && !globalClass) return props;
+
+  const out = { ...defaults } as Record<string, unknown>;
+  for (const [k, v] of Object.entries(props)) {
+    if (v !== undefined) out[k] = v;
+  }
+  const mergedClass = [
+    globalClass,
+    typeof defaults?.className === 'string' ? defaults.className : undefined,
+    props.className,
+  ]
+    .filter(Boolean)
+    .join(' ');
+  if (mergedClass) out.className = mergedClass;
+  return out as T;
 }
 
 export interface ConfigProviderOwnProps {
@@ -87,6 +122,12 @@ export interface ConfigProviderOwnProps {
   messages?: PartialMessages | undefined;
   /** 语言标识（如 'zh-CN' / 'en-US' / 'ja-JP' / 'ko-KR' / 'ar-SA'），自动切换对应语言包并设置根 lang 与 dir（RTL）。 */
   locale?: string | undefined;
+  /** 局部作用域 CSS 设计令牌覆盖（如 `{ '--ms-radius-md': '10px', '--ms-color-primary': '#0F766E' }`），不污染全局 `:root`。 */
+  tokens?: Record<string, string> | undefined;
+  /** 全局组件级默认 props 覆盖（如 `{ Button: { variant: 'outline' }, Card: { variant: 'outline' } }`），方便团队统一白标定制。 */
+  componentDefaults?: ComponentDefaultsMap | undefined;
+  /** 全局组件级附加类名（如 `{ Button: 'acme-btn' }`），与实例 `className` 自动合并。 */
+  componentClassNames?: ComponentClassNamesMap | undefined;
   /** 多态根标签(默认 div)。语义场景可换 section / main 等。 */
   as?: ElementType;
   /**
@@ -128,6 +169,9 @@ export const ConfigProvider = forwardRef<HTMLElement, ConfigProviderProps>(funct
     size,
     messages,
     locale,
+    tokens,
+    componentDefaults,
+    componentClassNames,
     as,
     asChild = false,
     className,
@@ -145,14 +189,32 @@ export const ConfigProvider = forwardRef<HTMLElement, ConfigProviderProps>(funct
 
   // JS 默认值快照:先继承父级 ConfigProvider,再只覆盖本层显式给出的字段(与 CSS data-attr 级联一致)
   const parent = useContext(ConfigContext);
-  const contextValue = useMemo<ConfigContextValue>(
-    () => ({
+  const contextValue = useMemo<ConfigContextValue>(() => {
+    const mergedDefaults: ComponentDefaultsMap = { ...parent.componentDefaults };
+    if (componentDefaults) {
+      for (const [k, v] of Object.entries(componentDefaults)) {
+        mergedDefaults[k] = { ...(mergedDefaults[k] ?? {}), ...v };
+      }
+    }
+    const mergedClasses: ComponentClassNamesMap = { ...parent.componentClassNames };
+    if (componentClassNames) {
+      for (const [k, v] of Object.entries(componentClassNames)) {
+        mergedClasses[k] = [mergedClasses[k], v].filter(Boolean).join(' ');
+      }
+    }
+    return {
       density: density ?? parent.density,
       size: size ?? parent.size,
       tone: tone ?? parent.tone,
-    }),
-    [density, size, tone, parent],
-  );
+      componentDefaults: mergedDefaults,
+      componentClassNames: mergedClasses,
+    };
+  }, [density, size, tone, componentDefaults, componentClassNames, parent]);
+
+  const mergedStyle = useMemo<CSSProperties | undefined>(() => {
+    if (!tokens && !style) return undefined;
+    return { ...(tokens as CSSProperties | undefined), ...style };
+  }, [tokens, style]);
 
   const classes = cx('ms-config-provider', className);
   const localePack = locale != null ? getLocale(locale) : undefined;
@@ -168,7 +230,7 @@ export const ConfigProvider = forwardRef<HTMLElement, ConfigProviderProps>(funct
       node
     );
 
-  // asChild:把 data-ms-* / lang / dir / props 合并到唯一子元素(Slot 模式),不额外包 DOM
+  // asChild:把 data-ms-* / lang / dir / tokens / props 合并到唯一子元素(Slot 模式),不额外包 DOM
   if (asChild && isValidElement(children)) {
     const child = children as ReactElement<{
       className?: string;
@@ -183,7 +245,7 @@ export const ConfigProvider = forwardRef<HTMLElement, ConfigProviderProps>(funct
         ...(locale != null ? { lang: locale } : {}),
         ...(resolvedDir != null ? { dir: resolvedDir } : {}),
         className: classes,
-        ...(style != null ? { style } : {}),
+        ...(mergedStyle != null ? { style: mergedStyle } : {}),
       },
       child.props as Record<string, unknown>,
     );
@@ -206,7 +268,7 @@ export const ConfigProvider = forwardRef<HTMLElement, ConfigProviderProps>(funct
         className={classes}
         lang={locale}
         dir={resolvedDir}
-        {...(style != null ? { style } : {})}
+        {...(mergedStyle != null ? { style: mergedStyle } : {})}
         {...dataAttrs}
         {...rest}
       >

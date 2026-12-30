@@ -15,21 +15,27 @@ import type {
   WorkbenchLayoutNode,
 } from '@magic-scope/core';
 import {
+  ApprovalWorkflow,
+  AuditTrail,
   CalendarScheduler,
   ChatThread,
   DataGrid,
   DiffViewer,
+  EnterpriseForm,
+  EnterpriseTable,
   FileUploadManager,
   FlowCanvas,
   FormDesigner,
   GanttTimeline,
   ImageCropper,
+  ImportWizard,
   InfiniteScroll,
   JsonInspector,
   KanbanBoard,
   Masonry,
   NotificationCenter,
   OrgChart,
+  PermissionMatrix,
   ProFilterBar,
   PullToRefresh,
   QueryBuilder,
@@ -45,6 +51,12 @@ import type { FrameworkId } from '../core/types';
 import { UsageGuidePanel } from '../ui/UsageGuidePanel';
 
 type ScenarioTab =
+  | 'entform'
+  | 'enttable'
+  | 'approval'
+  | 'rbac'
+  | 'importwiz'
+  | 'audit'
   | 'datagrid'
   | 'pullrefresh'
   | 'infinitescroll'
@@ -749,6 +761,18 @@ function VueScenariosStage({ tab, rows }: { tab: ScenarioTab; rows: TelemetryRow
                   `（${selectedOrg.value.title}）`,
                 ]),
               ]);
+            case 'entform':
+              return h(MsVue.EnterpriseForm);
+            case 'enttable':
+              return h(MsVue.EnterpriseTable);
+            case 'approval':
+              return h(MsVue.ApprovalWorkflow);
+            case 'rbac':
+              return h(MsVue.PermissionMatrix);
+            case 'importwiz':
+              return h(MsVue.ImportWizard);
+            case 'audit':
+              return h(MsVue.AuditTrail);
             case 'kanban':
               return h(MsVue.KanbanBoard, { initialColumns: KANBAN_COLUMNS });
             case 'flow':
@@ -915,6 +939,24 @@ function WcScenariosStage({ tab, rows }: { tab: ScenarioTab; rows: TelemetryRow[
       case 'formdesigner':
         mount('ms-form-designer');
         break;
+      case 'entform':
+        mount('ms-enterprise-form');
+        break;
+      case 'enttable':
+        mount('ms-enterprise-table');
+        break;
+      case 'approval':
+        mount('ms-approval-workflow');
+        break;
+      case 'rbac':
+        mount('ms-permission-matrix');
+        break;
+      case 'importwiz':
+        mount('ms-import-wizard');
+        break;
+      case 'audit':
+        mount('ms-audit-trail');
+        break;
       case 'command':
         mount('ms-command-workbench');
         break;
@@ -1069,7 +1111,7 @@ const DEMO_MASONRY_CARDS = [
 
 export function ScenariosLab({ onOpenCommand }: { onOpenCommand: () => void }) {
   const [fw, setFw] = useState<FrameworkId>('react');
-  const [tab, setTab] = useState<ScenarioTab>('datagrid');
+  const [tab, setTab] = useState<ScenarioTab>('entform');
   const initialRows = useMemo(() => buildTenThousandRows(), []);
   const [rows, setRows] = useState<TelemetryRow[]>(initialRows);
 
@@ -1141,26 +1183,26 @@ export function ScenariosLab({ onOpenCommand }: { onOpenCommand: () => void }) {
       <header className="sc-studio-hero">
         <div className="sc-studio-hero__badge">
           <span className="sc-studio-hero__dot" aria-hidden="true" />
-          @magic-scope/core/scenarios · 22 大纯自研复合场景与手势引擎
+          @magic-scope/core/scenarios · 28 大纯自研复合与企业级重度场景引擎
         </div>
         <h1 className="sc-studio-hero__title">
           不止基础控件，
-          <span className="sc-studio-hero__accent">覆盖 22 大高复杂度复合与手势场景</span>
+          <span className="sc-studio-hero__accent">覆盖 28 大企业重度业务与手势场景</span>
         </h1>
         <p className="sc-studio-hero__desc">
-          包含下拉刷新、上拉加载、滑动操作、响应式瀑布流、通知中心、AI
-          对话流、多维筛选栏、组织架构图，以及万级虚拟表格、DAG 节点流、LCS
-          Diff、甘特图、排程、裁剪与表单设计器，全部 100% 自研并提供 React / Vue 3 / Web Components
-          三框架适配。
+          全新补齐企业重度 6 件套（多步联动子表表单、多级表头树形懒加载表格、多分支审批流仿真、RBAC
+          权限与字段脱敏矩阵、CSV 清洗纠错导入向导、合规审计快照回滚），叠加原有 22
+          大虚拟网格/手势/画布/编辑引擎，全部 100% 自研并提供 React / Vue 3 / Web Components
+          三框架原生适配与 9 语种内置 i18n。
         </p>
 
         <div className="sc-studio-bar">
           <fieldset className="sc-studio-modes" aria-label="场景实验室框架切换">
             {(
               [
-                ['react', 'React 原生版 (22)'],
-                ['vue', 'Vue 3 原生版 (22)'],
-                ['wc', 'Web Components 原生版 (22)'],
+                ['react', 'React 原生版 (28)'],
+                ['vue', 'Vue 3 原生版 (28)'],
+                ['wc', 'Web Components 原生版 (28)'],
               ] as const
             ).map(([k, lab]) => (
               <button
@@ -1178,6 +1220,12 @@ export function ScenariosLab({ onOpenCommand }: { onOpenCommand: () => void }) {
           <fieldset className="sc-studio-modes sc-studio-modes--wrap" aria-label="复杂场景切换">
             {(
               [
+                ['entform', '✦ 多步联动表单'],
+                ['enttable', '✦ 多级树形表格'],
+                ['approval', '✦ 条件审批流'],
+                ['rbac', '✦ RBAC 权限矩阵'],
+                ['importwiz', '✦ CSV 清洗导入'],
+                ['audit', '✦ 审计快照回滚'],
                 ['datagrid', '万级网格'],
                 ['pullrefresh', '下拉刷新'],
                 ['infinitescroll', '上拉加载'],
@@ -1222,6 +1270,42 @@ export function ScenariosLab({ onOpenCommand }: { onOpenCommand: () => void }) {
         <WcScenariosStage tab={tab} rows={rows} />
       ) : (
         <>
+          {tab === 'entform' && (
+            <div className="sc-lab-stack">
+              <EnterpriseForm />
+            </div>
+          )}
+
+          {tab === 'enttable' && (
+            <div className="sc-lab-stack">
+              <EnterpriseTable />
+            </div>
+          )}
+
+          {tab === 'approval' && (
+            <div className="sc-lab-stack">
+              <ApprovalWorkflow />
+            </div>
+          )}
+
+          {tab === 'rbac' && (
+            <div className="sc-lab-stack">
+              <PermissionMatrix />
+            </div>
+          )}
+
+          {tab === 'importwiz' && (
+            <div className="sc-lab-stack">
+              <ImportWizard />
+            </div>
+          )}
+
+          {tab === 'audit' && (
+            <div className="sc-lab-stack">
+              <AuditTrail />
+            </div>
+          )}
+
           {tab === 'datagrid' && (
             <div className="sc-lab-stack">
               <DataGrid

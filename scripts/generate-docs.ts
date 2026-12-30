@@ -339,11 +339,11 @@ function overviewPage(
   out.push('# magic-scope');
   out.push('');
   out.push(
-    '100% 纯自研、可发布到 npm 的**多框架极光 UI 组件库**（React 18/19 · Vue 3 · Web Components **142/142 全量对齐**），覆盖 **94 个基础组件**、**22 大复合场景与手势引擎**、**34 项全端/手机浏览器前沿 Web API（26 组件）** 与 **28 套 OKLCH 极光预设 + RK4 弹簧物理引擎**。',
+    '100% 纯自研、可发布到 npm 的**多框架极光 UI 组件库**（React 18/19 · Vue 3 · Web Components **148/148 全量对齐**），覆盖 **94 个基础组件**、**28 大企业重度与复合场景引擎**、**34 项全端/手机浏览器前沿 Web API（26 组件）** 与 **28 套 OKLCH 极光预设 + 4 层本地化白标定制体系**。',
   );
   out.push('');
   out.push(
-    '专题指南：[快速上手](/getting-started) · [复合场景与手势 (22)](/scenarios) · [浏览器与手机端能力 (34)](/browser-capabilities) · [主题与物理动效](/theming-motion) · [国际化 9 语种与 RTL](/i18n) · [多端与移动端适配](/responsive) · [交互展示站](https://magicood.github.io/magic-scope/)。',
+    '专题指南：[快速上手](/getting-started) · [企业与复合场景 (28)](/scenarios) · [本地定制与二开](/customization) · [浏览器与手机端能力 (34)](/browser-capabilities) · [主题与物理动效](/theming-motion) · [国际化 9 语种与 RTL](/i18n) · [多端与移动端适配](/responsive) · [交互展示站](https://magicood.github.io/magic-scope/)。',
   );
   out.push('');
   out.push(
@@ -460,7 +460,8 @@ const sidebar = [
     items: [
       { text: '快速上手', link: '/getting-started' },
       { text: '组件总览（94）', link: '/' },
-      { text: '复合场景与手势（22）', link: '/scenarios' },
+      { text: '企业与复合场景（28）', link: '/scenarios' },
+      { text: '本地定制与二开指南', link: '/customization' },
       { text: '浏览器与手机端能力（34）', link: '/browser-capabilities' },
       { text: '主题与物理动效（28）', link: '/theming-motion' },
       { text: '国际化 i18n（9 语种 + RTL）', link: '/i18n' },

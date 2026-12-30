@@ -1,4 +1,6 @@
 export {
+  type ComponentClassNamesMap,
+  type ComponentDefaultsMap,
   type ConfigContextValue,
   type ConfigDensity,
   type ConfigFx,
@@ -7,6 +9,7 @@ export {
   type ConfigProviderProps,
   type ConfigSize,
   type ConfigTone,
+  useComponentConfig,
   useConfig,
 } from './ConfigProvider';
 export {
