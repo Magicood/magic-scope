@@ -361,7 +361,16 @@ export class MsToasterElement extends MsElement {
 
 /** `<ms-dialog>` —— 原生 `<dialog>` 模态框（基于 `@magic-scope/core`）。 */
 export class MsDialogElement extends MsElement {
-  static observedAttributes = ['open', 'title', 'description', 'size', 'placement', 'closable'];
+  static observedAttributes = [
+    'open',
+    'title',
+    'description',
+    'size',
+    'placement',
+    'closable',
+    'backdrop',
+    'dismissable',
+  ];
   private _dialog: HTMLDialogElement | null = null;
   private _unlock: (() => void) | undefined;
   private _titleId = nextId('ms-wc-dialog-title');
@@ -379,6 +388,8 @@ export class MsDialogElement extends MsElement {
     const size = this.str('size', 'md');
     const placement = this.str('placement', 'center');
     const closable = this.getAttribute('closable') !== 'false';
+    const backdrop = this.str('backdrop', 'blur');
+    const dismissable = this.getAttribute('dismissable') !== 'false';
 
     const close = () => {
       this.removeAttribute('open');
@@ -389,13 +400,14 @@ export class MsDialogElement extends MsElement {
       'dialog',
       {
         'aria-labelledby': title ? this._titleId : undefined,
+        'data-ms-backdrop': backdrop,
         className: cx('ms-dialog', `ms-dialog--${size}`, placement === 'top' && 'ms-dialog--top'),
         onCancel: (e: Event) => {
           e.preventDefault();
           close();
         },
         onClick: (e: Event) => {
-          if (e.target === dlg) close();
+          if (dismissable && e.target === dlg) close();
         },
       },
       hEl(
@@ -434,7 +446,15 @@ export class MsDialogElement extends MsElement {
 
 /** `<ms-drawer>` —— 四向抽屉。 */
 export class MsDrawerElement extends MsElement {
-  static observedAttributes = ['open', 'title', 'placement', 'size', 'closable'];
+  static observedAttributes = [
+    'open',
+    'title',
+    'placement',
+    'size',
+    'closable',
+    'backdrop',
+    'dismissable',
+  ];
   private _unlock: (() => void) | undefined;
   private _titleId = nextId('ms-wc-drawer-title');
 
@@ -450,6 +470,8 @@ export class MsDrawerElement extends MsElement {
     const placement = this.str('placement', 'end');
     const size = this.str('size', 'md');
     const closable = this.getAttribute('closable') !== 'false';
+    const backdrop = this.str('backdrop', 'blur');
+    const dismissable = this.getAttribute('dismissable') !== 'false';
 
     const close = () => {
       this.removeAttribute('open');
@@ -460,13 +482,14 @@ export class MsDrawerElement extends MsElement {
       'dialog',
       {
         'aria-labelledby': title ? this._titleId : undefined,
+        'data-ms-backdrop': backdrop,
         className: cx('ms-drawer', `ms-drawer--${placement}`, `ms-drawer--${size}`),
         onCancel: (e: Event) => {
           e.preventDefault();
           close();
         },
         onClick: (e: Event) => {
-          if (e.target === dlg) close();
+          if (dismissable && e.target === dlg) close();
         },
       },
       hEl(

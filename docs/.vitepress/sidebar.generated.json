@@ -15,6 +15,14 @@
         "link": "/icons"
       },
       {
+        "text": "表格与图表（12）",
+        "link": "/charts"
+      },
+      {
+        "text": "常用复合组件（10）",
+        "link": "/composites"
+      },
+      {
         "text": "企业与复合场景（28）",
         "link": "/scenarios"
       },

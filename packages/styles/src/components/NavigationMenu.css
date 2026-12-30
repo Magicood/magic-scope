@@ -142,14 +142,20 @@
   display: none;
 }
 
-/* —— 共享 Viewport(单浮层容器,尺寸 / 位置随 active panel 过渡) —— */
+/* —— 共享 Viewport(单浮层容器,支持原生 [popover] top-layer 逃逸父级裁剪 + 视口防溢出碰撞定位) —— */
 .ms-navmenu__viewport {
   position: absolute;
   z-index: 50;
   inset-block-start: 100%;
   inset-inline-start: 0;
+  margin: 0;
   margin-block-start: var(--ms-navmenu-offset, var(--ms-space-2));
-  /* 入场:淡入 + 上滑 + 轻微缩放,位移受 motion-scale 门控 */
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  overflow: visible;
+  /* 入场:淡入 + 上滑,位移受 motion-scale 门控 */
   opacity: 0;
   transform: translateY(calc(-6px * var(--ms-motion-scale, 1)));
   transform-origin: top center;
@@ -158,15 +164,20 @@
     transform var(--ms-dur-base) var(--ms-ease-emphasized);
   pointer-events: none;
 }
-.ms-navmenu[data-ms-viewport-align="center"] .ms-navmenu__viewport {
+.ms-navmenu__viewport:focus,
+.ms-navmenu__viewport:focus-visible {
+  outline: none;
+}
+.ms-navmenu[data-ms-viewport-align="center"] .ms-navmenu__viewport:not([data-ms-floating]) {
   inset-inline-start: 50%;
   translate: -50% 0;
 }
-.ms-navmenu[data-ms-viewport-align="end"] .ms-navmenu__viewport {
+.ms-navmenu[data-ms-viewport-align="end"] .ms-navmenu__viewport:not([data-ms-floating]) {
   inset-inline-start: auto;
   inset-inline-end: 0;
 }
-.ms-navmenu__viewport[data-state="open"] {
+.ms-navmenu__viewport[data-state="open"],
+.ms-navmenu__viewport:popover-open {
   opacity: 1;
   transform: translateY(0);
   pointer-events: auto;
@@ -209,7 +220,9 @@
   z-index: 50;
   inset-block-start: 100%;
   inset-inline-start: 0;
+  margin: 0;
   margin-block-start: var(--ms-navmenu-offset, var(--ms-space-2));
+  outline: none;
   min-inline-size: min(16rem, calc(100dvw - var(--ms-space-4) * 2));
   max-inline-size: min(40rem, calc(100dvw - var(--ms-space-4) * 2));
   max-block-size: min(70svh, 32rem);
@@ -222,6 +235,10 @@
   box-shadow: 0 24px 64px -24px rgb(0 0 0 / 0.32);
   /* 入场动画 */
   animation: ms-navmenu-pop var(--ms-dur-base) var(--ms-ease-emphasized);
+}
+.ms-navmenu__content:focus,
+.ms-navmenu__content:focus-visible {
+  outline: none;
 }
 [data-ms-fx="off"] .ms-navmenu__content {
   box-shadow: 0 24px 64px -24px rgb(0 0 0 / 0.32);

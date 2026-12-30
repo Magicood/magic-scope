@@ -7676,5 +7676,21 @@
   "全部自研图标列表": "All Self-Authored Icons",
   "未找到匹配的图标，试试「支付宝」「微信」「银联」「钱包」「K线」或「安全」。": "No matching icons found. Try \"alipay\", \"wechat\", \"wallet\", \"kline\", or \"security\".",
   "自研几何图标库 (@magic-scope/icons · 152 枚)": "Self-Authored Icons (@magic-scope/icons · 152)",
-  "24×24 光学网格纯自研图标（含 24 枚金融与支付），支持空心 / 双色 / 实心三态直出": "152 pure self-authored 24×24 icons (24 Finance & Pay) with Outline, Duotone, and Solid fills"
+  "24×24 光学网格纯自研图标（含 24 枚金融与支付），支持空心 / 双色 / 实心三态直出": "152 pure self-authored 24×24 icons (24 Finance & Pay) with Outline, Duotone, and Solid fills",
+  "◈ 表格与图表": "◈ Tables & Charts",
+  "❖ 常用复合组件": "❖ Composite Widgets",
+  "表格与图表": "Tables & Charts",
+  "复合组件": "Composites",
+  "muted · 柔和灰": "muted · Subtle Gray",
+  "背景蒙层 backdrop": "Backdrop",
+  "blur 磨砂暗罩": "blur · Frosted",
+  "dim 纯暗遮罩": "dim · Solid Dim",
+  "transparent 透明遮罩": "transparent · Clear",
+  "none 无蒙层": "none · No Backdrop",
+  "📊 表格与数据可视化（独立大类） · 100% 纯自研零 ECharts / D3": "📊 Tables & Data Viz · 100% Self-Authored (Zero ECharts / D3)",
+  "三阶表格矩阵 × ": "3-Tier Tables × ",
+  "10 大纯自研极光交互图表": "10 Pure Self-Authored Interactive Charts",
+  "🧩 常用业务复合组件（Composite Widgets） · 电商 / SaaS / 支付 / 媒体开箱即用": "🧩 Composite Business Widgets · E-Commerce / SaaS / Pay / Media",
+  "覆盖高频真实业务模块，": "High-Frequency Real-World Widgets, ",
+  "告别重复拼装常规页面": "Zero Boilerplate Assembly"
 }

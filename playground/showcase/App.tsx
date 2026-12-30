@@ -12,6 +12,8 @@ import { AiStudioPage } from './pages/AiStudioPage';
 import { BrowserLab } from './pages/BrowserLab';
 import { CommonEvents } from './pages/CommonEvents';
 import { ComponentDocV2 } from './pages/ComponentDocV2';
+import { CompositesLab } from './pages/CompositesLab';
+import { DataVizLab } from './pages/DataVizLab';
 import { FrameworkStudio } from './pages/FrameworkStudio';
 import { FullstackLab } from './pages/FullstackLab';
 import { IconStudio } from './pages/IconStudio';
@@ -26,6 +28,8 @@ import { type CopilotTab, GlobalAiCopilot } from './ui/GlobalAiCopilot';
 export const STUDIO_ROUTE = '~studio';
 export const AI_ROUTE = '~ai';
 export const BROWSER_ROUTE = '~browser';
+export const CHARTS_ROUTE = '~charts';
+export const COMPOSITES_ROUTE = '~composites';
 export const SCENARIOS_ROUTE = '~scenarios';
 export const FULLSTACK_ROUTE = '~fullstack';
 export const MOTION_ROUTE = '~motion';
@@ -36,6 +40,8 @@ const SPECIAL_ROUTES = new Set([
   STUDIO_ROUTE,
   AI_ROUTE,
   BROWSER_ROUTE,
+  CHARTS_ROUTE,
+  COMPOSITES_ROUTE,
   SCENARIOS_ROUTE,
   FULLSTACK_ROUTE,
   MOTION_ROUTE,
@@ -196,6 +202,26 @@ export function App() {
         onSelect: () => go('#/~motion'),
       },
       {
+        id: 'nav-charts',
+        label: tr('表格与数据可视化（10 大自研图表 + 多维表格）'),
+        group: tr('核心实验室'),
+        description: tr(
+          '折线/柱状/饼环玫瑰/K线/雷达/散点/漏斗/仪表盘/热力/微图 + 企业级多维表与万级虚拟网格',
+        ),
+        shortcut: ['G', 'C'],
+        onSelect: () => go('#/~charts'),
+      },
+      {
+        id: 'nav-composites',
+        label: tr('常用业务复合组件（购物车 / 放大镜 / 收银台等 10 大模块）'),
+        group: tr('核心实验室'),
+        description: tr(
+          '商品高清放大镜 · 购物车 · 收银台 · 定价表 · 认证卡 · 评价楼中楼 · 地址簿 · 灯箱 · 对比卷帘 · KPI 卡',
+        ),
+        shortcut: ['G', 'W'],
+        onSelect: () => go('#/~composites'),
+      },
+      {
         id: 'nav-icons',
         label: tr('自研几何图标库 (@magic-scope/icons · 152 枚)'),
         group: tr('核心实验室'),
@@ -283,6 +309,8 @@ export function App() {
           { route: STUDIO_ROUTE, label: txt.nav.studio },
           { route: AI_ROUTE, label: txt.nav.ai },
           { route: GALLERY_ROUTE, label: txt.nav.theme },
+          { route: CHARTS_ROUTE, label: tr('表格与图表') },
+          { route: COMPOSITES_ROUTE, label: tr('复合组件') },
           { route: SCENARIOS_ROUTE, label: txt.nav.scenarios },
           { route: BROWSER_ROUTE, label: txt.nav.browser },
           { route: MOTION_ROUTE, label: txt.nav.motion },
@@ -331,6 +359,14 @@ export function App() {
           ) : special === BROWSER_ROUTE ? (
             <PageBoundary key="browser">
               <BrowserLab />
+            </PageBoundary>
+          ) : special === CHARTS_ROUTE ? (
+            <PageBoundary key="charts">
+              <DataVizLab />
+            </PageBoundary>
+          ) : special === COMPOSITES_ROUTE ? (
+            <PageBoundary key="composites">
+              <CompositesLab />
             </PageBoundary>
           ) : special === SCENARIOS_ROUTE ? (
             <PageBoundary key="scenarios">

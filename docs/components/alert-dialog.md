@@ -32,6 +32,10 @@ danger 变体会把确认按钮染危险色、默认焦点落在取消以防误�
 | `variant` | `AlertDialogTone` | — | 语义色调。danger 时确认按钮染危险色、默认焦点落在取消(防误触销毁性操作)。<br>扩成完整 tone(default/danger/warning/success/info),面板挂 ms-tone-&#42;。 |
 | `icon` | `ReactNode` | — | 警示图标槽位(ReactNode),渲染在标题/消息起始处,危险弹窗常用。 |
 | `confirmLoading` | `boolean` | — | 受控 loading:为 true 时确认按钮 loading + 禁用(异步 onConfirm 期间内部也会自动置位)。 |
+| `backdrop` | `AlertDialogBackdrop` | — | 遮罩背景蒙层风格：blur（磨砂暗罩，默认）/ dim（纯暗罩）/ transparent（透明可点）/ none（无蒙层）。 |
+| `backdropBlur` | `number` | — | 遮罩高斯模糊半径（px，仅 backdrop="blur" 生效）。默认 8。 |
+| `backdropOpacity` | `number` | — | 遮罩不透明度（0~1）。默认 1。 |
+| `dismissable` | `boolean` | — | 点击遮罩是否关闭。默认 true。 |
 | `placeholder` | `string` | — | 输入框占位符。 |
 | `defaultValue` | `string` | — | 输入框初始值。 |
 | `inputType` | `PromptInputType` | — | 输入类型:text(默认)/ password / number,平移到原生 &lt;input&gt; type。 |

@@ -54,6 +54,8 @@
 @import "./components/Tabs.css" layer(ms.components);
 @import "./components/Accordion.css" layer(ms.components);
 @import "./components/Table.css" layer(ms.components);
+@import "./components/Charts.css" layer(ms.components);
+@import "./components/Composites.css" layer(ms.components);
 @import "./components/Breadcrumb.css" layer(ms.components);
 @import "./components/Pagination.css" layer(ms.components);
 @import "./components/Radio.css" layer(ms.components);

@@ -1,12 +1,15 @@
+import type { AlertDialogBackdrop } from '@magic-scope/react';
 import { alert, Button, confirm, prompt } from '@magic-scope/react';
 import { type ComponentType, useState } from 'react';
 import { buildDemos } from '../../core/collectDemos';
 import type { ReactAdapter } from '../../core/types';
+import type { ControlValues } from '../../types';
 
-// 命令式组件:AlertDialogHost 已在应用根全局挂载,Playground 直接调用 confirm/alert/prompt。
-// controls 为空,Playground 不消费 values,仅提供一组触发按钮并回显返回值做主交互演示。
-function Playground() {
+// 命令式组件:AlertDialogHost 已在应用根全局挂载,Playground 透传 backdrop 与 dismissable 参数。
+function Playground({ values }: { values: ControlValues }) {
   const [result, setResult] = useState('(尚未触发,点上方按钮试试)');
+  const backdrop = (values.backdrop as AlertDialogBackdrop) ?? 'blur';
+  const dismissable = (values.dismissable as boolean) ?? true;
 
   const handleConfirm = async () => {
     const ok = await confirm('确定要删除项目「Atlas 平台」吗?此操作不可撤销。', {
@@ -14,6 +17,8 @@ function Playground() {
       variant: 'danger',
       confirmText: '删除',
       cancelText: '再想想',
+      backdrop,
+      dismissable,
     });
     setResult(ok ? 'confirm → 已确认删除' : 'confirm → 已取消');
   };
@@ -22,6 +27,8 @@ function Playground() {
     await alert('项目「Atlas 平台」已成功保存到工作区。', {
       title: '操作完成',
       confirmText: '好的',
+      backdrop,
+      dismissable,
     });
     setResult('alert → 用户已知晓');
   };
@@ -31,6 +38,8 @@ function Playground() {
       title: '命名项目',
       placeholder: '例如:Atlas 平台',
       defaultValue: 'Atlas 平台',
+      backdrop,
+      dismissable,
     });
     setResult(name === null ? 'prompt → 已取消(返回 null)' : `prompt → 输入值:「${name}」`);
   };

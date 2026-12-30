@@ -2,6 +2,7 @@
   margin: auto;
   padding: 0;
   border: none;
+  outline: none;
   background: transparent;
   inline-size: 100%;
   /* 默认 = md;尺寸变体覆盖 max-inline-size */
@@ -33,7 +34,7 @@
 
 .ms-dialog::backdrop {
   background: var(--ms-color-overlay, rgb(5 5 9 / 0.72));
-  backdrop-filter: blur(8px) saturate(140%);
+  backdrop-filter: blur(var(--ms-backdrop-blur, 8px)) saturate(140%);
   opacity: 0;
   transition:
     opacity var(--ms-dur-base) var(--ms-ease-standard),
@@ -42,7 +43,22 @@
 }
 
 .ms-dialog[open]::backdrop {
-  opacity: 1;
+  opacity: var(--ms-backdrop-opacity, 1);
+}
+
+.ms-dialog[data-ms-backdrop="dim"]::backdrop {
+  backdrop-filter: none;
+}
+
+.ms-dialog[data-ms-backdrop="transparent"]::backdrop,
+.ms-dialog[data-ms-backdrop="none"]::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+}
+
+.ms-dialog:focus,
+.ms-dialog:focus-visible {
+  outline: none;
 }
 
 @starting-style {

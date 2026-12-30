@@ -343,7 +343,7 @@ function overviewPage(
   );
   out.push('');
   out.push(
-    '专题指南：[快速上手](/getting-started) · [自研图标库 (152)](/icons) · [企业与复合场景 (28)](/scenarios) · [本地定制与二开](/customization) · [浏览器与手机端能力 (34)](/browser-capabilities) · [主题与物理动效](/theming-motion) · [国际化 9 语种与 RTL](/i18n) · [多端与移动端适配](/responsive) · [交互展示站](https://magicood.github.io/magic-scope/)。',
+    '专题指南：[快速上手](/getting-started) · [自研图标库 (152)](/icons) · [表格与图表 (12)](/charts) · [常用复合组件 (10)](/composites) · [企业与复合场景 (28)](/scenarios) · [本地定制与二开](/customization) · [浏览器与手机端能力 (34)](/browser-capabilities) · [主题与物理动效](/theming-motion) · [国际化 9 语种与 RTL](/i18n) · [多端与移动端适配](/responsive) · [交互展示站](https://magicood.github.io/magic-scope/)。',
   );
   out.push('');
   out.push(
@@ -461,6 +461,8 @@ const sidebar = [
       { text: '快速上手', link: '/getting-started' },
       { text: '组件总览（94）', link: '/' },
       { text: '自研图标库（152）', link: '/icons' },
+      { text: '表格与图表（12）', link: '/charts' },
+      { text: '常用复合组件（10）', link: '/composites' },
       { text: '企业与复合场景（28）', link: '/scenarios' },
       { text: '本地定制与二开指南', link: '/customization' },
       { text: '浏览器与手机端能力（34）', link: '/browser-capabilities' },

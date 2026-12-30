@@ -1,5 +1,7 @@
+import type { ModalBackdrop } from '@magic-scope/core';
 import type {
   ComponentPropsWithoutRef,
+  CSSProperties,
   ReactElement,
   MouseEvent as ReactMouseEvent,
   ReactNode,
@@ -12,6 +14,7 @@ import { composeEventHandlers, composeRefs, mergeAsChildProps } from '../../util
 
 export type DrawerSide = 'start' | 'end' | 'top' | 'bottom';
 export type DrawerSize = 'sm' | 'md' | 'lg';
+export type DrawerBackdrop = ModalBackdrop;
 export type DrawerTone =
   | 'primary'
   | 'accent'
@@ -83,6 +86,12 @@ export interface DrawerProps extends Omit<ComponentPropsWithoutRef<'dialog'>, 'o
   footer?: ReactNode;
   /** 点击遮罩是否关闭。默认 true。 */
   dismissable?: boolean;
+  /** 遮罩背景蒙层风格：blur（磨砂暗罩，默认）/ dim（纯暗罩）/ transparent（透明可点）/ none（无蒙层）。 */
+  backdrop?: DrawerBackdrop;
+  /** 遮罩高斯模糊半径（px，仅 backdrop="blur" 生效）。默认 8。 */
+  backdropBlur?: number;
+  /** 遮罩不透明度（0~1）。默认 1。 */
+  backdropOpacity?: number;
   /** 隐藏内建关闭按钮(自带关闭入口时)。默认 false。 */
   hideCloseButton?: boolean;
   /** 自定义关闭图标(覆盖默认 ✕ 图标)。 */
@@ -136,11 +145,15 @@ export const Drawer = forwardRef<HTMLDialogElement, DrawerProps>((props, ref) =>
     title,
     footer,
     dismissable = true,
+    backdrop = 'blur',
+    backdropBlur,
+    backdropOpacity,
     hideCloseButton = false,
     closeIcon,
     classNames,
     asChild = false,
     className,
+    style,
     children,
     onClick,
     onPointerDown,
@@ -307,6 +320,12 @@ export const Drawer = forwardRef<HTMLDialogElement, DrawerProps>((props, ref) =>
     panel = <div className={panelClassName}>{panelChildren}</div>;
   }
 
+  const drawerStyle: CSSProperties & Record<`--${string}`, string | number | undefined> = {
+    ...(backdropBlur != null ? { '--ms-backdrop-blur': `${backdropBlur}px` } : {}),
+    ...(backdropOpacity != null ? { '--ms-backdrop-opacity': backdropOpacity } : {}),
+    ...style,
+  };
+
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: 键盘关闭由原生 <dialog> 的 Esc(cancel)提供;onClick 仅检测点击遮罩
     <dialog
@@ -321,6 +340,8 @@ export const Drawer = forwardRef<HTMLDialogElement, DrawerProps>((props, ref) =>
       ]
         .filter(Boolean)
         .join(' ')}
+      style={Object.keys(drawerStyle).length > 0 ? drawerStyle : undefined}
+      data-ms-backdrop={backdrop}
       aria-labelledby={labelledBy}
       onCancel={composeEventHandlers(onCancel, handleCancel)}
       onPointerDown={composeEventHandlers(onPointerDown, handlePointerDown)}

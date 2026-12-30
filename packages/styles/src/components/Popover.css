@@ -2,11 +2,12 @@
  *    12 向定位 + offset 间距 + 可选箭头 + tone 槽位驱动配色。容器仅做定位与动画载体。 */
 
 .ms-popover {
-  /* 重置 popover UA 默认样式 */
+  /* 重置 popover UA 默认样式与焦点外框 */
   margin: 0;
   padding: 0;
   border: none;
   background: transparent;
+  outline: none;
   inline-size: max-content;
   /* 窄屏不溢出:留出两侧间距 + 安全区,再与 20rem 取小 */
   max-inline-size: min(
@@ -143,17 +144,16 @@
     var(--ms-shadow-floating);
 }
 
-/* focus-visible 发光环:浮层内部获得焦点时,panel 描出 tone 焦点环 */
+/* 仅键盘直接聚焦到浮层根容器时呈现柔和焦点环；点击内部按钮/菜单不给整张卡片套黑框 */
+.ms-popover:focus,
 .ms-popover:focus-visible {
   outline: none;
 }
-.ms-popover:focus-visible .ms-popover__panel,
-.ms-popover:focus-within .ms-popover__panel {
+.ms-popover:focus-visible .ms-popover__panel {
   box-shadow:
     inset 0 1px 0 var(--ms-specular),
     var(--ms-shadow-floating),
-    0 0 0 2px var(--ms-color-bg),
-    0 0 0 4px var(--ms-c);
+    0 0 0 2px color-mix(in oklch, var(--ms-color-focus-ring) 48%, transparent);
 }
 
 /* —— 指向箭头:旋转方块,贴在面板对应边的外缘,随 placement 翻面 —— */
@@ -232,12 +232,10 @@
 [data-ms-fx="off"] .ms-popover__panel {
   box-shadow: var(--ms-shadow-floating);
 }
-[data-ms-fx="off"] .ms-popover:focus-visible .ms-popover__panel,
-[data-ms-fx="off"] .ms-popover:focus-within .ms-popover__panel {
+[data-ms-fx="off"] .ms-popover:focus-visible .ms-popover__panel {
   box-shadow:
     var(--ms-shadow-floating),
-    0 0 0 2px var(--ms-color-bg),
-    0 0 0 4px var(--ms-c);
+    0 0 0 2px color-mix(in oklch, var(--ms-color-focus-ring) 48%, transparent);
 }
 
 /* —— 尊重 reduced-motion:去位移,仅留淡入 —— */

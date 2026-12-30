@@ -22,6 +22,9 @@
 | --- | --- | --- | --- |
 | `open` * | `boolean` | — | 是否打开(受控)。 |
 | `dismissable` | `boolean` | `true` | 点击遮罩是否关闭。默认 true。 |
+| `backdrop` | `"none" \| "transparent" \| "blur" \| "dim"` | `blur` | 遮罩背景蒙层风格：blur（磨砂暗罩，默认）/ dim（纯暗罩）/ transparent（透明可点）/ none（无蒙层）。 |
+| `backdropBlur` | `number` | — | 遮罩高斯模糊半径（px，仅 backdrop="blur" 生效）。默认 8。 |
+| `backdropOpacity` | `number` | — | 遮罩不透明度（0~1）。默认 1。 |
 | `size` | `"sm" \| "md" \| "lg" \| "full"` | `md` | 尺寸:sm / md(默认)/ lg / full(铺满视口)。 |
 | `placement` | `"center" \| "top"` | `center` | 位置:center(默认,垂直居中)/ top(贴顶,长表单更稳)。 |
 | `tone` | `"primary" \| "accent" \| "success" \| "warning" \| "danger" \| "info" \| "neutral"` | — | 语义色调:设置后根元素加 ms-tone-&#42;,focus 环 / 面板发光走 tone 槽位。 |

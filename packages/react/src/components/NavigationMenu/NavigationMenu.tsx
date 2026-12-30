@@ -1,3 +1,4 @@
+import { observeFloatingPosition, type Placement } from '@magic-scope/core';
 import type {
   ComponentPropsWithoutRef,
   CSSProperties,
@@ -207,6 +208,10 @@ interface NavMenuContextValue {
   onTriggerKeyDown: (event: ReactKeyboardEvent<HTMLElement>, value: string) => void;
   /** 该项是否带 panel(用于 aria-haspopup / id 关联)。 */
   hasPanel: (value: string) => boolean;
+  /** 获取锚点 DOM（优先当前打开项触发器，否则根 nav），供视口碰撞定位引擎使用。 */
+  getAnchor: (value?: string | null) => HTMLElement | null;
+  /** 面板间距（px）。 */
+  offset: number;
 }
 
 const NavMenuContext = createContext<NavMenuContextValue | null>(null);
@@ -538,6 +543,18 @@ const NavigationMenuBase = forwardRef<HTMLElement, NavigationMenuProps>(
       [getNodes, activeValue, commitActive, idBase],
     );
 
+    const getAnchor = useCallback(
+      (value?: string | null): HTMLElement | null => {
+        const key = value ?? activeValue;
+        if (key) {
+          const trig = triggerNodes.current.get(key);
+          if (trig) return trig;
+        }
+        return rootRef.current;
+      },
+      [activeValue],
+    );
+
     const ctx: NavMenuContextValue = useMemo(
       () => ({
         activeValue,
@@ -554,6 +571,8 @@ const NavigationMenuBase = forwardRef<HTMLElement, NavigationMenuProps>(
         registerNode,
         onTriggerKeyDown,
         hasPanel,
+        getAnchor,
+        offset,
       }),
       [
         activeValue,
@@ -570,6 +589,8 @@ const NavigationMenuBase = forwardRef<HTMLElement, NavigationMenuProps>(
         registerNode,
         onTriggerKeyDown,
         hasPanel,
+        getAnchor,
+        offset,
       ],
     );
 
@@ -1028,12 +1049,51 @@ export interface NavigationMenuContentProps extends ComponentPropsWithoutRef<'di
  *   内容被收集进 Viewport)。但为支持纯复合用法(无 Viewport),本组件也能就地渲染。
  * 此处实现的是「就地渲染」分支(viewport=false 或纯复合);数据驱动 viewport 模式走 ViewportPanel。
  */
+const SUPPORTS_POPOVER =
+  typeof HTMLElement !== 'undefined' &&
+  typeof HTMLElement.prototype.showPopover === 'function' &&
+  typeof CSS !== 'undefined' &&
+  typeof CSS.supports === 'function' &&
+  CSS.supports('selector(:popover-open)');
+
 const NavigationMenuContent = forwardRef<HTMLDivElement, NavigationMenuContentProps>(
   ({ value, className, children, ...props }, ref) => {
     const ctx = useNavMenuContext('NavigationMenu.Content');
     const isOpen = ctx.activeValue === value;
     const contentId = `${ctx.idBase}-content-${value}`;
     const triggerId = `${ctx.idBase}-trigger-${value}`;
+    const localRef = useRef<HTMLDivElement | null>(null);
+
+    useEffect(() => {
+      if (!isOpen) return;
+      const el = localRef.current;
+      const anchor = ctx.getAnchor(value);
+      if (!el || !anchor) return;
+      if (typeof el.showPopover === 'function') {
+        try {
+          el.showPopover();
+        } catch {
+          // 已经在 top-layer 或不支持时安全降级为 fixed 碰撞定位
+        }
+      }
+      const stop = observeFloatingPosition(anchor, el, {
+        placement: 'bottom-start',
+        offset: ctx.offset,
+        padding: 12,
+        flip: true,
+        shift: true,
+      });
+      return () => {
+        stop();
+        if (typeof el.hidePopover === 'function') {
+          try {
+            el.hidePopover();
+          } catch {
+            // noop
+          }
+        }
+      };
+    }, [isOpen, ctx, value]);
 
     if (!isOpen) {
       return null;
@@ -1043,9 +1103,11 @@ const NavigationMenuContent = forwardRef<HTMLDivElement, NavigationMenuContentPr
       // Esc 关闭统一由根级全局监听处理(单一路径,见根组件 effect),这里不再各自拦 Esc。
       // biome-ignore lint/a11y/useSemanticElements: 导航 panel 是 ARIA group(非 fieldset),role=group 正确
       <div
-        ref={ref}
+        ref={composeRefs(ref, localRef)}
         id={contentId}
         role="group"
+        popover={SUPPORTS_POPOVER ? 'manual' : undefined}
+        data-ms-floating=""
         data-state="open"
         aria-labelledby={triggerId}
         className={['ms-navmenu__content', ctx.classNames?.content, className]
@@ -1068,14 +1130,56 @@ export interface NavigationMenuViewportProps
   align?: NavigationMenuViewportAlign;
 }
 
-/** NavigationMenu.Viewport —— 共享浮层容器,尺寸 / 位置随 active panel 用 CSS 过渡。 */
+/** NavigationMenu.Viewport —— 共享浮层容器，使用原生 top-layer + 视口防溢出碰撞引擎，永不被父容器裁剪或撑出屏外。 */
 const NavigationMenuViewport = forwardRef<HTMLDivElement, NavigationMenuViewportProps>(
   ({ align = 'start', className, children, ...props }, ref) => {
     const ctx = useNavMenuContext('NavigationMenu.Viewport');
     const isOpen = ctx.activeValue !== null;
+    const viewportRef = useRef<HTMLDivElement | null>(null);
+    const innerRef = useRef<HTMLDivElement | null>(null);
+
+    useEffect(() => {
+      const el = viewportRef.current;
+      if (!el) return;
+      if (!isOpen) {
+        if (typeof el.hidePopover === 'function') {
+          try {
+            el.hidePopover();
+          } catch {
+            // noop
+          }
+        }
+        return;
+      }
+      if (typeof el.showPopover === 'function') {
+        try {
+          el.showPopover();
+        } catch {
+          // 已经在 top-layer 或不支持时安全降级为 fixed 碰撞定位
+        }
+      }
+      const anchor = ctx.getAnchor(ctx.activeValue);
+      if (!anchor) return;
+      const placement: Placement =
+        align === 'end' ? 'bottom-end' : align === 'center' ? 'bottom' : 'bottom-start';
+      const stop = observeFloatingPosition(anchor, el, {
+        placement,
+        offset: ctx.offset,
+        padding: 12,
+        flip: true,
+        shift: true,
+        scrollContainer: innerRef.current,
+      });
+      return () => {
+        stop();
+      };
+    }, [isOpen, align, ctx]);
+
     return (
       <div
-        ref={ref}
+        ref={composeRefs(ref, viewportRef)}
+        popover={SUPPORTS_POPOVER ? 'manual' : undefined}
+        data-ms-floating=""
         data-state={isOpen ? 'open' : 'closed'}
         data-align={align}
         // 关闭时隐藏(不参与可达性遍历);打开时可见。
@@ -1097,7 +1201,9 @@ const NavigationMenuViewport = forwardRef<HTMLDivElement, NavigationMenuViewport
         }}
         {...props}
       >
-        <div className="ms-navmenu__viewport-inner">{children}</div>
+        <div ref={innerRef} className="ms-navmenu__viewport-inner">
+          {children}
+        </div>
       </div>
     );
   },

@@ -13,6 +13,8 @@ interface PresetSeed {
   primary: string;
   neutral: string;
   accent: string;
+  info?: string;
+  danger?: string;
 }
 
 function pair(seed: PresetSeed): { dark: ThemeContract; light: ThemeContract } {
@@ -28,6 +30,8 @@ const ember = pair({
   primary: palette.ember[500], // 暖品红
   neutral: '#2A1A22', // 暖调深中性
   accent: palette.sun[500], // 落日橙点缀
+  info: '#0EA5E9',
+  danger: '#DC2626',
 });
 const verdant = pair({
   name: 'verdant',
@@ -35,6 +39,8 @@ const verdant = pair({
   primary: palette.moss[500], // 森绿
   neutral: '#17241D', // 绿调深中性
   accent: palette.frost[500], // 霜青点缀
+  info: '#3B82F6',
+  danger: '#EF4444',
 });
 const solar = pair({
   name: 'solar',
@@ -42,13 +48,17 @@ const solar = pair({
   primary: palette.sun[500], // 琥珀橙
   neutral: '#241E16', // 暖调深中性
   accent: palette.ember[500], // 品红点缀
+  info: '#0EA5E9',
+  danger: '#DC2626',
 });
 const mono = pair({
   name: 'mono',
   label: '墨白',
   primary: '#71717A', // 中性 zinc,无彩
   neutral: '#18181B',
-  accent: '#71717A',
+  accent: '#6366F1', // 靛蓝辅色，确保 accent/info/primary 可区分
+  info: '#0EA5E9',
+  danger: '#EF4444',
 });
 const cyber = pair({
   name: 'cyber',
@@ -56,13 +66,17 @@ const cyber = pair({
   primary: '#06B6D4', // 电光青
   neutral: '#0F172A',
   accent: '#EC4899', // 霓虹洋红
+  info: '#3B82F6',
+  danger: '#EF4444',
 });
 const sakura = pair({
   name: 'sakura',
   label: '樱绯',
   primary: '#F43F5E', // 樱桃玫瑰红
   neutral: '#271920',
-  accent: '#FB923C', // 暖橘点缀
+  accent: '#A855F7', // 丁香紫点缀（与 warning 琥珀和 danger 猩红完全区分）
+  info: '#0EA5E9', // 信息天蓝
+  danger: '#DC2626', // 警示猩红
 });
 const ocean = pair({
   name: 'ocean',
@@ -70,6 +84,8 @@ const ocean = pair({
   primary: '#2563EB', // 钴蓝深海
   neutral: '#0F1B2D',
   accent: '#14B8A6', // 青碧点缀
+  info: '#0EA5E9',
+  danger: '#EF4444',
 });
 const forest = pair({
   name: 'forest',
@@ -77,6 +93,8 @@ const forest = pair({
   primary: '#15803D', // 松针深绿
   neutral: '#142219',
   accent: '#CA8A04', // 苔金点缀
+  info: '#0EA5E9',
+  danger: '#DC2626',
 });
 const royal = pair({
   name: 'royal',
@@ -84,6 +102,8 @@ const royal = pair({
   primary: '#4338CA', // 皇室靛蓝
   neutral: '#17162B',
   accent: '#D97706', // 鎏金点缀
+  info: '#0EA5E9',
+  danger: '#DC2626',
 });
 const sunset = pair({
   name: 'sunset',
@@ -91,6 +111,8 @@ const sunset = pair({
   primary: '#EA580C', // 熔岩落日橙
   neutral: '#261813',
   accent: '#C026D3', // 晚霞紫点缀
+  info: '#0EA5E9',
+  danger: '#DC2626',
 });
 const lavender = pair({
   name: 'lavender',
@@ -98,13 +120,17 @@ const lavender = pair({
   primary: '#6366F1', // 柔薰衣草蓝紫
   neutral: '#1B1B2F',
   accent: '#2DD4BF', // 薄荷青点缀
+  info: '#0EA5E9',
+  danger: '#EF4444',
 });
 const coffee = pair({
   name: 'coffee',
   label: '醇咖',
   primary: '#92400E', // 意式烘焙咖
   neutral: '#221A15',
-  accent: '#C2410C', // 陶土暖棕
+  accent: '#0D9488', // 翡翠绿点缀
+  info: '#0EA5E9',
+  danger: '#DC2626',
 });
 
 export const emberDark = ember.dark;

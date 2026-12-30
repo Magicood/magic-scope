@@ -1,5 +1,7 @@
+import type { ModalBackdrop } from '@magic-scope/core';
 import type {
   ComponentPropsWithoutRef,
+  CSSProperties,
   ReactElement,
   MouseEvent as ReactMouseEvent,
   ReactNode,
@@ -31,6 +33,7 @@ export type DialogTone =
   | 'neutral';
 export type DialogSize = 'sm' | 'md' | 'lg' | 'full';
 export type DialogPlacement = 'center' | 'top';
+export type DialogBackdrop = ModalBackdrop;
 
 /** 由子部件共享的上下文:提供 title / description 的稳定 id,供子部件挂 id、根 <dialog> 关联 aria-*。 */
 interface DialogContextValue {
@@ -102,6 +105,12 @@ export interface DialogProps
   onInteractOutside?: (event: ReactMouseEvent<HTMLDialogElement>) => void;
   /** 点击遮罩是否关闭。默认 true。 */
   dismissable?: boolean;
+  /** 遮罩背景蒙层风格：blur（磨砂暗罩，默认）/ dim（纯暗罩）/ transparent（透明可点）/ none（无蒙层）。 */
+  backdrop?: DialogBackdrop;
+  /** 遮罩高斯模糊半径（px，仅 backdrop="blur" 生效）。默认 8。 */
+  backdropBlur?: number;
+  /** 遮罩不透明度（0~1）。默认 1。 */
+  backdropOpacity?: number;
   /** 尺寸:sm / md(默认)/ lg / full(铺满视口)。 */
   size?: DialogSize;
   /** 位置:center(默认,垂直居中)/ top(贴顶,长表单更稳)。 */
@@ -163,6 +172,9 @@ const DialogRoot = forwardRef<HTMLDialogElement, DialogProps>(
       onPointerDownOutside,
       onInteractOutside,
       dismissable = true,
+      backdrop = 'blur',
+      backdropBlur,
+      backdropOpacity,
       size = 'md',
       placement = 'center',
       tone,
@@ -173,6 +185,7 @@ const DialogRoot = forwardRef<HTMLDialogElement, DialogProps>(
       asChild = false,
       renderPanel,
       className,
+      style,
       children,
       onClick,
       ...props
@@ -344,12 +357,20 @@ const DialogRoot = forwardRef<HTMLDialogElement, DialogProps>(
       );
     }
 
+    const dialogStyle: CSSProperties & Record<`--${string}`, string | number | undefined> = {
+      ...(backdropBlur != null ? { '--ms-backdrop-blur': `${backdropBlur}px` } : {}),
+      ...(backdropOpacity != null ? { '--ms-backdrop-opacity': backdropOpacity } : {}),
+      ...style,
+    };
+
     return (
       <DialogContext.Provider value={ctx}>
         {/* biome-ignore lint/a11y/useKeyWithClickEvents: 键盘关闭由原生 <dialog> 的 Esc(onCancel)提供;onClick 仅检测点击遮罩 */}
         <dialog
           ref={setRef}
           className={dialogClassName}
+          style={Object.keys(dialogStyle).length > 0 ? dialogStyle : undefined}
+          data-ms-backdrop={backdrop}
           aria-labelledby={hasTitle ? titleId : undefined}
           aria-describedby={hasDescription ? descriptionId : undefined}
           onClose={handleClose}

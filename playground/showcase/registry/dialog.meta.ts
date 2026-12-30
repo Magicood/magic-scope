@@ -45,6 +45,18 @@ export const meta: ComponentMeta = {
         { value: 'neutral', label: 'neutral 中性' },
       ],
     },
+    {
+      type: 'select',
+      prop: 'backdrop',
+      label: '背景蒙层 backdrop',
+      default: 'blur',
+      options: [
+        { value: 'blur', label: 'blur 磨砂暗罩' },
+        { value: 'dim', label: 'dim 纯暗遮罩' },
+        { value: 'transparent', label: 'transparent 透明遮罩' },
+        { value: 'none', label: 'none 无蒙层' },
+      ],
+    },
     { type: 'boolean', prop: 'dismissable', label: '点遮罩关闭 dismissable', default: true },
     {
       type: 'boolean',

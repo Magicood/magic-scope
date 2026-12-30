@@ -1,10 +1,12 @@
-import type { ReactNode } from 'react';
+import type { ModalBackdrop } from '@magic-scope/core';
+import type { CSSProperties, ReactNode } from 'react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { translate } from '../../i18n';
 
 /** 语义色调:面板挂 ms-tone-*,确认按钮(solid)与强调条/发光经全库 tone resolver 派生,零硬编码配色。 */
 export type AlertDialogTone = 'default' | 'danger' | 'warning' | 'success' | 'info';
+export type AlertDialogBackdrop = ModalBackdrop;
 
 /** prompt 输入类型(平移到原生 <input> type)。 */
 export type PromptInputType = 'text' | 'password' | 'number';
@@ -32,6 +34,14 @@ export interface ConfirmOptions {
   onCancel?: () => void;
   /** 受控 loading:为 true 时确认按钮 loading + 禁用(异步 onConfirm 期间内部也会自动置位)。 */
   confirmLoading?: boolean;
+  /** 遮罩背景蒙层风格：blur（磨砂暗罩，默认）/ dim（纯暗罩）/ transparent（透明可点）/ none（无蒙层）。 */
+  backdrop?: AlertDialogBackdrop;
+  /** 遮罩高斯模糊半径（px，仅 backdrop="blur" 生效）。默认 8。 */
+  backdropBlur?: number;
+  /** 遮罩不透明度（0~1）。默认 1。 */
+  backdropOpacity?: number;
+  /** 点击遮罩是否关闭。默认 true。 */
+  dismissable?: boolean;
   /**
    * 按 Esc 关闭前触发;可拦截(危险操作禁 Esc 关闭)。
    * @param event 触发关闭的原生事件(Esc),在其上调用 preventDefault 可拦截默认关闭。
@@ -57,6 +67,14 @@ export interface AlertOptions {
   onConfirm?: () => void | Promise<void>;
   /** 受控 loading。 */
   confirmLoading?: boolean;
+  /** 遮罩背景蒙层风格：blur / dim / transparent / none。默认 blur。 */
+  backdrop?: AlertDialogBackdrop;
+  /** 遮罩高斯模糊半径（px）。默认 8。 */
+  backdropBlur?: number;
+  /** 遮罩不透明度（0~1）。默认 1。 */
+  backdropOpacity?: number;
+  /** 点击遮罩是否关闭。默认 true。 */
+  dismissable?: boolean;
   /**
    * 按 Esc 关闭前触发,可拦截。
    * @param event 触发关闭的原生事件(Esc),在其上调用 preventDefault 可拦截默认关闭。
@@ -105,6 +123,14 @@ export interface PromptOptions {
   onCancel?: () => void;
   /** 受控 loading。 */
   confirmLoading?: boolean;
+  /** 遮罩背景蒙层风格：blur / dim / transparent / none。默认 blur。 */
+  backdrop?: AlertDialogBackdrop;
+  /** 遮罩高斯模糊半径（px）。默认 8。 */
+  backdropBlur?: number;
+  /** 遮罩不透明度（0~1）。默认 1。 */
+  backdropOpacity?: number;
+  /** 点击遮罩是否关闭。默认 true。 */
+  dismissable?: boolean;
   /**
    * 按 Esc 关闭前触发,可拦截。
    * @param event 触发关闭的原生事件(Esc),在其上调用 preventDefault 可拦截默认关闭。
@@ -133,6 +159,10 @@ interface DialogRequest {
   inputType: PromptInputType;
   validate: ((value: string) => string | undefined) | undefined;
   confirmLoading: boolean;
+  backdrop: AlertDialogBackdrop;
+  backdropBlur: number | undefined;
+  backdropOpacity: number | undefined;
+  dismissable: boolean;
   onValueChange: ((value: string) => void) | undefined;
   onConfirm: ((value: string) => void | Promise<void>) | undefined;
   onCancel: (() => void) | undefined;
@@ -193,6 +223,10 @@ export function confirm(message: ReactNode, options: ConfirmOptions = {}): Promi
       inputType: 'text',
       validate: undefined,
       confirmLoading: options.confirmLoading ?? false,
+      backdrop: options.backdrop ?? 'blur',
+      backdropBlur: options.backdropBlur,
+      backdropOpacity: options.backdropOpacity,
+      dismissable: options.dismissable ?? true,
       onValueChange: undefined,
       onConfirm: options.onConfirm,
       onCancel: options.onCancel,
@@ -222,6 +256,10 @@ export function alert(message: ReactNode, options: AlertOptions = {}): Promise<v
       inputType: 'text',
       validate: undefined,
       confirmLoading: options.confirmLoading ?? false,
+      backdrop: options.backdrop ?? 'blur',
+      backdropBlur: options.backdropBlur,
+      backdropOpacity: options.backdropOpacity,
+      dismissable: options.dismissable ?? true,
       onValueChange: undefined,
       onConfirm: options.onConfirm,
       onCancel: undefined,
@@ -252,6 +290,10 @@ export function prompt(message: ReactNode, options: PromptOptions = {}): Promise
       inputType: options.inputType ?? 'text',
       validate: options.validate,
       confirmLoading: options.confirmLoading ?? false,
+      backdrop: options.backdrop ?? 'blur',
+      backdropBlur: options.backdropBlur,
+      backdropOpacity: options.backdropOpacity,
+      dismissable: options.dismissable ?? true,
       onValueChange: options.onValueChange,
       onConfirm: options.onConfirm,
       onCancel: options.onCancel,
@@ -366,12 +408,18 @@ export function AlertDialogHost() {
   };
 
   const toneClass = active ? TONE_CLASS[active.variant] : '';
+  const dialogStyle: CSSProperties & Record<`--${string}`, string | number | undefined> = {
+    ...(active?.backdropBlur != null ? { '--ms-backdrop-blur': `${active.backdropBlur}px` } : {}),
+    ...(active?.backdropOpacity != null ? { '--ms-backdrop-opacity': active.backdropOpacity } : {}),
+  };
 
   return createPortal(
     // biome-ignore lint/a11y/useKeyWithClickEvents: 键盘关闭由原生 <dialog> 的 Esc(onCancel)提供;onClick 仅检测点击遮罩
     <dialog
       ref={dialogRef}
       className="ms-alert-dialog"
+      data-ms-backdrop={active?.backdrop ?? 'blur'}
+      style={Object.keys(dialogStyle).length > 0 ? dialogStyle : undefined}
       onCancel={(event) => {
         // Esc 关闭:先给用户回调拦截机会(preventDefault 则不关)
         if (active?.onEscapeKeyDown) {
@@ -392,7 +440,7 @@ export function AlertDialogHost() {
           active.onPointerDownOutside(event.nativeEvent);
           if (event.nativeEvent.defaultPrevented) return;
         }
-        if (loading) return;
+        if (loading || active?.dismissable === false) return;
         settle(false);
       }}
     >

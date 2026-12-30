@@ -1,4 +1,4 @@
-import type { DrawerSide, DrawerSize, DrawerTone } from '@magic-scope/react';
+import type { DrawerBackdrop, DrawerSide, DrawerSize, DrawerTone } from '@magic-scope/react';
 import { Button, Drawer } from '@magic-scope/react';
 import { type ComponentType, useState } from 'react';
 import { buildDemos } from '../../core/collectDemos';
@@ -17,6 +17,7 @@ function Playground({ values }: { values: ControlValues }) {
         side={side}
         size={values.size as DrawerSize}
         tone={values.tone as DrawerTone}
+        backdrop={(values.backdrop as DrawerBackdrop) ?? 'blur'}
         title={(values.title as string) || undefined}
         dismissable={values.dismissable as boolean}
       >

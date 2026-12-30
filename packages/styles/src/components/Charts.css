@@ -1,0 +1,192 @@
+/* —— @magic-scope 纯自研极光图表引擎样式 —— */
+.ms-chart {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: 1rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-lg);
+  background: var(--ms-color-surface);
+  color: var(--ms-color-fg);
+  font-family: var(--ms-font-sans);
+  box-sizing: border-box;
+}
+
+.ms-chart__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+}
+
+.ms-chart__titles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  min-inline-size: 0;
+}
+
+.ms-chart__title {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--ms-color-fg);
+}
+
+.ms-chart__subtitle {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--ms-color-fg-muted);
+}
+
+.ms-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.ms-chart__legend-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.52rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-full);
+  background: var(--ms-color-surface-sunken);
+  color: var(--ms-color-fg);
+  font: inherit;
+  font-size: 0.74rem;
+  cursor: pointer;
+  transition:
+    opacity var(--ms-dur-fast) var(--ms-ease-standard),
+    border-color var(--ms-dur-fast) var(--ms-ease-standard);
+}
+
+.ms-chart__legend-btn[data-hidden="true"] {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+
+.ms-chart__dot {
+  inline-size: 0.52rem;
+  block-size: 0.52rem;
+  border-radius: 999px;
+  flex: 0 0 auto;
+}
+
+.ms-chart__export {
+  padding: 0.22rem 0.55rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-sm);
+  background: transparent;
+  color: var(--ms-color-fg-muted);
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .ms-chart__export:hover {
+    border-color: var(--ms-color-primary);
+    color: var(--ms-color-primary);
+  }
+}
+
+.ms-chart__stage {
+  position: relative;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.ms-chart__svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  overflow: visible;
+  user-select: none;
+}
+
+.ms-chart__grid {
+  stroke: var(--ms-color-border);
+  stroke-dasharray: 3 3;
+}
+
+.ms-chart__tick {
+  fill: var(--ms-color-fg-muted);
+  font-size: 11px;
+  font-family: var(--ms-font-mono);
+}
+
+.ms-chart__crosshair {
+  stroke: var(--ms-color-fg-muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  pointer-events: none;
+}
+
+.ms-chart__slice {
+  cursor: pointer;
+  transition:
+    transform var(--ms-dur-fast) var(--ms-ease-standard),
+    opacity var(--ms-dur-fast) var(--ms-ease-standard);
+}
+
+.ms-chart__bar {
+  cursor: pointer;
+  transition: opacity var(--ms-dur-fast) var(--ms-ease-standard);
+}
+
+.ms-chart__tooltip {
+  position: absolute;
+  z-index: 20;
+  pointer-events: none;
+  min-inline-size: 8.5rem;
+  max-inline-size: 15rem;
+  padding: 0.5rem 0.68rem;
+  border: 1px solid var(--ms-color-border-strong);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-glass-surface);
+  backdrop-filter: var(--ms-glass-blur);
+  color: var(--ms-color-fg);
+  font-size: 0.76rem;
+  line-height: 1.45;
+  box-shadow: var(--ms-shadow-floating);
+}
+
+.ms-chart__tooltip-title {
+  font-weight: 600;
+  margin-block-end: 0.28rem;
+  padding-block-end: 0.22rem;
+  border-block-end: 1px solid var(--ms-color-border);
+}
+
+.ms-chart__tooltip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.ms-chart__tooltip-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--ms-color-fg-muted);
+}
+
+.ms-chart__tooltip-val {
+  font-family: var(--ms-font-mono);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ms-sparkline {
+  display: inline-block;
+  vertical-align: middle;
+  overflow: visible;
+}

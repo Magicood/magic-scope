@@ -7676,5 +7676,10 @@
   "全部自研图标列表": "Todos los iconos",
   "未找到匹配的图标，试试「支付宝」「微信」「银联」「钱包」「K线」或「安全」。": "Sin coincidencias. Prueba \"wallet\", \"alipay\" o \"wechat\".",
   "自研几何图标库 (@magic-scope/icons · 152 枚)": "Iconos propios (@magic-scope/icons · 152)",
-  "24×24 光学网格纯自研图标（含 24 枚金融与支付），支持空心 / 双色 / 实心三态直出": "152 iconos propios 24×24 (24 finanzas/pagos) en outline, duotone y solid"
+  "24×24 光学网格纯自研图标（含 24 枚金融与支付），支持空心 / 双色 / 实心三态直出": "152 iconos propios 24×24 (24 finanzas/pagos) en outline, duotone y solid",
+  "◈ 表格与图表": "◈ Tablas y gráficos",
+  "❖ 常用复合组件": "❖ Widgets compuestos",
+  "表格与图表": "Gráficos",
+  "复合组件": "Compuestos",
+  "muted · 柔和灰": "muted · Gris suave"
 }

@@ -3,9 +3,13 @@
  *    与 Tooltip 区别:承载可交互富内容(pointer-events:auto),非 dialog、不抢焦。—— */
 
 .ms-hover-card {
-  /* popover 元素默认 fixed + margin:auto 居中,清零以交给 anchor 定位 */
+  /* 彻底重置原生 [popover] UA 默认样式（清掉浏览器自带实心黑边、白底与 0.25em 内边距） */
   position: absolute;
   margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  outline: none;
   inset: auto;
   z-index: 1;
   overflow: visible;
@@ -45,8 +49,17 @@
   font-family: var(--ms-font-sans);
   font-size: 0.875rem;
   line-height: 1.5;
-  /* 内容边界:超长内容 / 无空格长串换行,不撑破卡片 */
+  /* 内容边界:超长内容 / 无空格长串换行,不撑破卡片；超高时内部可滚防溢出视口 */
   overflow-wrap: anywhere;
+  max-block-size: calc(
+    var(--ms-viewport-h) -
+    2 *
+    var(--ms-space-4) -
+    var(--ms-safe-top) -
+    var(--ms-safe-bottom)
+  );
+  overflow: auto;
+  overscroll-behavior: contain;
 
   /* 静息不发光:仅保留柔和中性投影,优雅克制 */
   box-shadow: 0 12px 32px -18px rgb(0 0 0 / 0.3);

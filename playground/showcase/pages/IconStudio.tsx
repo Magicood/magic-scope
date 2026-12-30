@@ -109,14 +109,15 @@ const VARIANT_META: ReadonlyArray<{
   { value: 'solid', shortLabel: '实心 solid', optionLabel: 'solid · 实心填充' },
 ];
 
-const TONE_OPTIONS = [
-  { value: 'inherit', label: 'inherit · 跟随文字' },
-  { value: 'primary', label: 'primary · 品牌主色' },
-  { value: 'accent', label: 'accent · 强调辅色' },
-  { value: 'success', label: 'success · 成功绿' },
-  { value: 'warning', label: 'warning · 警示琥珀' },
-  { value: 'danger', label: 'danger · 危险红' },
-  { value: 'info', label: 'info · 信息蓝' },
+const TONE_OPTIONS: ReadonlyArray<{ value: IconTone; label: string; swatch: string }> = [
+  { value: 'inherit', label: 'inherit · 跟随文字', swatch: 'var(--ms-color-fg)' },
+  { value: 'primary', label: 'primary · 品牌主色', swatch: 'var(--ms-color-primary)' },
+  { value: 'accent', label: 'accent · 强调辅色', swatch: 'var(--ms-color-accent)' },
+  { value: 'success', label: 'success · 成功绿', swatch: 'var(--ms-color-success)' },
+  { value: 'warning', label: 'warning · 警示琥珀', swatch: 'var(--ms-color-warning)' },
+  { value: 'danger', label: 'danger · 危险红', swatch: 'var(--ms-color-danger)' },
+  { value: 'info', label: 'info · 信息蓝', swatch: 'var(--ms-color-info)' },
+  { value: 'muted', label: 'muted · 柔和灰', swatch: 'var(--ms-color-fg-muted)' },
 ];
 
 /** `@magic-scope/icons` 纯自研多框架极光几何图标库画廊与在线定制台。 */
@@ -334,7 +335,23 @@ registerIcons([
               size="sm"
               aria-label={tr('图标色调')}
               value={tone}
-              options={TONE_OPTIONS.map((o) => ({ value: o.value, label: tr(o.label) }))}
+              options={TONE_OPTIONS.map((o) => ({
+                value: o.value,
+                label: tr(o.label),
+                icon: (
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      display: 'inline-block',
+                      inlineSize: 10,
+                      blockSize: 10,
+                      borderRadius: '999px',
+                      backgroundColor: o.swatch,
+                      border: '1px solid var(--ms-color-border-strong)',
+                    }}
+                  />
+                ),
+              }))}
               onChange={(v) => setTone(String(v) as IconTone)}
             />
           </div>

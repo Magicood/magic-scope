@@ -3,6 +3,7 @@
   margin: auto;
   padding: 0;
   border: none;
+  outline: none;
   background: transparent;
   inline-size: 100%;
   max-inline-size: min(92vw, 26rem);
@@ -29,7 +30,7 @@
 
 .ms-alert-dialog::backdrop {
   background: var(--ms-color-overlay, rgb(5 5 9 / 0.72));
-  backdrop-filter: blur(8px) saturate(140%);
+  backdrop-filter: blur(var(--ms-backdrop-blur, 8px)) saturate(140%);
   opacity: 0;
   transition:
     opacity var(--ms-dur-base) var(--ms-ease-standard),
@@ -37,7 +38,19 @@
     display var(--ms-dur-base) allow-discrete;
 }
 .ms-alert-dialog[open]::backdrop {
-  opacity: 1;
+  opacity: var(--ms-backdrop-opacity, 1);
+}
+.ms-alert-dialog[data-ms-backdrop="dim"]::backdrop {
+  backdrop-filter: none;
+}
+.ms-alert-dialog[data-ms-backdrop="transparent"]::backdrop,
+.ms-alert-dialog[data-ms-backdrop="none"]::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+}
+.ms-alert-dialog:focus,
+.ms-alert-dialog:focus-visible {
+  outline: none;
 }
 @starting-style {
   .ms-alert-dialog[open]::backdrop {

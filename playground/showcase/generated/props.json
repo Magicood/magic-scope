@@ -22841,6 +22841,30 @@
       "native": false
     },
     {
+      "name": "backdrop",
+      "type": "\"none\" | \"transparent\" | \"blur\" | \"dim\"",
+      "default": "blur",
+      "description": "遮罩背景蒙层风格：blur（磨砂暗罩，默认）/ dim（纯暗罩）/ transparent（透明可点）/ none（无蒙层）。",
+      "required": false,
+      "native": false
+    },
+    {
+      "name": "backdropBlur",
+      "type": "number",
+      "default": "—",
+      "description": "遮罩高斯模糊半径（px，仅 backdrop=\"blur\" 生效）。默认 8。",
+      "required": false,
+      "native": false
+    },
+    {
+      "name": "backdropOpacity",
+      "type": "number",
+      "default": "—",
+      "description": "遮罩不透明度（0~1）。默认 1。",
+      "required": false,
+      "native": false
+    },
+    {
       "name": "size",
       "type": "\"sm\" | \"md\" | \"lg\" | \"full\"",
       "default": "md",
@@ -23889,6 +23913,30 @@
       "type": "boolean",
       "default": "—",
       "description": "点击遮罩是否关闭。默认 true。",
+      "required": false,
+      "native": false
+    },
+    {
+      "name": "backdrop",
+      "type": "\"none\" | \"transparent\" | \"blur\" | \"dim\"",
+      "default": "—",
+      "description": "遮罩背景蒙层风格：blur（磨砂暗罩，默认）/ dim（纯暗罩）/ transparent（透明可点）/ none（无蒙层）。",
+      "required": false,
+      "native": false
+    },
+    {
+      "name": "backdropBlur",
+      "type": "number",
+      "default": "—",
+      "description": "遮罩高斯模糊半径（px，仅 backdrop=\"blur\" 生效）。默认 8。",
+      "required": false,
+      "native": false
+    },
+    {
+      "name": "backdropOpacity",
+      "type": "number",
+      "default": "—",
+      "description": "遮罩不透明度（0~1）。默认 1。",
       "required": false,
       "native": false
     },
@@ -67399,6 +67447,34 @@
       "required": false
     },
     {
+      "name": "backdrop",
+      "type": "AlertDialogBackdrop",
+      "default": "—",
+      "description": "遮罩背景蒙层风格：blur（磨砂暗罩，默认）/ dim（纯暗罩）/ transparent（透明可点）/ none（无蒙层）。",
+      "required": false
+    },
+    {
+      "name": "backdropBlur",
+      "type": "number",
+      "default": "—",
+      "description": "遮罩高斯模糊半径（px，仅 backdrop=\"blur\" 生效）。默认 8。",
+      "required": false
+    },
+    {
+      "name": "backdropOpacity",
+      "type": "number",
+      "default": "—",
+      "description": "遮罩不透明度（0~1）。默认 1。",
+      "required": false
+    },
+    {
+      "name": "dismissable",
+      "type": "boolean",
+      "default": "—",
+      "description": "点击遮罩是否关闭。默认 true。",
+      "required": false
+    },
+    {
       "name": "onEscapeKeyDown",
       "type": "(event: Event) => void",
       "default": "—",
@@ -67466,6 +67542,34 @@
       "type": "boolean",
       "default": "—",
       "description": "受控 loading。",
+      "required": false
+    },
+    {
+      "name": "backdrop",
+      "type": "AlertDialogBackdrop",
+      "default": "—",
+      "description": "遮罩背景蒙层风格：blur / dim / transparent / none。默认 blur。",
+      "required": false
+    },
+    {
+      "name": "backdropBlur",
+      "type": "number",
+      "default": "—",
+      "description": "遮罩高斯模糊半径（px）。默认 8。",
+      "required": false
+    },
+    {
+      "name": "backdropOpacity",
+      "type": "number",
+      "default": "—",
+      "description": "遮罩不透明度（0~1）。默认 1。",
+      "required": false
+    },
+    {
+      "name": "dismissable",
+      "type": "boolean",
+      "default": "—",
+      "description": "点击遮罩是否关闭。默认 true。",
       "required": false
     },
     {
@@ -67597,6 +67701,34 @@
       "type": "boolean",
       "default": "—",
       "description": "受控 loading。",
+      "required": false
+    },
+    {
+      "name": "backdrop",
+      "type": "AlertDialogBackdrop",
+      "default": "—",
+      "description": "遮罩背景蒙层风格：blur / dim / transparent / none。默认 blur。",
+      "required": false
+    },
+    {
+      "name": "backdropBlur",
+      "type": "number",
+      "default": "—",
+      "description": "遮罩高斯模糊半径（px）。默认 8。",
+      "required": false
+    },
+    {
+      "name": "backdropOpacity",
+      "type": "number",
+      "default": "—",
+      "description": "遮罩不透明度（0~1）。默认 1。",
+      "required": false
+    },
+    {
+      "name": "dismissable",
+      "type": "boolean",
+      "default": "—",
+      "description": "点击遮罩是否关闭。默认 true。",
       "required": false
     },
     {

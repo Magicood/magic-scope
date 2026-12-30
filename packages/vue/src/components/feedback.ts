@@ -443,6 +443,12 @@ export const Dialog = defineComponent({
     placement: { type: String as PropType<'center' | 'top'>, default: 'center' },
     closable: { type: Boolean, default: true },
     closeOnBackdrop: { type: Boolean, default: true },
+    backdrop: {
+      type: String as PropType<'blur' | 'dim' | 'transparent' | 'none'>,
+      default: 'blur',
+    },
+    backdropBlur: { type: Number, default: undefined },
+    backdropOpacity: { type: Number, default: undefined },
   },
   emits: ['update:open', 'close'],
   setup(props, { slots, emit, attrs }) {
@@ -476,6 +482,18 @@ export const Dialog = defineComponent({
         {
           ...attrs,
           ref: dialogRef,
+          'data-ms-backdrop': props.backdrop,
+          style: [
+            attrs.style,
+            {
+              ...(props.backdropBlur != null
+                ? { '--ms-backdrop-blur': `${props.backdropBlur}px` }
+                : {}),
+              ...(props.backdropOpacity != null
+                ? { '--ms-backdrop-opacity': String(props.backdropOpacity) }
+                : {}),
+            },
+          ],
           'aria-labelledby': props.title ? titleId : undefined,
           'aria-describedby': props.description ? descId : undefined,
           class: [
@@ -538,6 +556,12 @@ export const Drawer = defineComponent({
     size: { type: String as PropType<'sm' | 'md' | 'lg'>, default: 'md' },
     closable: { type: Boolean, default: true },
     closeOnBackdrop: { type: Boolean, default: true },
+    backdrop: {
+      type: String as PropType<'blur' | 'dim' | 'transparent' | 'none'>,
+      default: 'blur',
+    },
+    backdropBlur: { type: Number, default: undefined },
+    backdropOpacity: { type: Number, default: undefined },
   },
   emits: ['update:open', 'close'],
   setup(props, { slots, emit, attrs }) {
@@ -570,6 +594,18 @@ export const Drawer = defineComponent({
         {
           ...attrs,
           ref: dialogRef,
+          'data-ms-backdrop': props.backdrop,
+          style: [
+            attrs.style,
+            {
+              ...(props.backdropBlur != null
+                ? { '--ms-backdrop-blur': `${props.backdropBlur}px` }
+                : {}),
+              ...(props.backdropOpacity != null
+                ? { '--ms-backdrop-opacity': String(props.backdropOpacity) }
+                : {}),
+            },
+          ],
           'aria-labelledby': props.title ? titleId : undefined,
           class: [
             cx('ms-drawer', `ms-drawer--${props.placement}`, `ms-drawer--${props.size}`),

@@ -2,7 +2,7 @@
 
 100% 纯自研、可发布到 npm 的**多框架极光 UI 组件库**（React 18/19 · Vue 3 · Web Components **148/148 全量对齐**），覆盖 **94 个基础组件**、**28 大企业重度与复合场景引擎**、**34 项全端/手机浏览器前沿 Web API（26 组件）** 与 **28 套 OKLCH 极光预设 + 4 层本地化白标定制体系**。
 
-专题指南：[快速上手](/getting-started) · [自研图标库 (152)](/icons) · [企业与复合场景 (28)](/scenarios) · [本地定制与二开](/customization) · [浏览器与手机端能力 (34)](/browser-capabilities) · [主题与物理动效](/theming-motion) · [国际化 9 语种与 RTL](/i18n) · [多端与移动端适配](/responsive) · [交互展示站](https://magicood.github.io/magic-scope/)。
+专题指南：[快速上手](/getting-started) · [自研图标库 (152)](/icons) · [表格与图表 (12)](/charts) · [常用复合组件 (10)](/composites) · [企业与复合场景 (28)](/scenarios) · [本地定制与二开](/customization) · [浏览器与手机端能力 (34)](/browser-capabilities) · [主题与物理动效](/theming-motion) · [国际化 9 语种与 RTL](/i18n) · [多端与移动端适配](/responsive) · [交互展示站](https://magicood.github.io/magic-scope/)。
 
 本页收录全部 **94** 个基础组件文档（描述、从真实 TS 类型自动抽取的 Props 表、溯源档案，其中 35 个附静态预览）。**完整三框架实时交互演示、自定义主题与手机端抽屉体验请直接打开 [展示站](https://magicood.github.io/magic-scope/)**。
 

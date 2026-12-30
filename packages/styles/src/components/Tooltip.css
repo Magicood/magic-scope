@@ -2,10 +2,11 @@
  *    12 向定位(四主轴 × 居中/start/end)+ offset 间距 + 可选箭头 + tone 槽位驱动配色。—— */
 
 .ms-tooltip {
-  /* popover 元素默认 fixed + margin:auto 居中,清零以交给 anchor 定位 */
+  /* popover 元素默认 fixed + margin:auto 居中,清零以交给 anchor 定位并去除 UA 焦点外框 */
   position: absolute;
   margin: 0;
   inset: auto;
+  outline: none;
   z-index: 1;
   overflow: visible;
 

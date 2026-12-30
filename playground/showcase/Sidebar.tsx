@@ -27,6 +27,20 @@ export function Sidebar({ activeId, query, onQuery, open, onClose }: SidebarProp
 
   const ecosystemItems = [
     {
+      id: '~charts',
+      label: tr('◈ 表格与图表'),
+      count: '12',
+      keywords:
+        'charts table datagrid 表格 图表 折线 柱状 饼图 环形 玫瑰 雷达 散点 气泡 漏斗 仪表盘 热力 K线 sparkline echarts 可视化',
+    },
+    {
+      id: '~composites',
+      label: tr('❖ 常用复合组件'),
+      count: '10',
+      keywords:
+        'composites 复合组件 购物车 cart 商品放大镜 zoom 收银台 checkout 定价 pricing 登录 auth 评价 comments 地址 address 灯箱 lightbox 对比卷帘 kpi',
+    },
+    {
       id: '~scenarios',
       label: txt.sidebar.scenarios,
       count: '28',

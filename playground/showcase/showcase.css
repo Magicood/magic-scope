@@ -1231,7 +1231,7 @@
   background: var(--ms-color-primary);
 }
 
-/* 视口框:非「自适应」时给个设备边框,直观看响应式/容器查询 */
+/* 视口框:自适应时保持 overflow: visible 不裁剪下拉/浮层；非「自适应」设备模拟态启用滚动与设备框 */
 .sc-vpframe {
   display: flex;
   flex-wrap: wrap;
@@ -1241,11 +1241,12 @@
   inline-size: 100%;
   max-inline-size: 100%;
   min-inline-size: 0;
-  overflow-x: auto;
+  overflow: visible;
   margin-inline: auto;
   transition: inline-size var(--ms-dur-base) var(--ms-ease-standard);
 }
 .sc-vpframe[data-framed] {
+  overflow-x: auto;
   padding: 1rem;
   border: 1px dashed color-mix(in oklab, var(--ms-color-primary) 45%, var(--ms-color-border));
   border-radius: var(--ms-radius-md);

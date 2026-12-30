@@ -28,6 +28,9 @@
 | `title` | `ReactNode` | — | 标题(可选);设置后渲染默认头部并与抽屉 aria-labelledby 关联。 |
 | `footer` | `ReactNode` | — | 底栏(固定底部、安全区避让),常放主/次操作按钮。 |
 | `dismissable` | `boolean` | — | 点击遮罩是否关闭。默认 true。 |
+| `backdrop` | `"none" \| "transparent" \| "blur" \| "dim"` | — | 遮罩背景蒙层风格：blur（磨砂暗罩，默认）/ dim（纯暗罩）/ transparent（透明可点）/ none（无蒙层）。 |
+| `backdropBlur` | `number` | — | 遮罩高斯模糊半径（px，仅 backdrop="blur" 生效）。默认 8。 |
+| `backdropOpacity` | `number` | — | 遮罩不透明度（0~1）。默认 1。 |
 | `hideCloseButton` | `boolean` | — | 隐藏内建关闭按钮(自带关闭入口时)。默认 false。 |
 | `closeIcon` | `ReactNode` | — | 自定义关闭图标(覆盖默认 ✕ 图标)。 |
 | `classNames` | `DrawerClassNames` | — | 各部件细粒度 className。 |

@@ -1,4 +1,4 @@
-import type { DialogPlacement, DialogSize, DialogTone } from '@magic-scope/react';
+import type { DialogBackdrop, DialogPlacement, DialogSize, DialogTone } from '@magic-scope/react';
 import { Button, Dialog } from '@magic-scope/react';
 import { type ComponentType, useState } from 'react';
 import { buildDemos } from '../../core/collectDemos';
@@ -15,6 +15,7 @@ function Playground({ values }: { values: ControlValues }) {
         size={values.size as DialogSize}
         placement={values.placement as DialogPlacement}
         tone={values.tone as DialogTone}
+        backdrop={(values.backdrop as DialogBackdrop) ?? 'blur'}
         dismissable={values.dismissable as boolean}
         hideCloseButton={values.hideCloseButton as boolean}
         onClose={() => setOpen(false)}
