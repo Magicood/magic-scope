@@ -3,8 +3,24 @@
     "text": "指南",
     "items": [
       {
-        "text": "组件总览",
+        "text": "快速上手",
+        "link": "/getting-started"
+      },
+      {
+        "text": "组件总览（94）",
         "link": "/"
+      },
+      {
+        "text": "复合场景与手势（22）",
+        "link": "/scenarios"
+      },
+      {
+        "text": "浏览器与手机端能力（34）",
+        "link": "/browser-capabilities"
+      },
+      {
+        "text": "主题与物理动效（28）",
+        "link": "/theming-motion"
       },
       {
         "text": "多端 / 设备适配",

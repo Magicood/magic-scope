@@ -104,7 +104,7 @@ function AetherAppInner() {
       },
       {
         id: 'go-edge',
-        label: '浏览器前沿工具箱（28 项 API）',
+        label: '浏览器前沿工具箱（34 项 API）',
         group: '指挥台工作区',
         description: 'WebGPU / AES-256-GCM / Passkey / 录屏 / OPFS / 外设桥接',
         shortcut: ['G', 'E'],

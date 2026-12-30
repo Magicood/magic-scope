@@ -43,10 +43,10 @@ const MODULE_CARDS = [
   },
   {
     href: '#/app/edge',
-    badge: '28 项端侧 Web Platform API',
+    badge: '34 项全端/移动 Web API',
     tone: 'success' as const,
     title: '浏览器前沿工具箱与算力诊断',
-    desc: '全宽 5 列实时探测 28 项浏览器 API，内置 WebGPU 压测、AES-256-GCM 密钥库、Passkey 审批、屏幕录屏、OPFS 沙箱磁盘与硬件桥接。',
+    desc: '实时探测 34 项全端与手机浏览器 API，内置 WebGPU 压测、AES-256-GCM 密钥库、Passkey 审批、录屏/移动镜头录制、OPFS 沙箱磁盘与硬件桥接。',
   },
   {
     href: '../shop/',

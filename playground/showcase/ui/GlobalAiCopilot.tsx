@@ -35,7 +35,7 @@ function describeCurrentContext(activeId: string): {
   if (activeId === '~browser') {
     return {
       label: '浏览器前沿能力实验室',
-      contextText: '用户正在浏览 @magic-scope/browser（28 项现代 Web API）',
+      contextText: '用户正在浏览 @magic-scope/browser（34 项全端/移动现代 Web API）',
       prompts: [
         '结合 OpfsDrive 和 ImageTranscoder 做一个离线图片压缩与本地草稿箱',
         '用 WebCryptoVault + PasskeyGuard 做一个安全密钥保险箱页面',

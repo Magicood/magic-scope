@@ -6,16 +6,20 @@ export default defineConfig({
   // Pages 部署在子路径(如 /magic-scope/docs/)下时由 CI 注入;本地 dev 保持 '/'
   base: process.env.DOCS_BASE ?? '/',
   title: 'magic-scope',
-  description: '多框架 UI 组件库 · 主题:魔法',
+  description: '100% 自研多框架极光 UI 组件库 · React / Vue 3 / Web Components',
   // previews/ 是被组件页 @include 的手写预览部件,不单独成页。
   srcExclude: ['previews/**'],
   themeConfig: {
     nav: [
-      { text: '组件', link: '/' },
+      { text: '快速上手', link: '/getting-started' },
+      { text: '组件总览', link: '/' },
+      { text: '场景引擎', link: '/scenarios' },
+      { text: '浏览器与移动端', link: '/browser-capabilities' },
+      { text: '主题与动效', link: '/theming-motion' },
       { text: '多端适配', link: '/responsive' },
-      { text: '展示站', link: 'https://magicood.github.io/magic-scope/' },
+      { text: '交互展示站', link: 'https://magicood.github.io/magic-scope/' },
     ],
     sidebar,
-    socialLinks: [],
+    socialLinks: [{ icon: 'github', link: 'https://github.com/Magicood/magic-scope' }],
   },
 });

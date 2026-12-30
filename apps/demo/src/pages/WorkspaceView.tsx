@@ -588,7 +588,7 @@ spec:
               <div>
                 <h1 className="ae-ws__title">浏览器前沿底层能力工具箱（全宽均衡排版）</h1>
                 <p className="ae-ws__sub">
-                  28 项现代 Web Platform API 全宽多列密集矩阵 + 成对等高端侧工具卡，零留白空洞。
+                  34 项全端与手机浏览器 Web Platform API 实时探测矩阵 + 成对等高端侧工具卡。
                 </p>
               </div>
               <div className="ae-pill-bar">
@@ -600,7 +600,7 @@ spec:
               </div>
             </header>
 
-            <CapabilityMatrix title="本机浏览器 28 项前沿 Web API 实时探测矩阵" />
+            <CapabilityMatrix title="本机浏览器 34 项前沿 Web API 实时探测矩阵" />
 
             <div className="ae-balanced-2">
               <EyeDropper

@@ -332,7 +332,7 @@ const GANTT_TASKS: GanttTask[] = [
   },
   {
     id: 'g3',
-    title: '28 项现代 Web API 封装',
+    title: '34 项现代 Web API 封装',
     group: '能力层',
     startDay: 6,
     durationDays: 6,
@@ -787,7 +787,7 @@ function VueScenariosStage({ tab, rows }: { tab: ScenarioTab; rows: TelemetryRow
                   { id: 'v1', label: '万级虚拟 DataGrid', group: 'Vue 3 场景' },
                   { id: 'v2', label: '下拉刷新 PullToRefresh', group: 'Vue 3 手势' },
                   { id: 'v3', label: '28 套 OKLCH 主题画廊', group: '设计令牌' },
-                  { id: 'v4', label: '28 项浏览器前沿能力', group: '端侧 API' },
+                  { id: 'v4', label: '34 项浏览器前沿能力', group: '端侧 API' },
                 ],
               });
           }

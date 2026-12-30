@@ -1,10 +1,10 @@
 # magic-scope
 
-可发布到 npm 的多框架 UI 组件库 + 自动化收录流水线。主题:**魔法**(深色奥术为默认预设)。
+100% 纯自研、可发布到 npm 的**多框架极光 UI 组件库**（React 18/19 · Vue 3 · Web Components **142/142 全量对齐**），覆盖 **94 个基础组件**、**22 大复合场景与手势引擎**、**34 项全端/手机浏览器前沿 Web API（26 组件）** 与 **28 套 OKLCH 极光预设 + RK4 弹簧物理引擎**。
 
-设计语言与地基蓝图见仓库 `DESIGN.md`,背景与路线图见 `FOUNDATION.md`。
+专题指南：[快速上手](/getting-started) · [复合场景与手势 (22)](/scenarios) · [浏览器与手机端能力 (34)](/browser-capabilities) · [主题与物理动效](/theming-motion) · [多端与移动端适配](/responsive) · [交互展示站](https://magicood.github.io/magic-scope/)。
 
-库内已收录 **94** 个组件,每个组件一页:描述、从真实 TS 类型抽取的 props 表、溯源档案,其中 35 个附静态预览。**完整交互演示以 [展示站](https://magicood.github.io/magic-scope/) 为准**——参数旋钮实时改组件、逛主题画廊、一键切换主题 / 密度 / 动效 / 光影。
+本页收录全部 **94** 个基础组件文档（描述、从真实 TS 类型自动抽取的 Props 表、溯源档案，其中 35 个附静态预览）。**完整三框架实时交互演示、自定义主题与手机端抽屉体验请直接打开 [展示站](https://magicood.github.io/magic-scope/)**。
 
 ## 操作 Actions
 

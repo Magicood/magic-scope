@@ -122,7 +122,7 @@ export function AiStudioPage({
             <strong>② 独立 npm MCP（本地 stdio 零服务器）</strong>
             <span>
               任意 AI 编辑器配置 <code>npx -y @magic-scope/mcp</code> 即可在开发者本机离线读取 94
-              个组件契约、28 项浏览器 API 与代码审计工具，零 API Key、零服务器费用。
+              个组件契约、34 项浏览器 API 与代码审计工具，零 API Key、零服务器费用。
             </span>
           </div>
           <div className="sc-quickstart-step">

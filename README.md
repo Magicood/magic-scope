@@ -1,33 +1,63 @@
 # magic-scope
 
-> 可发布到 npm 的**多框架 UI 组件库 + 溯源注册表**（React · Vue 3 · Web Components）。采用极光工艺设计语言（Aurora Craft），底层由框架无关的主题引擎、共享样式与无头逻辑内核统一驱动。
+> 100% 纯自研、可发布到 npm 的**多框架 UI 组件库 + 复杂场景引擎 + 浏览器前沿能力 + AI/MCP 基础设施**（React 18/19 · Vue 3 · Web Components）。采用极光工艺设计语言（Aurora Craft），底层由框架无关的 OKLCH 主题引擎、共享样式真源、无头状态机与物理弹簧引擎统一驱动。
 
 [![@magic-scope/react](https://img.shields.io/npm/v/@magic-scope/react.svg?label=%40magic-scope%2Freact&color=8b5cf6)](https://www.npmjs.com/package/@magic-scope/react)
+[![@magic-scope/vue](https://img.shields.io/npm/v/@magic-scope/vue.svg?label=%40magic-scope%2Fvue&color=10b981)](https://www.npmjs.com/package/@magic-scope/vue)
+[![@magic-scope/wc](https://img.shields.io/npm/v/@magic-scope/wc.svg?label=%40magic-scope%2Fwc&color=0ea5e9)](https://www.npmjs.com/package/@magic-scope/wc)
 [![@magic-scope/tokens](https://img.shields.io/npm/v/@magic-scope/tokens.svg?label=%40magic-scope%2Ftokens&color=8b5cf6)](https://www.npmjs.com/package/@magic-scope/tokens)
 ![pnpm](https://img.shields.io/badge/pnpm-monorepo-f69220)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
 ![license](https://img.shields.io/badge/license-Apache--2.0-blue)
 
+## 在线体验
+
+| 入口 | 地址 | 说明 |
+| --- | --- | --- |
+| **多框架交互展示站** | https://magicood.github.io/magic-scope/ | 142 组件三框架同屏实景对比、移动端抽屉与零溢出适配、34 项浏览器 API、22 场景引擎、动效物理沙箱、28 套主题自定义工坊与 AI 编排台 |
+| **VitePress 技术文档站** | https://magicood.github.io/magic-scope/docs/ | 94 基础组件源码级自动抽取 Props 文档 + 快速上手、场景引擎、浏览器与移动端能力、主题动效与多端适配专题指南 |
+| **Aether Ops 样板站** | https://magicood.github.io/magic-scope/vela/ | 研发与智能运维指挥台：万级监控规则网格、实时告警流与滑动处置、金丝雀灰度拓扑 Diff、敏捷发布看板甘特图、端侧工具箱 |
+| **Lumina Studio 样板站** | https://magicood.github.io/magic-scope/shop/ | 双面电商与创作者造物馆：OKLCH 吸色与图像裁剪定制、瀑布流精选、真实库存扣减结算、商家万级订单履约中台 |
+
 - **仓库:** `magic-scope` ｜ **npm scope:** `@magic-scope`
-- **架构包:** `@magic-scope/tokens` · `@magic-scope/styles` · `@magic-scope/core` · `@magic-scope/browser` · `@magic-scope/server` · `@magic-scope/mcp` · `@magic-scope/react` · `@magic-scope/vue` · `@magic-scope/wc`
+- **9 大核心包:** `@magic-scope/tokens` · `@magic-scope/styles` · `@magic-scope/core` · `@magic-scope/browser` · `@magic-scope/server` · `@magic-scope/mcp` · `@magic-scope/react` · `@magic-scope/vue` · `@magic-scope/wc`
 
 ---
 
 ## 核心特性
 
-- **100% 逐行自研、零第三方 UI / 算法库包装**：所有状态机、虚拟滚动窗口算法、LCS 行级/词级 Diff、DAG 防环拓扑图布局、OKLCH 色彩空间变换与浏览器能力适配均从零手写。
-- **多框架同源架构**：
-  - `@magic-scope/tokens`：OKLCH 派生主题引擎，6 家族 × 明暗 = 12 套预设，支持主题 / 明暗 / 密度 / 动效 / 光影五维运行时平滑切换
-  - `@magic-scope/styles`：框架无关共享样式真源（8 层 Cascade Layers + 极光工艺材质层 + 容器查询防重叠排版 + 100 份组件与场景样式 + 29 种 Reveal 动效）
-  - `@magic-scope/core`：零框架依赖无头内核（组件状态机、作用域安全 i18n、Toast store，以及 DataGrid 虚拟滚动 / Kanban WIP 撤销栈 / FlowCanvas 拓扑图 / LCS Diff / CommandWorkbench 模糊检索 / RichTextComposer 块级编辑器 / QueryBuilder 嵌套 SQL 构建器 / GanttTimeline 排期引擎 / JsonInspector 审查树 / SplitWorkbench 二叉树分屏 / CalendarScheduler 防重叠排程 / ImageCropper 图像裁剪 / FileUploadManager 分片队列 / FormDesigner 表单设计器共 14 大复合场景引擎）
-  - `@magic-scope/browser`：28 项现代浏览器前沿 Web Platform API 探测与无感降级引擎（含端侧内置 AI Prompt/Summarizer/Translator、WebGPU 显卡算力基准、WebAuthn Passkeys 生物认证、Web Bluetooth/USB/Serial 硬件桥接、OPFS 私有高性能磁盘、OffscreenCanvas 离屏转码、Document PiP、EyeDropper OKLCH、Web Audio 频谱、BarcodeDetector、Web Crypto AES-256-GCM 等）
-  - `@magic-scope/server`：零第三方依赖 Node.js 配套后端引擎（大文件分片上传 / 断点续传 / SHA-256 秒传、SSE 实时遥测与多标签页协同、十万级服务端真查询网格与 CSV 导出、可选本地磁盘 JSON 原子落盘与 Streamable HTTP MCP 端点）
-  - `@magic-scope/mcp`：独立零依赖 Model Context Protocol (MCP) 服务端（支持 `stdio` CLI 与 HTTP JSON-RPC 2.0，内置全库 120+ 组件规范目录、7 个研发工具、3 项知识资源与 2 项提示模板，零 API Key 即可直接接入任意外部 AI 编程工具）
-  - `@magic-scope/react`：94 个基础组件 + 21 个浏览器能力组件（`@magic-scope/react/browser`）+ 18 个复合与全栈场景组件（`@magic-scope/react/scenarios`），100% 向后兼容
-  - `@magic-scope/vue`：125+ Vue 3 组件（**94/94 核心组件全量对齐** + 浏览器前沿能力 + 复杂复合场景与全栈协同、`v-model`、`v-reveal`、`MagicScope` 插件与 `toast`）
-  - `@magic-scope/wc`：111 个零依赖原生 Web Components（**94/94 核心组件全量 `<ms-*>` 标签对齐** + 浏览器能力与复杂场景标签）
-- **极光工艺视觉体系（Aurora Craft）**：顶部微高光棱线、明暗自适应多层物理阴影、浮层磨砂玻璃、光学流式排版比例与容器查询自适应防重叠守卫。
-- **全站三框架对齐实验室**：展示站内置多框架工作台（`#/~studio`）、浏览器前沿能力实验室（`#/~browser`）、复杂场景引擎实验室（`#/~scenarios`）、全栈后端与 MCP 协议台（`#/~fullstack`）、主题画廊（`#/~theme`）与三框架通用事件速查（`#/~events`），演示、示例与事件代码同步覆盖 React / Vue 3 / Web Components。
+- **100% 逐行自研、零第三方 UI / 算法库包装**：所有状态机、RK4 弹簧物理积分、虚拟滚动窗口、LCS 行/词级 Diff、DAG 拓扑图防环引擎、OKLCH 色彩变换与浏览器能力封装均从零手写。
+- **React 18/19 · Vue 3 · Web Components 142/142 全量对齐**：
+  - **94 个基础组件**：完整覆盖操作、文字排版、布局、表单、数据展示、反馈、导航、浮层与基础设施。
+  - **22 大复合场景与手势引擎**：`DataGrid` 万级虚拟表格、`PullToRefresh` 下拉刷新、`InfiniteScroll` 上拉加载、`SwipeAction` 滑动操作、`Masonry` 瀑布流、`NotificationCenter` 通知中心、`ChatThread` 对话流、`ProFilterBar` 多维筛选栏、`OrgChart` 组织架构图、`KanbanBoard` 敏捷看板、`FlowCanvas` 节点流、`DiffViewer` 代码对比、`RichTextComposer` 块级编辑器、`QueryBuilder` 嵌套规则构建、`GanttTimeline` 甘特排期、`JsonInspector` 审查树、`SplitWorkbench` IDE 分屏、`CalendarScheduler` 防重叠排班、`ImageCropper` 图像裁剪、`FileUploadManager` 分片秒传、`FormDesigner` 表单设计器、`CommandWorkbench` ⌘K 命令台。
+  - **34 项全端 + 手机浏览器前沿 Web API（26 个三框架对齐组件）**：
+    - 自动识别宿主环境（`iOS Safari` / `Android Chrome` / `微信 WebView` / `PWA 独立态` / `桌面端`），清晰区分「全端 / 移动优先 / 仅桌面」并提供无感降级。
+    - **手机浏览器专项（5 大组件）**：`HapticPad`（Android `navigator.vibrate` + iOS 18 `checkbox[switch]` 触觉桥）、`MotionSensorCard`（陀螺仪 3D 视差 / 电子水平仪 / 摇一摇 + iOS 13+ 显式授权）、`KeyboardAvoidBar`（`VisualViewport` 软键盘高度感知与底部栏防遮挡）、`MobileCameraCapture`（前后摄切换 / 闪光灯 `torch` / `capture="environment"` 直拍兜底）、`OrientationLockBar`（横竖屏感知锁定 + PWA 主屏角标 `setAppBadge`）。
+    - **跨端 & 桌面增强**：端侧内置 AI（`LanguageModel` / `Summarizer`）、`WebGPU` 算力基准、`WebAuthn Passkeys`、`OPFS` 私有磁盘、`OffscreenCanvas` 离屏转码、`Web Crypto`（AES-256-GCM / SHA-256）、`Web Audio` 频谱、升级版 `ScreenRecorder`（手机端自动切镜头/画布流并协商 iOS `video/mp4`）与 `BarcodeScanner`（iOS 保留后置取景、拍照导入与手动录入）、`Document PiP`、`EyeDropper OKLCH`、`Web Bluetooth/USB/Serial` 等。
+- **OKLCH 广色域主题 + 物理动效系统**：
+  - `@magic-scope/tokens`：14 大极光配色家族 × 明暗 = **28 套官方预设** + **主题自定义工坊**（自定义品牌色/圆角比例/材质风格、实时 WCAG 对比度审计、CSS 变量一键导出）+ View Transitions 圆形波纹全站换肤。
+  - `@magic-scope/core` + `@magic-scope/styles`：纯自研 **RK4 四阶龙格-库塔弹簧物理引擎**（`createSpring` / `springPresets` / `solveSpringCurve`）、20+ 种 Reveal 进场动效、3D 光学倾斜与双层聚光灯卡片、8 层 CSS Cascade Layers 与零溢出响应式网格体系。
+- **全栈协同 & 独立 MCP AI 协议服务**：
+  - `@magic-scope/server`：零第三方依赖 Node.js 后端（分片秒传与断点续传、SSE 实时遥测、十万级服务端网格查询与 CSV 导出、Streamable HTTP MCP 端点）。
+  - `@magic-scope/mcp`：独立零依赖 Model Context Protocol (MCP) 服务（支持 `stdio` CLI 与 HTTP JSON-RPC 2.0），零 API Key 即可为任意 AI 编程工具提供全库组件契约查询与代码审计；展示站内 AI 编排台采用访客自带 Key（BYOK，仅存浏览器本地）+ 零网络蓝图双模运行。
+
+---
+
+## 9 大包架构一览
+
+| 包名 | 职责 |
+| --- | --- |
+| `@magic-scope/tokens` | OKLCH 派生主题引擎（14 家族 / 28 套预设 + 自定义派生 + View Transitions 换肤） |
+| `@magic-scope/styles` | 框架无关共享样式真源（8 层 Cascade Layers、极光材质、容器查询与移动端适配） |
+| `@magic-scope/core` | 无头状态机内核、RK4 弹簧物理引擎、i18n 与 22 大复合场景纯算法引擎 |
+| `@magic-scope/browser` | 34 项全端/移动端现代 Web API 封装、宿主识别与优雅降级引擎 |
+| `@magic-scope/server` | 零依赖 Node.js 全栈配套服务（分片秒传 / SSE / 服务端网格 / MCP HTTP） |
+| `@magic-scope/mcp` | 独立 MCP JSON-RPC 2.0 协议服务（`stdio` / HTTP，零 API Key 开箱即用） |
+| `@magic-scope/react` | React 18/19 组件包（主包 94 基础 + `/scenarios` 22 场景 + `/browser` 26 浏览器能力） |
+| `@magic-scope/vue` | Vue 3 官方组件包（142/142 全量对齐、`v-model`、`v-reveal`、`MagicScope` 插件） |
+| `@magic-scope/wc` | 零框架依赖原生 Web Components（142/142 `<ms-*>` 标签全量对齐，`registerAll()`） |
+
+---
 
 ## 安装使用
 
@@ -41,13 +71,21 @@ pnpm add @magic-scope/react @magic-scope/tokens
 import { applyTheme, registerProperties } from '@magic-scope/tokens';
 import { arcaneDark } from '@magic-scope/tokens/themes';
 import { Button } from '@magic-scope/react';
+import { PullToRefresh } from '@magic-scope/react/scenarios';
+import { HapticPad, CapabilityMatrix } from '@magic-scope/react/browser';
 import '@magic-scope/react/styles.css';
 
 registerProperties();
 applyTheme(arcaneDark);
 
 export function App() {
-  return <Button variant="solid">立即体验</Button>;
+  return (
+    <PullToRefresh onRefresh={async () => {}}>
+      <Button variant="solid">立即体验</Button>
+      <HapticPad />
+      <CapabilityMatrix />
+    </PullToRefresh>
+  );
 }
 ```
 
@@ -85,39 +123,51 @@ registerAll();
 
 ```html
 <ms-button variant="solid" tone="primary">立即体验</ms-button>
+<ms-haptic-pad></ms-haptic-pad>
+<ms-pull-to-refresh></ms-pull-to-refresh>
 ```
+
+### 独立 MCP 协议服务（无需 API Key）
+
+```bash
+npx @magic-scope/mcp
+```
+
+---
 
 ## 目录结构
 
 ```
 magic-scope/
 ├── packages/
-│   ├── tokens/     # 设计令牌 + OKLCH 主题引擎(@magic-scope/tokens)
-│   ├── styles/     # 框架无关共享样式真源 + 极光材质层(@magic-scope/styles)
-│   ├── core/       # 框架无关 headless 无头内核 + 14 大复杂场景算法(@magic-scope/core)
-│   ├── browser/    # 28 项现代浏览器前沿 Web API 与降级引擎(@magic-scope/browser)
-│   ├── server/     # 零依赖 Node.js 配套全栈后端引擎(@magic-scope/server)
-│   ├── mcp/        # 独立零依赖 MCP JSON-RPC 2.0 协议服务(@magic-scope/mcp)
-│   ├── react/      # React 18/19 组件 + /browser + /scenarios(@magic-scope/react)
-│   ├── vue/        # Vue 3 组件包(@magic-scope/vue)
-│   └── wc/         # 原生 Web Components 组件包(@magic-scope/wc)
-├── playground/     # 组件试验场 + showcase/ 多框架实时展示工作台
+│   ├── tokens/     # OKLCH 主题引擎（14 家族 28 套预设 + 自定义派生）
+│   ├── styles/     # 框架无关共享样式真源 + 8 层 Cascade Layers + 极光材质
+│   ├── core/       # 无头内核 + RK4 弹簧物理 + 22 大复合场景与手势算法
+│   ├── browser/    # 34 项全端/手机浏览器前沿 Web API 与降级引擎
+│   ├── server/     # 零依赖 Node.js 配套全栈后端引擎
+│   ├── mcp/        # 独立零依赖 MCP JSON-RPC 2.0 协议服务
+│   ├── react/      # React 18/19（94 基础 + 22 场景 + 26 浏览器）
+│   ├── vue/        # Vue 3（142/142 全量对齐）
+│   └── wc/         # 原生 Web Components（142/142 `<ms-*>` 全量对齐）
+├── playground/     # 组件试验场 + showcase/ 多框架交互展示工作台（桌面 & 手机端适配）
 ├── apps/
-│   ├── demo/       # Vela: SaaS 营销样板站
-│   └── shop/       # Daybreak: 电商样板站
+│   ├── demo/       # Aether Ops：研发与智能运维指挥台样板（/vela/）
+│   └── shop/       # Lumina Studio：双面电商与创作者造物馆样板（/shop/）
 ├── registry/       # component.json 的 zod schema + manifest 索引脚本
-├── scripts/        # 组件生成器、props 抽取、体积守卫等工程脚本
-└── docs/           # VitePress 文档站
+├── scripts/        # 组件生成器、源码 Props 抽取、文档生成、体积守卫等工程脚本
+└── docs/           # VitePress 文档站（/docs/）
 ```
 
 ## 常用命令
 
 ```bash
 pnpm install
-pnpm build          # 构建全部发布包(ESM + CJS + .d.ts + CSS)
+pnpm build          # 构建全部发布包（ESM + CJS + .d.ts + CSS）
 pnpm typecheck      # 全仓 TypeScript strict 校验
-pnpm lint           # Biome 检查
-pnpm test           # 全仓 Vitest 单测(2310+ 用例)
+pnpm lint           # Biome 代码检查
+pnpm test           # 全仓 Vitest 自动化测试（156 组 / 2,325 项用例）
+pnpm size           # 全部发布包 gzip 体积红线守卫
+pnpm check:docs     # Props 源码一致性 + 展示站 94 组件完整度校验
 pnpm registry       # 扫描 component.json → 生成 registry/manifest.json
 pnpm play:showcase  # 启动多框架实时展示工作台
 pnpm docs:dev       # 启动 VitePress 文档站

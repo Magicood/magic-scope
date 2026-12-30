@@ -17,7 +17,7 @@ magic-scope 的设备适配是**一套代码 + 流式 token + 容器查询自适
 
 ## 横向 token(一处定义、全组件复用)
 
-定义在 `packages/react/src/device.css`,组件只引用、禁止各写魔法值:
+定义在 `packages/styles/src/device.css`（随 `@magic-scope/styles` 分发，React / Vue 3 / Web Components 共同消费），组件只引用、禁止各写魔法值：
 
 | token | 默认值 | 触屏 / 升级 | 用途 |
 |---|---|---|---|
@@ -46,7 +46,7 @@ magic-scope 的设备适配是**一套代码 + 流式 token + 容器查询自适
 
 ## Cascade layers
 
-`packages/react/src/styles.css` 顶部一次声明 8 层(靠后者优先级更高):
+`packages/styles/src/styles.css` 顶部一次声明 8 层(靠后者优先级更高):
 
 ```css
 @layer ms.reset, ms.tokens, ms.theme, ms.density, ms.motion, ms.components, ms.utilities, ms.overrides;
@@ -83,11 +83,19 @@ magic-scope 的设备适配是**一套代码 + 流式 token + 容器查询自适
 >
 > 容器查询全面化属后续阶段(P2)。
 
+## 移动端应用外壳与窄屏零溢出规范
+
+针对 `375×812` / `390×844` 等主流手机视口与微信内置浏览器，展示站（`playground/showcase`）与两套样板站（`Aether Ops`、`Lumina Studio`）已落地统一移动端外壳契约：
+
+- **单行精简顶栏（52px）+ 左滑抽屉导航**：`≤ 900px` 时侧栏自动收进左滑抽屉（内置实时检索与背景遮罩，点选后自动收起，适配 `safe-area-inset` 刘海/手势安全区），顶栏下方紧贴吸顶横向快捷切换条，确保首屏直达核心内容。
+- **CSS Grid 零溢出防线**：所有单列/响应收拢的 Grid 容器统一使用 `grid-template-columns: minmax(0, 1fr)`（而非易被内部长代码块撑宽的隐式 `auto` 或裸 `1fr`），自适应卡片网格统一写 `repeat(auto-fit, minmax(min(Nrem, 100%), 1fr))`；`<fieldset>` 分段切换器显式重置 `min-inline-size: 0` 防浏览器默认 `min-content` 撑破容器。
+- **软键盘避让**：移动端输入场景推荐配合 `@magic-scope/browser` 的 `watchVisualViewport()` 与 `KeyboardAvoidBar`，实时感知软键盘高度，解决 H5/微信内页底部操作栏被遮挡问题。
+
 ## 多框架对等
 
 设备适配契约是**框架无关**的:断点 token、横向 token、`data-ms-*`、容器查询语义、pointer/hover 约定都是唯一真相源。React、Vue 3 与 Web Components 必须**同步对齐同一套适配语义**,不得各自写一套。见 `DESIGN.md` 与 `FOUNDATION.md` Phase 2。
 
 ## 如何验证
 
-- playground(`playground/`)已 `viewport-fit=cover` + 内边距随屏收敛;窄屏拖窗口即可看自适应。
-- 用 Chrome DevTools 的设备模拟(`emulate` iPhone / Pixel + coarse pointer + 2dppx)回归触控热区与浮层视口行为。
+- 展示站（`playground/showcase`）与两套样板站已启用 `viewport-fit=cover` + 内边距随屏收敛；支持直接用手机浏览器或 Chrome DevTools 切换 `375×812` / `390×844` 回归检查。
+- 用 Chrome DevTools 的设备模拟（`emulate` iPhone / Pixel + `pointer: coarse` + `2dppx`）回归触控热区、抽屉导航、软键盘避让与浮层视口行为。
