@@ -4,6 +4,7 @@ import { CommandWorkbench } from '@magic-scope/react/scenarios';
 import { presetFamilies, withViewTransition } from '@magic-scope/tokens';
 import { Component, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { CATALOG, categoryLabel, findCatalog } from './core/catalog';
+import { useDomShowcaseTranslator, useShowcaseTranslator } from './core/localeCatalog';
 import { getV2 } from './core/registry2';
 import { getShowcaseText } from './core/showcaseI18n';
 import { setPrefs, useThemePrefs } from './core/themeState';
@@ -90,6 +91,8 @@ export function App() {
   const [aiOpen, setAiOpen] = useState(false);
   const [aiTab, setAiTab] = useState<CopilotTab>('compose');
   const prefs = useThemePrefs();
+  const tr = useShowcaseTranslator(prefs.locale);
+  useDomShowcaseTranslator(prefs.locale);
 
   const openAiDrawer = (tab: CopilotTab = 'compose') => {
     setMenuOpen(false);
@@ -138,9 +141,9 @@ export function App() {
     return [
       {
         id: 'action-ai-copilot',
-        label: '唤起全局 AI 副驾驶抽屉（带当前页上下文）',
-        group: 'AI 基础设施',
-        description: '任意页面生成三框架代码、静态审计、一键换肤与个人 API Key (BYOK) 设置',
+        label: tr('唤起全局 AI 副驾驶抽屉（带当前页上下文）'),
+        group: tr('AI 基础设施'),
+        description: tr('任意页面生成三框架代码、静态审计、一键换肤与个人 API Key (BYOK) 设置'),
         shortcut: ['⌘', 'J'],
         onSelect: () => {
           setAiTab('compose');
@@ -149,58 +152,59 @@ export function App() {
       },
       {
         id: 'nav-ai',
-        label: 'AI 智能编排台 & 独立 MCP',
-        group: 'AI 基础设施',
-        description: '全屏 AI 意图编排（访客自带 Key / 零网络蓝图）+ 独立 npm MCP',
+        label: tr('AI 智能编排台 & 独立 MCP'),
+        group: tr('AI 基础设施'),
+        description: tr('全屏 AI 意图编排（访客自带 Key / 零网络蓝图）+ 独立 npm MCP'),
         shortcut: ['G', 'A'],
         onSelect: () => go('#/~ai'),
       },
       {
         id: 'nav-studio',
-        label: '多框架极光工作台',
-        group: '核心实验室',
-        description: '同屏实景对比 React 19 / Vue 3 / Web Components',
+        label: tr('多框架极光工作台'),
+        group: tr('核心实验室'),
+        description: tr('同屏实景对比 React 19 / Vue 3 / Web Components'),
         shortcut: ['G', 'S'],
         onSelect: () => go('#/~studio'),
       },
       {
         id: 'nav-browser',
-        label: '浏览器前沿能力实验室',
-        group: '核心实验室',
-        description: 'Document PiP · EyeDropper OKLCH · 本地文件系统 · 录屏 · 语音',
+        label: tr('浏览器前沿能力实验室'),
+        group: tr('核心实验室'),
+        description: tr('Document PiP · EyeDropper OKLCH · 本地文件系统 · 录屏 · 语音'),
         shortcut: ['G', 'B'],
         onSelect: () => go('#/~browser'),
       },
       {
         id: 'nav-scenarios',
-        label: '高复杂度业务场景引擎',
-        group: '核心实验室',
-        description:
+        label: tr('高复杂度业务场景引擎'),
+        group: tr('核心实验室'),
+        description: tr(
           '22 大纯自研引擎：DataGrid · 下拉刷新 · 上拉加载 · 滑动操作 · 瀑布流 · 通知中心 · 对话流 · 组织架构',
+        ),
         shortcut: ['G', 'P'],
         onSelect: () => go('#/~scenarios'),
       },
       {
         id: 'nav-motion',
-        label: '动效与物理交互实验室',
-        group: '核心实验室',
-        description: '20 种 Reveal 动效重播、3D 光学倾斜、圆形波纹换肤与弹性手势沙箱',
+        label: tr('动效与物理交互实验室'),
+        group: tr('核心实验室'),
+        description: tr('20 种 Reveal 动效重播、3D 光学倾斜、圆形波纹换肤与弹性手势沙箱'),
         shortcut: ['G', 'D'],
         onSelect: () => go('#/~motion'),
       },
       {
         id: 'nav-fullstack',
-        label: '全栈后端协同 & MCP AI 服务台',
-        group: '核心实验室',
-        description: '分片秒传 · SSE 实时推送 · 十万级服务端网格 · 独立 MCP JSON-RPC 2.0',
+        label: tr('全栈后端协同 & MCP AI 服务台'),
+        group: tr('核心实验室'),
+        description: tr('分片秒传 · SSE 实时推送 · 十万级服务端网格 · 独立 MCP JSON-RPC 2.0'),
         shortcut: ['G', 'M'],
         onSelect: () => go('#/~fullstack'),
       },
       {
         id: 'action-scheme',
-        label: prefs.scheme === 'dark' ? '切换为亮色模式' : '切换为暗色模式',
-        group: '外观与主题',
-        description: '经 View Transitions 平滑过渡整站配色',
+        label: prefs.scheme === 'dark' ? tr('切换为亮色模式') : tr('切换为暗色模式'),
+        group: tr('外观与主题'),
+        description: tr('经 View Transitions 平滑过渡整站配色'),
         onSelect: () =>
           withViewTransition(() =>
             setPrefs({ scheme: prefs.scheme === 'dark' ? 'light' : 'dark' }),
@@ -208,39 +212,39 @@ export function App() {
       },
       {
         id: 'action-locale',
-        label: '切换界面语言 / Switch Language (9 Locales · RTL)…',
-        group: '外观与主题',
+        label: tr('切换界面语言 / Switch Language (9 Locales · RTL)…'),
+        group: tr('外观与主题'),
         description:
           '简体中文 · 繁體中文 · English · 日本語 · 한국어 · Español · Français · Deutsch · العربية (RTL)',
         children: listLocalePacks().map((pack) => ({
           id: `loc-${pack.locale}`,
           label: `${pack.label} (${pack.locale}${pack.dir === 'rtl' ? ' · RTL' : ''})`,
-          group: '国际语言包 (i18n)',
+          group: tr('国际语言包 (i18n)'),
           onSelect: () => setPrefs({ locale: pack.locale }),
         })),
       },
       {
         id: 'action-theme-family',
-        label: '切换主题配色家族…',
-        group: '外观与主题',
-        description: '钻取选择 14 大 OKLCH 极光配色家族（28 套明暗主题）',
+        label: tr('切换主题配色家族…'),
+        group: tr('外观与主题'),
+        description: tr('钻取选择 14 大 OKLCH 极光配色家族（28 套明暗主题）'),
         children: presetFamilies.map((f) => ({
           id: `fam-${f.name}`,
-          label: `${f.label} (${f.name})`,
-          group: '主题家族',
+          label: `${tr(f.label)} (${f.name})`,
+          group: tr('主题家族'),
           onSelect: () => withViewTransition(() => setPrefs({ family: f.name })),
         })),
       },
       ...CATALOG.map((c) => ({
         id: `comp-${c.id}`,
         label: c.name,
-        group: '全部组件 (94)',
-        description: c.summary,
+        group: tr('全部组件 (94)'),
+        description: tr(c.summary),
         keywords: [c.id, c.category],
         onSelect: () => go(`#/${c.id}`),
       })),
     ];
-  }, [prefs.scheme]);
+  }, [prefs.scheme, tr]);
 
   const special = SPECIAL_ROUTES.has(activeId) ? activeId : undefined;
   const id = special ? special : findCatalog(activeId) ? activeId : (CATALOG[0]?.id ?? '');
@@ -336,7 +340,12 @@ export function App() {
             </PageBoundary>
           ) : doc ? (
             <PageBoundary key={doc.meta.id}>
-              <ComponentDocV2 doc={doc} categoryLabel={categoryLabel(doc.meta.category)} />
+              <ComponentDocV2
+                doc={doc}
+                categoryLabel={
+                  txt.sidebar.categories[doc.meta.category] ?? categoryLabel(doc.meta.category)
+                }
+              />
             </PageBoundary>
           ) : (
             <p className="sc-empty">{txt.sidebar.noMatch}</p>

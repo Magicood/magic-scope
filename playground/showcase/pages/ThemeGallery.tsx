@@ -28,6 +28,7 @@ import {
 import * as MsVue from '@magic-scope/vue';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createApp, defineComponent, h, ref } from 'vue';
+import { useShowcaseTranslator } from '../core/localeCatalog';
 import { type Scheme, setPrefs, type Tri, useThemePrefs } from '../core/themeState';
 import type { FrameworkId } from '../core/types';
 import { CodeBlock } from '../ui/CodeBlock';
@@ -255,6 +256,7 @@ const TRI_LABEL: Record<Tri, string> = { full: '全', subtle: '弱', off: '关' 
 /** 预设画廊与主题自定义工坊：14 大预设家族（28 套明暗主题） + OKLCH 自定义色板/圆角/材质/字族/辉光/WCAG 对比度/本地保存与导出。 */
 export function ThemeGallery() {
   const prefs = useThemePrefs();
+  const tr = useShowcaseTranslator(prefs.locale);
   const [fw, setFw] = useState<FrameworkId>('react');
 
   // 自定义主题工坊状态
@@ -570,12 +572,16 @@ registerAll();
             ]}
             onChange={(v) => setPrefs({ fx: v })}
           />
-          <p className="sc-gallery__active" aria-live="polite">
-            <span>当前</span>
-            <code>{customActive ? '自定义工坊' : familyLabel}</code>
-            <code>{prefs.scheme === 'dark' ? '暗' : '亮'}</code>
-            <code>动效 {TRI_LABEL[prefs.motion]}</code>
-            <code>光影 {TRI_LABEL[prefs.fx]}</code>
+          <p className="sc-gallery__active" aria-live="polite" data-ms-i18n-native>
+            <span>{tr('当前')}</span>
+            <code>{customActive ? tr('自定义工坊') : tr(familyLabel)}</code>
+            <code>{prefs.scheme === 'dark' ? tr('暗') : tr('亮')}</code>
+            <code>
+              {tr('动效')} {tr(TRI_LABEL[prefs.motion])}
+            </code>
+            <code>
+              {tr('光影')} {tr(TRI_LABEL[prefs.fx])}
+            </code>
           </p>
         </div>
       </section>

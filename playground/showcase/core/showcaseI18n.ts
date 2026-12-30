@@ -59,11 +59,39 @@ export interface ShowcaseText {
     compare: string;
   };
   doc: {
+    propsFromSource: string;
+    demoHeading: string;
+    vpFull: string;
+    vpTablet: string;
+    vpMobile: string;
     controls: string;
     reset: string;
     examples: string;
+    examplesMultiTag: string;
+    examplesSingleTag: string;
+    exampleLiveMulti: string;
+    exampleLiveSingle: string;
     props: string;
+    colName: string;
+    colType: string;
+    colDefault: string;
+    colDesc: string;
+    required: string;
+    eventsHeading: string;
+    ownEventsSuffix: string;
+    paramsLabel: string;
+    nativeEventsPrefix: string;
+    nativeEventsSuffix: string;
+    commonEventsLink: string;
     localeBadge: string;
+  };
+  code: {
+    headless: string;
+    server: string;
+    copy: string;
+    copied: string;
+    expand: string;
+    collapse: string;
   };
 }
 
@@ -120,12 +148,12 @@ const ZH_CN: ShowcaseText = {
       actions: '操作 Actions',
       typography: '文字排版 Typography',
       layout: '布局 Layout',
-      inputs: '表单输入 Inputs',
-      'data-display': '数据展示 Data Display',
+      forms: '表单 Forms',
+      data: '数据展示 Data Display',
       feedback: '反馈 Feedback',
       navigation: '导航 Navigation',
-      overlays: '浮层 Overlays',
-      primitives: '基础设施 Primitives',
+      overlay: '浮层 Overlay',
+      composite: '复合 Composite',
     },
   },
   studio: {
@@ -136,11 +164,40 @@ const ZH_CN: ShowcaseText = {
     compare: '三框架并排对比',
   },
   doc: {
+    propsFromSource: 'props 源自源码 ✓',
+    demoHeading: '演示 Demo',
+    vpFull: '自适应',
+    vpTablet: '平板 768',
+    vpMobile: '移动 390',
     controls: '参数',
     reset: '重置',
     examples: '示例 Examples',
+    examplesMultiTag: 'React · Vue 3 · Web Components 同步覆盖 ✓',
+    examplesSingleTag: '代码即运行物 ✓',
+    exampleLiveMulti: '实时渲染 · React / Vue 3 / Web Components 三端示例源码',
+    exampleLiveSingle: '实时渲染 + 真实源码，同一文件',
     props: '参数 Props（自动抽取自 TS）',
+    colName: '名称',
+    colType: '类型',
+    colDefault: '默认值',
+    colDesc: '说明',
+    required: '必填',
+    eventsHeading: '事件 Events',
+    ownEventsSuffix: '个组件专有',
+    paramsLabel: '参数',
+    nativeEventsPrefix: '+ 透传原生',
+    nativeEventsSuffix:
+      '的全部标准事件（React onClick / Vue 3 @click / Web Components addEventListener）—— 完整三框架映射清单与示例见',
+    commonEventsLink: '通用事件 →',
     localeBadge: '已联动 9 语种 i18n',
+  },
+  code: {
+    headless: '纯 JS / 内核',
+    server: 'Node 后端 / MCP',
+    copy: '复制',
+    copied: '已复制 ✓',
+    expand: '展开代码 ▼',
+    collapse: '收起代码 ▲',
   },
 };
 
@@ -197,12 +254,12 @@ const ZH_TW: ShowcaseText = {
       actions: '操作 Actions',
       typography: '文字排版 Typography',
       layout: '版面 Layout',
-      inputs: '表單輸入 Inputs',
-      'data-display': '資料展示 Data Display',
+      forms: '表單 Forms',
+      data: '資料展示 Data Display',
       feedback: '回饋 Feedback',
       navigation: '導覽 Navigation',
-      overlays: '浮層 Overlays',
-      primitives: '基礎設施 Primitives',
+      overlay: '浮層 Overlay',
+      composite: '複合 Composite',
     },
   },
   studio: {
@@ -213,11 +270,40 @@ const ZH_TW: ShowcaseText = {
     compare: '三框架並排對比',
   },
   doc: {
+    propsFromSource: 'props 源自原始碼 ✓',
+    demoHeading: '互動演示 Demo',
+    vpFull: '自適應',
+    vpTablet: '平板 768',
+    vpMobile: '行動 390',
     controls: '參數',
     reset: '重設',
     examples: '範例 Examples',
+    examplesMultiTag: 'React · Vue 3 · Web Components 同步覆蓋 ✓',
+    examplesSingleTag: '程式碼即執行物 ✓',
+    exampleLiveMulti: '即時渲染 · React / Vue 3 / Web Components 三端範例碼',
+    exampleLiveSingle: '即時渲染 + 真實原始碼，同一檔案',
     props: '參數 Props（自動擷取自 TS）',
+    colName: '名稱',
+    colType: '型別',
+    colDefault: '預設值',
+    colDesc: '說明',
+    required: '必填',
+    eventsHeading: '事件 Events',
+    ownEventsSuffix: '個元件專有',
+    paramsLabel: '參數',
+    nativeEventsPrefix: '+ 透傳原生',
+    nativeEventsSuffix:
+      '的全部標準事件（React onClick / Vue 3 @click / Web Components addEventListener）—— 完整三框架對應清單見',
+    commonEventsLink: '通用事件 →',
     localeBadge: '已連動 9 語系 i18n',
+  },
+  code: {
+    headless: '純 JS / 核心',
+    server: 'Node 後端 / MCP',
+    copy: '複製',
+    copied: '已複製 ✓',
+    expand: '展開程式碼 ▼',
+    collapse: '收合程式碼 ▲',
   },
 };
 
@@ -274,12 +360,12 @@ const EN_US: ShowcaseText = {
       actions: 'Actions',
       typography: 'Typography',
       layout: 'Layout',
-      inputs: 'Forms & Inputs',
-      'data-display': 'Data Display',
+      forms: 'Forms',
+      data: 'Data Display',
       feedback: 'Feedback',
       navigation: 'Navigation',
-      overlays: 'Overlays',
-      primitives: 'Primitives',
+      overlay: 'Overlay',
+      composite: 'Composite',
     },
   },
   studio: {
@@ -290,11 +376,40 @@ const EN_US: ShowcaseText = {
     compare: 'Side-by-Side (3F)',
   },
   doc: {
+    propsFromSource: 'Props from Source ✓',
+    demoHeading: 'Interactive Demo',
+    vpFull: 'Fluid',
+    vpTablet: 'Tablet 768',
+    vpMobile: 'Mobile 390',
     controls: 'Controls',
     reset: 'Reset',
     examples: 'Examples',
+    examplesMultiTag: 'React · Vue 3 · Web Components Parity ✓',
+    examplesSingleTag: 'Live Source ✓',
+    exampleLiveMulti: 'Live render · React / Vue 3 / Web Components source',
+    exampleLiveSingle: 'Live render + real source file',
     props: 'Props (Extracted from TypeScript)',
+    colName: 'Name',
+    colType: 'Type',
+    colDefault: 'Default',
+    colDesc: 'Description',
+    required: 'Required',
+    eventsHeading: 'Events',
+    ownEventsSuffix: 'component-specific',
+    paramsLabel: 'Params',
+    nativeEventsPrefix: '+ Forwards all native',
+    nativeEventsSuffix:
+      'events (React onClick / Vue 3 @click / Web Components addEventListener) — full cross-framework guide in',
+    commonEventsLink: 'Common Events →',
     localeBadge: '9-Locale i18n Active',
+  },
+  code: {
+    headless: 'Vanilla JS / Core',
+    server: 'Node Server / MCP',
+    copy: 'Copy',
+    copied: 'Copied ✓',
+    expand: 'Show Code ▼',
+    collapse: 'Hide Code ▲',
   },
 };
 
@@ -351,12 +466,12 @@ const JA_JP: ShowcaseText = {
       actions: 'アクション Actions',
       typography: 'タイポグラフィ Typography',
       layout: 'レイアウト Layout',
-      inputs: 'フォーム入力 Inputs',
-      'data-display': 'データ表示 Data Display',
+      forms: 'フォーム Forms',
+      data: 'データ表示 Data Display',
       feedback: 'フィードバック Feedback',
       navigation: 'ナビゲーション Navigation',
-      overlays: 'オーバーレイ Overlays',
-      primitives: '基盤 Primitives',
+      overlay: 'オーバーレイ Overlay',
+      composite: '複合 Composite',
     },
   },
   studio: {
@@ -367,11 +482,40 @@ const JA_JP: ShowcaseText = {
     compare: '3 フレームワーク並列比較',
   },
   doc: {
+    propsFromSource: 'ソース自動抽出 ✓',
+    demoHeading: 'インタラクティブ Demo',
+    vpFull: 'レスポンシブ',
+    vpTablet: 'タブレット 768',
+    vpMobile: 'モバイル 390',
     controls: 'プロパティ',
     reset: 'リセット',
     examples: '使用例 Examples',
+    examplesMultiTag: 'React · Vue 3 · Web Components 完全対応 ✓',
+    examplesSingleTag: 'ライブソース ✓',
+    exampleLiveMulti: 'ライブ描画 · React / Vue 3 / Web Components 3端ソース',
+    exampleLiveSingle: 'ライブ描画 + 実ソースコード',
     props: 'Props（TypeScript 自動抽出）',
+    colName: '名前',
+    colType: '型',
+    colDefault: '初期値',
+    colDesc: '説明',
+    required: '必須',
+    eventsHeading: 'イベント Events',
+    ownEventsSuffix: '件の固有イベント',
+    paramsLabel: '引数',
+    nativeEventsPrefix: '+ ネイティブ',
+    nativeEventsSuffix:
+      'の標準イベントをすべて透過（React onClick / Vue 3 @click / Web Components addEventListener）— 詳細は',
+    commonEventsLink: '共通イベント →',
     localeBadge: '9 言語 i18n 連動中',
+  },
+  code: {
+    headless: '純 JS / コア',
+    server: 'Node サーバー / MCP',
+    copy: 'コピー',
+    copied: 'コピー済 ✓',
+    expand: 'コードを表示 ▼',
+    collapse: 'コードを隠す ▲',
   },
 };
 
@@ -428,12 +572,12 @@ const KO_KR: ShowcaseText = {
       actions: '액션 Actions',
       typography: '타이포그래피 Typography',
       layout: '레이아웃 Layout',
-      inputs: '폼 입력 Inputs',
-      'data-display': '데이터 표시 Data Display',
+      forms: '폼 Forms',
+      data: '데이터 표시 Data Display',
       feedback: '피드백 Feedback',
       navigation: '내비게이션 Navigation',
-      overlays: '오버레이 Overlays',
-      primitives: '인프라 Primitives',
+      overlay: '오버레이 Overlay',
+      composite: '복합 Composite',
     },
   },
   studio: {
@@ -444,11 +588,40 @@ const KO_KR: ShowcaseText = {
     compare: '3개 프레임워크 나란히 비교',
   },
   doc: {
+    propsFromSource: '소스 자동 추출 ✓',
+    demoHeading: '인터랙티브 Demo',
+    vpFull: '반응형',
+    vpTablet: '태블릿 768',
+    vpMobile: '모바일 390',
     controls: '속성 제어',
     reset: '초기화',
     examples: '예제 Examples',
+    examplesMultiTag: 'React · Vue 3 · Web Components 완전 정렬 ✓',
+    examplesSingleTag: '라이브 소스 ✓',
+    exampleLiveMulti: '실시간 렌더링 · React / Vue 3 / Web Components 소스',
+    exampleLiveSingle: '실시간 렌더링 + 실제 소스 파일',
     props: 'Props (TS 자동 추출)',
+    colName: '이름',
+    colType: '타입',
+    colDefault: '기본값',
+    colDesc: '설명',
+    required: '필수',
+    eventsHeading: '이벤트 Events',
+    ownEventsSuffix: '개 고유 이벤트',
+    paramsLabel: '매개변수',
+    nativeEventsPrefix: '+ 네이티브',
+    nativeEventsSuffix:
+      '표준 이벤트를 모두 전달합니다 (React onClick / Vue 3 @click / Web Components addEventListener) — 전체 가이드는',
+    commonEventsLink: '공통 이벤트 →',
     localeBadge: '9개 언어 i18n 활성',
+  },
+  code: {
+    headless: '순수 JS / 코어',
+    server: 'Node 백엔드 / MCP',
+    copy: '복사',
+    copied: '복사됨 ✓',
+    expand: '코드 펼치기 ▼',
+    collapse: '코드 접기 ▲',
   },
 };
 
@@ -505,12 +678,12 @@ const ES_ES: ShowcaseText = {
       actions: 'Acciones',
       typography: 'Tipografía',
       layout: 'Diseño',
-      inputs: 'Formularios',
-      'data-display': 'Datos',
+      forms: 'Formularios',
+      data: 'Datos',
       feedback: 'Feedback',
       navigation: 'Navegación',
-      overlays: 'Capas',
-      primitives: 'Primitivas',
+      overlay: 'Capas',
+      composite: 'Compuestos',
     },
   },
   studio: {
@@ -521,11 +694,40 @@ const ES_ES: ShowcaseText = {
     compare: 'Comparación 3F',
   },
   doc: {
+    propsFromSource: 'Props del código ✓',
+    demoHeading: 'Demo interactiva',
+    vpFull: 'Fluido',
+    vpTablet: 'Tableta 768',
+    vpMobile: 'Móvil 390',
     controls: 'Controles',
     reset: 'Restablecer',
     examples: 'Ejemplos',
+    examplesMultiTag: 'React · Vue 3 · Web Components sincronizados ✓',
+    examplesSingleTag: 'Código en vivo ✓',
+    exampleLiveMulti: 'Renderizado en vivo · Código React / Vue 3 / Web Components',
+    exampleLiveSingle: 'Renderizado en vivo + código real',
     props: 'Props (Extraídos de TS)',
+    colName: 'Nombre',
+    colType: 'Tipo',
+    colDefault: 'Por defecto',
+    colDesc: 'Descripción',
+    required: 'Obligatorio',
+    eventsHeading: 'Eventos',
+    ownEventsSuffix: 'propios del componente',
+    paramsLabel: 'Parámetros',
+    nativeEventsPrefix: '+ Reenvía todos los eventos nativos de',
+    nativeEventsSuffix:
+      '(React onClick / Vue 3 @click / Web Components addEventListener) — ver guía en',
+    commonEventsLink: 'Eventos comunes →',
     localeBadge: 'i18n de 9 idiomas activo',
+  },
+  code: {
+    headless: 'JS Puro / Núcleo',
+    server: 'Servidor Node / MCP',
+    copy: 'Copiar',
+    copied: 'Copiado ✓',
+    expand: 'Ver código ▼',
+    collapse: 'Ocultar código ▲',
   },
 };
 
@@ -582,12 +784,12 @@ const FR_FR: ShowcaseText = {
       actions: 'Actions',
       typography: 'Typographie',
       layout: 'Mise en page',
-      inputs: 'Formulaires',
-      'data-display': 'Données',
+      forms: 'Formulaires',
+      data: 'Données',
       feedback: 'Retours',
       navigation: 'Navigation',
-      overlays: 'Superpositions',
-      primitives: 'Primitives',
+      overlay: 'Superpositions',
+      composite: 'Composites',
     },
   },
   studio: {
@@ -598,11 +800,40 @@ const FR_FR: ShowcaseText = {
     compare: 'Comparaison 3F',
   },
   doc: {
+    propsFromSource: 'Props du code source ✓',
+    demoHeading: 'Démo interactive',
+    vpFull: 'Fluide',
+    vpTablet: 'Tablette 768',
+    vpMobile: 'Mobile 390',
     controls: 'Contrôles',
     reset: 'Réinitialiser',
     examples: 'Exemples',
+    examplesMultiTag: 'Parité React · Vue 3 · Web Components ✓',
+    examplesSingleTag: 'Code en direct ✓',
+    exampleLiveMulti: 'Rendu en direct · Sources React / Vue 3 / Web Components',
+    exampleLiveSingle: 'Rendu en direct + fichier source',
     props: 'Props (Extrait de TS)',
+    colName: 'Nom',
+    colType: 'Type',
+    colDefault: 'Défaut',
+    colDesc: 'Description',
+    required: 'Requis',
+    eventsHeading: 'Événements',
+    ownEventsSuffix: 'spécifiques au composant',
+    paramsLabel: 'Paramètres',
+    nativeEventsPrefix: '+ Transmet tous les événements natifs de',
+    nativeEventsSuffix:
+      '(React onClick / Vue 3 @click / Web Components addEventListener) — voir le guide dans',
+    commonEventsLink: 'Événements communs →',
     localeBadge: 'i18n 9 langues actif',
+  },
+  code: {
+    headless: 'JS Pur / Noyau',
+    server: 'Serveur Node / MCP',
+    copy: 'Copier',
+    copied: 'Copié ✓',
+    expand: 'Afficher le code ▼',
+    collapse: 'Masquer le code ▲',
   },
 };
 
@@ -659,12 +890,12 @@ const DE_DE: ShowcaseText = {
       actions: 'Aktionen',
       typography: 'Typografie',
       layout: 'Layout',
-      inputs: 'Formulare',
-      'data-display': 'Datenanzeige',
+      forms: 'Formulare',
+      data: 'Datenanzeige',
       feedback: 'Feedback',
       navigation: 'Navigation',
-      overlays: 'Overlays',
-      primitives: 'Grundlagen',
+      overlay: 'Overlays',
+      composite: 'Komposit',
     },
   },
   studio: {
@@ -675,11 +906,40 @@ const DE_DE: ShowcaseText = {
     compare: '3F-Vergleich',
   },
   doc: {
+    propsFromSource: 'Props aus Quellcode ✓',
+    demoHeading: 'Interaktive Demo',
+    vpFull: 'Fluid',
+    vpTablet: 'Tablet 768',
+    vpMobile: 'Mobil 390',
     controls: 'Parameter',
     reset: 'Zurücksetzen',
     examples: 'Beispiele',
+    examplesMultiTag: 'React · Vue 3 · Web Components synchron ✓',
+    examplesSingleTag: 'Live-Code ✓',
+    exampleLiveMulti: 'Live-Vorschau · React / Vue 3 / Web Components Quellcode',
+    exampleLiveSingle: 'Live-Vorschau + echter Quellcode',
     props: 'Props (Aus TS extrahiert)',
+    colName: 'Name',
+    colType: 'Typ',
+    colDefault: 'Standard',
+    colDesc: 'Beschreibung',
+    required: 'Erforderlich',
+    eventsHeading: 'Events',
+    ownEventsSuffix: 'komponentenspezifisch',
+    paramsLabel: 'Parameter',
+    nativeEventsPrefix: '+ Leitet alle nativen Events von',
+    nativeEventsSuffix:
+      'weiter (React onClick / Vue 3 @click / Web Components addEventListener) — Übersicht unter',
+    commonEventsLink: 'Standard-Events →',
     localeBadge: '9-Sprachen-i18n aktiv',
+  },
+  code: {
+    headless: 'Vanilla JS / Core',
+    server: 'Node-Server / MCP',
+    copy: 'Kopieren',
+    copied: 'Kopiert ✓',
+    expand: 'Code anzeigen ▼',
+    collapse: 'Code ausblenden ▲',
   },
 };
 
@@ -736,12 +996,12 @@ const AR_SA: ShowcaseText = {
       actions: 'الإجراءات Actions',
       typography: 'النصوص Typography',
       layout: 'التخطيط Layout',
-      inputs: 'الإدخال Inputs',
-      'data-display': 'عرض البيانات Data Display',
+      forms: 'النماذج Forms',
+      data: 'عرض البيانات Data Display',
       feedback: 'التنبيهات Feedback',
       navigation: 'التنقل Navigation',
-      overlays: 'الطبقات Overlays',
-      primitives: 'الأساسيات Primitives',
+      overlay: 'الطبقات Overlay',
+      composite: 'مركّب Composite',
     },
   },
   studio: {
@@ -752,11 +1012,40 @@ const AR_SA: ShowcaseText = {
     compare: 'مقارنة الأطر الثلاثة',
   },
   doc: {
+    propsFromSource: 'مستخرجة من المصدر ✓',
+    demoHeading: 'العرض التفاعلي Demo',
+    vpFull: 'مرن',
+    vpTablet: 'لوحي 768',
+    vpMobile: 'جوال 390',
     controls: 'الخصائص',
     reset: 'إعادة ضبط',
     examples: 'أمثلة حية',
+    examplesMultiTag: 'توافق كامل React · Vue 3 · Web Components ✓',
+    examplesSingleTag: 'مصدر حي ✓',
+    exampleLiveMulti: 'عرض حي · شيفرة React و Vue 3 و Web Components',
+    exampleLiveSingle: 'عرض حي + ملف المصدر الحقيقي',
     props: 'الخصائص Props (مستخرجة من TS)',
+    colName: 'الاسم',
+    colType: 'النوع',
+    colDefault: 'الافتراضي',
+    colDesc: 'الوصف',
+    required: 'مطلوب',
+    eventsHeading: 'الأحداث Events',
+    ownEventsSuffix: 'خاص بالمكوّن',
+    paramsLabel: 'المعاملات',
+    nativeEventsPrefix: '+ يمرّر جميع أحداث العنصر الأصلي',
+    nativeEventsSuffix:
+      'القياسية (React onClick / Vue 3 @click / Web Components addEventListener) — الدليل الكامل في',
+    commonEventsLink: 'الأحداث المشتركة ←',
     localeBadge: 'دعم 9 لغات و RTL مفعّل',
+  },
+  code: {
+    headless: 'JS صافي / النواة',
+    server: 'خادم Node / MCP',
+    copy: 'نسخ',
+    copied: 'تم النسخ ✓',
+    expand: 'عرض الشيفرة ▼',
+    collapse: 'إخفاء الشيفرة ▲',
   },
 };
 

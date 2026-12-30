@@ -24,6 +24,7 @@ import * as MsVue from '@magic-scope/vue';
 import { toast as wcToast } from '@magic-scope/wc';
 import { useEffect, useRef, useState } from 'react';
 import { createApp, defineComponent, h, ref } from 'vue';
+import { useShowcaseTranslator } from '../core/localeCatalog';
 import { getShowcaseText } from '../core/showcaseI18n';
 import { setPrefs, useThemePrefs } from '../core/themeState';
 import { CodeBlock } from '../ui/CodeBlock';
@@ -381,11 +382,12 @@ registerAll(); // 注册全部 <ms-*> 原生标签`,
 export function FrameworkStudio() {
   const prefs = useThemePrefs();
   const txt = getShowcaseText(prefs.locale);
+  const tr = useShowcaseTranslator(prefs.locale);
   const [mode, setMode] = useState<ViewMode>('compare');
 
   return (
     <article className="sc-studio">
-      <header className="sc-studio-hero">
+      <header className="sc-studio-hero" data-ms-i18n-native>
         <div className="sc-studio-hero__badge">
           <span className="sc-studio-hero__dot" aria-hidden="true" />
           {txt.studio.eyebrow}
@@ -412,7 +414,7 @@ export function FrameworkStudio() {
                     className="sc-theme-chip__dot"
                     style={{ background: t?.color.primary ?? '#8B5CF6' }}
                   />
-                  {f.label}
+                  {tr(f.label)}
                 </button>
               );
             })}

@@ -1,5 +1,6 @@
 import { Component, type ReactNode, useEffect, useRef, useState } from 'react';
 import { eventExampleSources, parseEventParams } from '../core/eventSig';
+import { useShowcaseTranslator } from '../core/localeCatalog';
 import {
   getFrameworkSnippet,
   hasMultiFramework,
@@ -37,13 +38,6 @@ function ExternalFrameworkStage({
   return <div ref={hostRef} className="sc-ext-stage" />;
 }
 
-// 设备视口档（展示容器查询自适应 + 移动端形态切换）。
-const VIEWPORTS = [
-  { id: 'full', label: '自适应', width: '100%' },
-  { id: 'tablet', label: '平板 768', width: 'min(768px, 100%)' },
-  { id: 'mobile', label: '移动 390', width: 'min(390px, 100%)' },
-] as const;
-
 // meta.spread 元素 → 对应 HTMLElement 类型(校正继承事件签名的元素泛型)。
 const NATIVE_EL: Record<string, string> = {
   button: 'HTMLButtonElement',
@@ -76,21 +70,23 @@ class DemoBoundary extends Component<{ children: ReactNode }, { error: Error | n
 function ControlField({
   control,
   value,
+  tr,
   onChange,
 }: {
   control: Control;
   value: string | number | boolean;
+  tr: (raw: string | undefined) => string;
   onChange: (v: string | number | boolean) => void;
 }) {
   if (control.type === 'select') {
     return (
       <label className="sc-ctl">
-        <span className="sc-ctl__label">{control.label}</span>
+        <span className="sc-ctl__label">{tr(control.label)}</span>
         <div className="sc-ctl__select">
           <select value={String(value)} onChange={(e) => onChange(e.target.value)}>
             {control.options.map((o) => (
               <option key={o.value} value={o.value}>
-                {o.label}
+                {tr(o.label)}
               </option>
             ))}
           </select>
@@ -107,14 +103,14 @@ function ControlField({
           checked={Boolean(value)}
           onChange={(e) => onChange(e.target.checked)}
         />
-        <span className="sc-ctl__label">{control.label}</span>
+        <span className="sc-ctl__label">{tr(control.label)}</span>
       </label>
     );
   }
   if (control.type === 'number') {
     return (
       <label className="sc-ctl">
-        <span className="sc-ctl__label">{control.label}</span>
+        <span className="sc-ctl__label">{tr(control.label)}</span>
         <input
           type="number"
           className="sc-ctl__input"
@@ -127,14 +123,15 @@ function ControlField({
       </label>
     );
   }
+  const displayVal = value === control.default ? tr(String(value)) : String(value);
   return (
     <label className="sc-ctl">
-      <span className="sc-ctl__label">{control.label}</span>
+      <span className="sc-ctl__label">{tr(control.label)}</span>
       <input
         type="text"
         className="sc-ctl__input"
-        value={String(value)}
-        placeholder={control.placeholder}
+        value={displayVal}
+        placeholder={control.placeholder ? tr(control.placeholder) : undefined}
         onChange={(e) => onChange(e.target.value)}
       />
     </label>
@@ -151,7 +148,19 @@ export function ComponentDocV2({
   const { meta, react } = doc;
   const prefs = useThemePrefs();
   const txt = getShowcaseText(prefs.locale);
+  const tr = useShowcaseTranslator(prefs.locale);
   const { values, set, reset } = useControls(meta.controls);
+  const localizedValues: ControlValues = { ...values };
+  for (const c of meta.controls) {
+    if (c.type === 'text' && values[c.prop] === c.default) {
+      localizedValues[c.prop] = tr(String(c.default));
+    }
+  }
+  const viewports = [
+    { id: 'full', label: txt.doc.vpFull, width: '100%' },
+    { id: 'tablet', label: txt.doc.vpTablet, width: 'min(768px, 100%)' },
+    { id: 'mobile', label: txt.doc.vpMobile, width: 'min(390px, 100%)' },
+  ] as const;
   const [vp, setVp] = useState<string>('full');
   const multi = hasMultiFramework(meta.id);
   const [fw, setFw] = useState<ActiveFramework>('react');
@@ -167,33 +176,33 @@ export function ComponentDocV2({
     const fixed = elType ? type.replace(/HTMLDivElement/g, elType) : type;
     return fixed.replace(/^\((.+)\)$/, '$1');
   };
-  const width = VIEWPORTS.find((v) => v.id === vp)?.width ?? '100%';
+  const width = viewports.find((v) => v.id === vp)?.width ?? '100%';
 
   return (
     <article className="sc-view">
-      <header className="sc-view__head">
+      <header className="sc-view__head" data-ms-i18n-native>
         <div className="sc-view__crumb">
           {categoryLabel}
-          <span className="sc-badge-src" title="props 由真实 TS 类型自动抽取">
-            props 源自源码 ✓
+          <span className="sc-badge-src" title={txt.doc.props}>
+            {txt.doc.propsFromSource}
           </span>
           {multi && (
-            <span className="sc-badge-fw" title="已同步提供 Vue 3 与原生 Web Components">
+            <span className="sc-badge-fw" title={txt.doc.examplesMultiTag}>
               React · Vue 3 · Web Components
             </span>
           )}
         </div>
         <h1 className="sc-h1">{meta.name}</h1>
-        <p className="sc-summary">{meta.summary}</p>
-        {meta.description && <p className="sc-desc">{meta.description}</p>}
+        <p className="sc-summary">{tr(meta.summary)}</p>
+        {meta.description && <p className="sc-desc">{tr(meta.description)}</p>}
       </header>
 
       <section className="sc-section">
         <div className="sc-section__head">
-          <h2 className="sc-h2">演示 Demo</h2>
+          <h2 className="sc-h2">{txt.doc.demoHeading}</h2>
           <div className="sc-section__tools">
             {multi && (
-              <fieldset className="sc-seg2" aria-label="框架切换">
+              <fieldset className="sc-seg2" aria-label="Framework">
                 {(
                   [
                     ['react', 'React'],
@@ -214,8 +223,8 @@ export function ComponentDocV2({
                 ))}
               </fieldset>
             )}
-            <fieldset className="sc-seg2" aria-label="视口">
-              {VIEWPORTS.map((v) => (
+            <fieldset className="sc-seg2" aria-label="Viewport">
+              {viewports.map((v) => (
                 <button
                   key={v.id}
                   type="button"
@@ -239,15 +248,15 @@ export function ComponentDocV2({
             >
               <DemoBoundary key={`${meta.id}-${fw}`}>
                 {fw === 'react' ? (
-                  <react.Playground values={values} />
+                  <react.Playground values={localizedValues} />
                 ) : (
-                  <ExternalFrameworkStage id={meta.id} fw={fw} values={values} />
+                  <ExternalFrameworkStage id={meta.id} fw={fw} values={localizedValues} />
                 )}
               </DemoBoundary>
             </div>
           </div>
           {meta.controls.length > 0 && (
-            <aside className="sc-demo__controls">
+            <aside className="sc-demo__controls" data-ms-i18n-native>
               <div className="sc-controls__head">
                 <span>{txt.doc.controls}</span>
                 <button type="button" className="sc-reset" onClick={reset}>
@@ -260,6 +269,7 @@ export function ComponentDocV2({
                     key={c.prop}
                     control={c}
                     value={values[c.prop]}
+                    tr={tr}
                     onChange={(v) => set(c.prop, v)}
                   />
                 ))}
@@ -274,8 +284,8 @@ export function ComponentDocV2({
               defaultOpen
               preferredFramework={fw}
               sources={{
-                vue: getFrameworkSnippet(meta.id, 'vue', values),
-                wc: getFrameworkSnippet(meta.id, 'wc', values),
+                vue: getFrameworkSnippet(meta.id, 'vue', localizedValues),
+                wc: getFrameworkSnippet(meta.id, 'wc', localizedValues),
               }}
             />
           </div>
@@ -286,10 +296,10 @@ export function ComponentDocV2({
         <section className="sc-section">
           <div className="sc-section__head">
             <h2 className="sc-h2">
-              {txt.doc.examples}（{multi ? 'React · Vue 3 · Web Components ✓' : 'Live ✓'}）
+              {txt.doc.examples}（{multi ? txt.doc.examplesMultiTag : txt.doc.examplesSingleTag}）
             </h2>
             {multi && (
-              <fieldset className="sc-seg2" aria-label="示例源码框架">
+              <fieldset className="sc-seg2" aria-label="Example source framework">
                 {(
                   [
                     ['react', 'React'],
@@ -317,12 +327,8 @@ export function ComponentDocV2({
               return (
                 <div key={d.name} className="sc-example">
                   <div className="sc-example__head">
-                    <strong>{d.name}</strong>
-                    <span>
-                      {multi
-                        ? '实时渲染 · React / Vue 3 / Web Components 三端示例源码'
-                        : '实时渲染 + 真实源码,同一文件'}
-                    </span>
+                    <strong>{tr(d.name)}</strong>
+                    <span>{multi ? txt.doc.exampleLiveMulti : txt.doc.exampleLiveSingle}</span>
                   </div>
                   <div className="sc-example__stage">
                     <DemoBoundary>
@@ -338,16 +344,16 @@ export function ComponentDocV2({
       )}
 
       {propRows.length > 0 && (
-        <section className="sc-section">
+        <section className="sc-section" data-ms-i18n-native>
           <h2 className="sc-h2">{txt.doc.props}</h2>
           <div className="sc-table-wrap">
             <table className="sc-proptable">
               <thead>
                 <tr>
-                  <th>名称</th>
-                  <th>类型</th>
-                  <th>默认值</th>
-                  <th>说明</th>
+                  <th>{txt.doc.colName}</th>
+                  <th>{txt.doc.colType}</th>
+                  <th>{txt.doc.colDefault}</th>
+                  <th>{txt.doc.colDesc}</th>
                 </tr>
               </thead>
               <tbody>
@@ -356,7 +362,7 @@ export function ComponentDocV2({
                     <td>
                       <code className="sc-code-name">{p.name}</code>
                       {p.required && (
-                        <span className="sc-req" title="必填">
+                        <span className="sc-req" title={txt.doc.required}>
                           {' '}
                           *
                         </span>
@@ -372,7 +378,7 @@ export function ComponentDocV2({
                         '—'
                       )}
                     </td>
-                    <td>{p.description}</td>
+                    <td>{tr(p.description)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -382,13 +388,14 @@ export function ComponentDocV2({
       )}
 
       {(ownEvents.length > 0 || meta.spread) && (
-        <section className="sc-section">
+        <section className="sc-section" data-ms-i18n-native>
           <div className="sc-section__head">
             <h2 className="sc-h2">
-              事件 Events{ownEvents.length > 0 ? `（${ownEvents.length} 个组件专有）` : ''}
+              {txt.doc.eventsHeading}
+              {ownEvents.length > 0 ? `（${ownEvents.length} ${txt.doc.ownEventsSuffix}）` : ''}
             </h2>
             {multi && ownEvents.length > 0 && (
-              <fieldset className="sc-seg2" aria-label="事件示例框架">
+              <fieldset className="sc-seg2" aria-label="Event source framework">
                 {(
                   [
                     ['react', 'React'],
@@ -426,7 +433,7 @@ export function ComponentDocV2({
                     </div>
                     {params.length > 0 && (
                       <div className="sc-event__params">
-                        <span className="sc-event__plabel">参数</span>
+                        <span className="sc-event__plabel">{txt.doc.paramsLabel}</span>
                         <ul>
                           {params.map((p) => {
                             const desc = paramDoc(p.name);
@@ -438,14 +445,14 @@ export function ComponentDocV2({
                                 </code>
                                 <span className="sc-event__psep">:</span>
                                 <code className="sc-code-type">{p.type}</code>
-                                {desc && <span className="sc-event__pdesc">— {desc}</span>}
+                                {desc && <span className="sc-event__pdesc">— {tr(desc)}</span>}
                               </li>
                             );
                           })}
                         </ul>
                       </div>
                     )}
-                    {e.description && <p className="sc-event__desc">{e.description}</p>}
+                    {e.description && <p className="sc-event__desc">{tr(e.description)}</p>}
                     <CodeBlock
                       sources={eventExampleSources(meta.name, meta.id, e.name, params, multi)}
                       preferredFramework={fw}
@@ -458,10 +465,8 @@ export function ComponentDocV2({
 
           {meta.spread && (
             <p className="sc-event__native">
-              + 透传原生 <code>&lt;{meta.spread}&gt;</code> 的全部标准事件（React{' '}
-              <code>onClick</code> / Vue 3 <code>@click</code> / Web Components{' '}
-              <code>addEventListener('click', …)</code>）—— 完整三框架映射清单与示例见{' '}
-              <a href="#/~events">通用事件 →</a>
+              {txt.doc.nativeEventsPrefix} <code>&lt;{meta.spread}&gt;</code>{' '}
+              {txt.doc.nativeEventsSuffix} <a href="#/~events">{txt.doc.commonEventsLink}</a>
             </p>
           )}
         </section>

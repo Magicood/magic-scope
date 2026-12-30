@@ -1,6 +1,7 @@
 import { applyDocumentLocale, getLocale } from '@magic-scope/core';
 import { setDensity, setMotion, setTheme } from '@magic-scope/tokens';
 import { useSyncExternalStore } from 'react';
+import { ensureLocaleCatalog } from './localeCatalog';
 
 // 展示站主题与国际化偏好的唯一真相源:顶栏、预设画廊与三框架引擎共用同一份状态,
 // 持久化到 localStorage 并在启动时无闪烁恢复(配色/明暗 = setTheme,动效/密度/光影/语言与 RTL 各自落地)。
@@ -55,6 +56,7 @@ function apply(p: ThemePrefs): void {
   setDensity(p.density);
   document.documentElement.dataset.msFx = p.fx;
   applyDocumentLocale(p.locale);
+  void ensureLocaleCatalog(p.locale);
 }
 
 /** 启动时调用(main.tsx 注册主题后):按持久化偏好落地,避免首屏闪烁。 */

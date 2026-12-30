@@ -1,15 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { getShowcaseText } from '../core/showcaseI18n';
+import { useThemePrefs } from '../core/themeState';
 import type { FrameworkId } from '../core/types';
 
 export type CodeTabId = FrameworkId | 'headless' | 'server';
-
-const CODE_TABS: { id: CodeTabId; label: string }[] = [
-  { id: 'react', label: 'React' },
-  { id: 'vue', label: 'Vue 3' },
-  { id: 'wc', label: 'Web Components' },
-  { id: 'headless', label: '纯 JS / 内核' },
-  { id: 'server', label: 'Node 后端 / MCP' },
-];
 
 /**
  * 代码块：支持 React / Vue 3 / Web Components / 纯 JS 内核 / Node 后端多端源码切换、
@@ -24,7 +18,17 @@ export function CodeBlock({
   preferredFramework?: CodeTabId;
   defaultOpen?: boolean;
 }) {
-  const firstAvailable = CODE_TABS.find((f) => sources[f.id])?.id ?? 'react';
+  const prefs = useThemePrefs();
+  const txt = getShowcaseText(prefs.locale);
+  const codeTabs: { id: CodeTabId; label: string }[] = [
+    { id: 'react', label: 'React' },
+    { id: 'vue', label: 'Vue 3' },
+    { id: 'wc', label: 'Web Components' },
+    { id: 'headless', label: txt.code.headless },
+    { id: 'server', label: txt.code.server },
+  ];
+
+  const firstAvailable = codeTabs.find((f) => sources[f.id])?.id ?? 'react';
   const [active, setActive] = useState<CodeTabId>(
     preferredFramework && sources[preferredFramework] ? preferredFramework : firstAvailable,
   );
@@ -51,8 +55,8 @@ export function CodeBlock({
   }, [active, firstAvailable, sources]);
 
   const code = (sources[active] ?? '').trim();
-  const visibleTabs = CODE_TABS.filter((f) => Boolean(sources[f.id]));
-  const tabsToShow = visibleTabs.length > 0 ? visibleTabs : CODE_TABS.slice(0, 3);
+  const visibleTabs = codeTabs.filter((f) => Boolean(sources[f.id]));
+  const tabsToShow = visibleTabs.length > 0 ? visibleTabs : codeTabs.slice(0, 3);
 
   const copy = async () => {
     try {
@@ -65,7 +69,7 @@ export function CodeBlock({
   };
 
   return (
-    <div className="sc-codeblock" data-open={open ? '' : undefined}>
+    <div className="sc-codeblock" data-open={open ? '' : undefined} data-ms-i18n-native>
       <div className="sc-codeblock__bar">
         <div className="sc-codeblock__tabs">
           {tabsToShow.map((f) => {
@@ -87,7 +91,7 @@ export function CodeBlock({
         <div className="sc-codeblock__actions">
           {open && (
             <button type="button" className="sc-codebtn" onClick={copy}>
-              {copied ? '已复制 ✓' : '复制'}
+              {copied ? txt.code.copied : txt.code.copy}
             </button>
           )}
           <button
@@ -96,7 +100,7 @@ export function CodeBlock({
             aria-expanded={open}
             onClick={() => setOpen((o) => !o)}
           >
-            {open ? '收起代码 ▲' : '展开代码 ▼'}
+            {open ? txt.code.collapse : txt.code.expand}
           </button>
         </div>
       </div>
