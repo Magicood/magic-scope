@@ -1063,6 +1063,9 @@
   }
   .sc-sidebar__locale > span {
     flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
     white-space: nowrap;
   }
   .sc-sidebar__locale .ms-select {
@@ -3021,4 +3024,229 @@
   font-family: var(--ms-font-mono);
   font-size: 0.75rem;
   line-height: 1.55;
+}
+
+/* ======================== 自研图标画廊 (@magic-scope/icons) ======================== */
+.sc-icons-toolbar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(11.5rem, 100%), 1fr));
+  gap: 0.75rem;
+  align-items: end;
+  margin-block-start: 0.9rem;
+  padding: 0.85rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-lg);
+  background: color-mix(in oklab, var(--ms-color-surface) 82%, transparent);
+}
+
+.sc-icons-toolbar__search {
+  grid-column: 1 / -1;
+}
+
+.sc-icons-toolbar__ctl {
+  display: grid;
+  gap: 0.3rem;
+  min-inline-size: 0;
+}
+
+.sc-icons-toolbar__switches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+  padding-block: 0.25rem;
+}
+
+.sc-icons-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-block-start: 0.75rem;
+}
+
+.sc-icon-inspector {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1rem;
+  border: 1px solid color-mix(in oklab, var(--ms-color-primary) 26%, var(--ms-color-border));
+  border-radius: var(--ms-radius-xl, 16px);
+  background: color-mix(in oklab, var(--ms-color-surface) 92%, transparent);
+}
+
+.sc-icon-inspector__preview {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1.1rem;
+  align-items: center;
+}
+
+.sc-icon-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 8.25rem;
+  block-size: 8.25rem;
+  border: 1px solid var(--ms-color-border-strong);
+  border-radius: var(--ms-radius-lg);
+  background: var(--ms-color-surface-sunken, var(--ms-color-bg));
+  overflow: hidden;
+}
+
+.sc-icon-stage[data-grid] {
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in oklab, var(--ms-color-primary) 12%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--ms-color-primary) 12%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 11px 11px;
+}
+
+.sc-icon-stage[data-grid]::after {
+  content: "";
+  position: absolute;
+  inset: 0.9rem;
+  border: 1px dashed color-mix(in oklab, var(--ms-color-primary) 35%, transparent);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.sc-icon-inspector__info {
+  display: grid;
+  gap: 0.55rem;
+  min-inline-size: 0;
+}
+
+.sc-icon-inspector__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.96rem;
+}
+
+.sc-icon-inspector__title-row code {
+  padding: 0.1rem 0.42rem;
+  border-radius: var(--ms-radius-sm);
+  background: color-mix(in oklab, var(--ms-color-primary) 12%, transparent);
+  color: var(--ms-color-primary);
+  font-family: var(--ms-font-mono);
+  font-size: 0.78rem;
+}
+
+.sc-icon-tri-proof {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.sc-icon-tri-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-color-bg);
+  font-size: 0.74rem;
+  color: var(--ms-color-fg-muted);
+}
+
+.sc-icon-tri-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 1.75rem;
+  min-block-size: 1.75rem;
+  color: var(--ms-color-fg);
+}
+
+.sc-icon-inspector__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.sc-icon-inspector__code {
+  min-inline-size: 0;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-md);
+  overflow: hidden;
+}
+
+.sc-icons-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(7.6rem, 100%), 1fr));
+  gap: 0.6rem;
+}
+
+.sc-icon-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  min-block-size: 6.4rem;
+  padding: 0.7rem 0.45rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-lg);
+  background: color-mix(in oklab, var(--ms-color-surface) 88%, transparent);
+  color: var(--ms-color-fg);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    border-color var(--ms-dur-fast) var(--ms-ease-standard),
+    background-color var(--ms-dur-fast) var(--ms-ease-standard),
+    transform var(--ms-dur-fast) var(--ms-ease-standard);
+}
+
+@media (hover: hover) {
+  .sc-icon-card:hover {
+    border-color: color-mix(in oklab, var(--ms-color-primary) 55%, var(--ms-color-border));
+    background: color-mix(in oklab, var(--ms-color-primary) 6%, var(--ms-color-surface));
+    transform: translateY(-2px);
+  }
+}
+
+.sc-icon-card[data-active] {
+  border-color: var(--ms-color-primary);
+  background: color-mix(in oklab, var(--ms-color-primary) 12%, var(--ms-color-surface));
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--ms-color-primary) 24%, transparent);
+}
+
+.sc-icon-card__glyph {
+  display: grid;
+  place-items: center;
+  min-block-size: 2.35rem;
+}
+
+.sc-icon-card__name {
+  font-family: var(--ms-font-mono);
+  font-size: 0.71rem;
+  color: var(--ms-color-fg);
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sc-icon-card__label {
+  font-size: 0.7rem;
+  color: var(--ms-color-fg-muted);
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .sc-icon-inspector__preview {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
 }

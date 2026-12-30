@@ -14,6 +14,7 @@ const ROOT = join(import.meta.dirname, '..');
 // 阈值留余量给后续组件增长,仅拦截「误打包依赖 / CSS 失控」级别的暴涨(那会是 100KB+ 量级)。
 const CHECKS = [
   { label: '@magic-scope/tokens  index.js', file: 'packages/tokens/dist/index.js', limitKb: 3 },
+  { label: '@magic-scope/icons   index.cjs', file: 'packages/icons/dist/index.cjs', limitKb: 18 },
   { label: '@magic-scope/browser index.js', file: 'packages/browser/dist/index.js', limitKb: 24 },
   { label: '@magic-scope/server  index.js', file: 'packages/server/dist/index.js', limitKb: 22 },
   { label: '@magic-scope/mcp     index.js', file: 'packages/mcp/dist/index.js', limitKb: 30 },

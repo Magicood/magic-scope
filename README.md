@@ -20,7 +20,7 @@
 | **Lumina Studio 样板站** | https://magicood.github.io/magic-scope/shop/ | 双面电商与创作者造物馆：OKLCH 吸色与图像裁剪定制、瀑布流精选、真实库存扣减结算、商家万级订单履约中台 |
 
 - **仓库:** `magic-scope` ｜ **npm scope:** `@magic-scope`
-- **9 大核心包:** `@magic-scope/tokens` · `@magic-scope/styles` · `@magic-scope/core` · `@magic-scope/browser` · `@magic-scope/server` · `@magic-scope/mcp` · `@magic-scope/react` · `@magic-scope/vue` · `@magic-scope/wc`
+- **10 大核心包:** `@magic-scope/tokens` · `@magic-scope/styles` · `@magic-scope/icons` · `@magic-scope/core` · `@magic-scope/browser` · `@magic-scope/server` · `@magic-scope/mcp` · `@magic-scope/react` · `@magic-scope/vue` · `@magic-scope/wc`
 
 ---
 
@@ -46,12 +46,13 @@
 
 ---
 
-## 9 大包架构一览
+## 10 大包架构一览
 
 | 包名 | 职责 |
 | --- | --- |
 | `@magic-scope/tokens` | OKLCH 派生主题引擎（14 家族 / 28 套预设 + 自定义派生 + View Transitions 换肤） |
 | `@magic-scope/styles` | 框架无关共享样式真源（8 层 Cascade Layers、极光材质、容器查询与移动端适配） |
+| `@magic-scope/icons` | 128 枚 100% 纯自研 24×24 几何图标库（`outline` / `duotone` / `solid` · React / Vue 3 / WC / SVG Sprite / `registerIcons()`） |
 | `@magic-scope/core` | 无头状态机内核、RK4 弹簧物理引擎、i18n 与 22 大复合场景纯算法引擎 |
 | `@magic-scope/browser` | 34 项全端/移动端现代 Web API 封装、宿主识别与优雅降级引擎 |
 | `@magic-scope/server` | 零依赖 Node.js 全栈配套服务（分片秒传 / SSE / 服务端网格 / MCP HTTP） |

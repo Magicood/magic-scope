@@ -1,0 +1,103 @@
+{
+  "name": "@magic-scope/icons",
+  "version": "0.1.0",
+  "description": "100% 纯自研多框架极光几何图标库（React / Vue 3 / Web Components / SSR SVG / Sprite，原生支持 outline / duotone / solid）",
+  "type": "module",
+  "license": "Apache-2.0",
+  "sideEffects": false,
+  "keywords": [
+    "icons",
+    "svg-icons",
+    "react-icons",
+    "vue-icons",
+    "web-components",
+    "duotone",
+    "design-system",
+    "magic-scope"
+  ],
+  "homepage": "https://github.com/Magicood/magic-scope/tree/main/packages/icons#readme",
+  "bugs": {
+    "url": "https://github.com/Magicood/magic-scope/issues"
+  },
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./react": {
+      "import": {
+        "types": "./dist/react.d.ts",
+        "default": "./dist/react.js"
+      },
+      "require": {
+        "types": "./dist/react.d.cts",
+        "default": "./dist/react.cjs"
+      }
+    },
+    "./vue": {
+      "import": {
+        "types": "./dist/vue.d.ts",
+        "default": "./dist/vue.js"
+      },
+      "require": {
+        "types": "./dist/vue.d.cts",
+        "default": "./dist/vue.cjs"
+      }
+    },
+    "./wc": {
+      "import": {
+        "types": "./dist/wc.d.ts",
+        "default": "./dist/wc.js"
+      },
+      "require": {
+        "types": "./dist/wc.d.cts",
+        "default": "./dist/wc.cjs"
+      }
+    }
+  },
+  "peerDependencies": {
+    "react": ">=18.0.0",
+    "vue": ">=3.4.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Magicood/magic-scope.git",
+    "directory": "packages/icons"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.17",
+    "react": "^19.2.7",
+    "vue": "^3.5.38"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  }
+}

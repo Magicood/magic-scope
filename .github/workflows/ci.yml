@@ -78,6 +78,7 @@ jobs:
       - name: 包发布质量 (publint)
         run: |
           npx -y publint packages/tokens
+          npx -y publint packages/icons
           npx -y publint packages/react
 
       - name: 类型导出正确性 (are-the-types-wrong)
@@ -85,6 +86,7 @@ jobs:
           # 忽略 no-resolution:CSS 导出无类型、node10 不支持 exports 子路径,均为已知误报;
           # JS 入口的 false-esm / cjs-resolves-to-esm 等真问题仍会拦截。
           npx -y @arethetypeswrong/cli --pack packages/tokens --ignore-rules no-resolution
+          npx -y @arethetypeswrong/cli --pack packages/icons --ignore-rules no-resolution
           npx -y @arethetypeswrong/cli --pack packages/react --ignore-rules no-resolution
 
       - name: 包体积守卫 (gzip)

@@ -47,6 +47,22 @@ export default defineConfig({
         replacement: fileURLToPath(new URL('../../packages/tokens/src/index.ts', import.meta.url)),
       },
       {
+        find: '@magic-scope/icons/react',
+        replacement: fileURLToPath(new URL('../../packages/icons/src/react.tsx', import.meta.url)),
+      },
+      {
+        find: '@magic-scope/icons/vue',
+        replacement: fileURLToPath(new URL('../../packages/icons/src/vue.ts', import.meta.url)),
+      },
+      {
+        find: '@magic-scope/icons/wc',
+        replacement: fileURLToPath(new URL('../../packages/icons/src/wc.ts', import.meta.url)),
+      },
+      {
+        find: '@magic-scope/icons',
+        replacement: fileURLToPath(new URL('../../packages/icons/src/index.ts', import.meta.url)),
+      },
+      {
         find: '@magic-scope/core',
         replacement: fileURLToPath(new URL('../../packages/core/src/index.ts', import.meta.url)),
       },

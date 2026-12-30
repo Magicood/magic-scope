@@ -22,3 +22,24 @@
     unicode-bidi: isolate;
   }
 }
+
+/* 自研图标库 (@magic-scope/icons) 持续旋转与减少动效降级守卫 */
+@keyframes ms-icon-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@layer ms.motion {
+  .ms-icon--spin {
+    animation: ms-icon-spin 1s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ms-icon--spin {
+      animation: none;
+    }
+  }
+  [data-ms-motion="off"] .ms-icon--spin {
+    animation: none;
+  }
+}

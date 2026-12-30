@@ -36,6 +36,18 @@ export interface McpBackendEndpoint {
 export const MCP_COMPONENT_CATALOG: ReadonlyArray<McpComponentEntry> = [
   // 核心基础与表单
   {
+    id: 'icons',
+    name: 'MsIcon (@magic-scope/icons)',
+    layer: 'core',
+    category: 'display',
+    summary:
+      '128 枚 100% 纯自研 24×24 光学网格极光几何图标库，原生支持 outline/duotone/solid 三风格、语义色调、SVG Sprite 与 registerIcons() 业务白标扩展',
+    frameworks: ['react', 'vue', 'wc'],
+    keyProps: ['name', 'size', 'variant', 'strokeWidth', 'tone', 'spin', 'rotate', 'flip', 'label'],
+    keyEvents: ['onClick / @click / click'],
+    keywords: ['图标', 'icon', 'svg', 'duotone', 'sprite', '矢量', 'icons'],
+  },
+  {
     id: 'button',
     name: 'Button',
     layer: 'core',

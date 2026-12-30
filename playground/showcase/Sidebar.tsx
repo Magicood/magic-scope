@@ -1,7 +1,9 @@
 import { listLocalePacks } from '@magic-scope/core';
+import { GlobeIcon, SearchIcon } from '@magic-scope/icons/react';
 import { Input, Select } from '@magic-scope/react';
 import { useEffect, useRef } from 'react';
 import { CATALOG, CATEGORIES } from './core/catalog';
+import { useShowcaseTranslator } from './core/localeCatalog';
 import { getShowcaseText } from './core/showcaseI18n';
 import { setPrefs, useThemePrefs } from './core/themeState';
 
@@ -18,6 +20,7 @@ export function Sidebar({ activeId, query, onQuery, open, onClose }: SidebarProp
   const navRef = useRef<HTMLElement | null>(null);
   const prefs = useThemePrefs();
   const txt = getShowcaseText(prefs.locale);
+  const tr = useShowcaseTranslator(prefs.locale);
   const locales = listLocalePacks();
   const q = query.trim().toLowerCase();
   const match = (text: string) => text.toLowerCase().includes(q);
@@ -42,6 +45,12 @@ export function Sidebar({ activeId, query, onQuery, open, onClose }: SidebarProp
       label: txt.sidebar.motion,
       count: '20',
       keywords: 'motion reveal 动效 倾斜 聚光灯 水波纹 扫光 物理 编排',
+    },
+    {
+      id: '~icons',
+      label: tr('◇ 自研图标库'),
+      count: '128',
+      keywords: 'icons 图标 svg duotone outline solid sprite 几何 图标库',
     },
     {
       id: '~fullstack',
@@ -106,21 +115,13 @@ export function Sidebar({ activeId, query, onQuery, open, onClose }: SidebarProp
             onClear={() => onQuery('')}
             placeholder={txt.sidebar.drawerSearch}
             aria-label={txt.sidebar.drawerSearch}
-            prefix={
-              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-                <circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-                <path
-                  d="M11 11l3.5 3.5"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                />
-              </svg>
-            }
+            prefix={<SearchIcon size={14} />}
           />
         </div>
         <div className="sc-sidebar__locale">
-          <span id="sc-sidebar-locale-label">🌐 {txt.topbar.language}</span>
+          <span id="sc-sidebar-locale-label" className="sc-sidebar__locale-lbl">
+            <GlobeIcon size={14} /> {txt.topbar.language}
+          </span>
           <Select
             size="sm"
             aria-labelledby="sc-sidebar-locale-label"

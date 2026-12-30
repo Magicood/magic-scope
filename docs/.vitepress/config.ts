@@ -13,6 +13,7 @@ export default defineConfig({
     nav: [
       { text: '快速上手', link: '/getting-started' },
       { text: '组件总览', link: '/' },
+      { text: '自研图标', link: '/icons' },
       { text: '场景引擎', link: '/scenarios' },
       { text: '浏览器与移动端', link: '/browser-capabilities' },
       { text: '本地定制二开', link: '/customization' },

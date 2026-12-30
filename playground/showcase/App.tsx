@@ -14,6 +14,7 @@ import { CommonEvents } from './pages/CommonEvents';
 import { ComponentDocV2 } from './pages/ComponentDocV2';
 import { FrameworkStudio } from './pages/FrameworkStudio';
 import { FullstackLab } from './pages/FullstackLab';
+import { IconStudio } from './pages/IconStudio';
 import { MotionStudio } from './pages/MotionStudio';
 import { ScenariosLab } from './pages/ScenariosLab';
 import { ThemeGallery } from './pages/ThemeGallery';
@@ -28,6 +29,7 @@ export const BROWSER_ROUTE = '~browser';
 export const SCENARIOS_ROUTE = '~scenarios';
 export const FULLSTACK_ROUTE = '~fullstack';
 export const MOTION_ROUTE = '~motion';
+export const ICONS_ROUTE = '~icons';
 export const GALLERY_ROUTE = '~theme';
 export const EVENTS_ROUTE = '~events';
 const SPECIAL_ROUTES = new Set([
@@ -37,6 +39,7 @@ const SPECIAL_ROUTES = new Set([
   SCENARIOS_ROUTE,
   FULLSTACK_ROUTE,
   MOTION_ROUTE,
+  ICONS_ROUTE,
   GALLERY_ROUTE,
   EVENTS_ROUTE,
 ]);
@@ -193,6 +196,14 @@ export function App() {
         onSelect: () => go('#/~motion'),
       },
       {
+        id: 'nav-icons',
+        label: tr('自研几何图标库 (@magic-scope/icons · 128 枚)'),
+        group: tr('核心实验室'),
+        description: tr('24×24 光学网格纯自研图标，支持 outline / duotone / solid 与三框架直出'),
+        shortcut: ['G', 'I'],
+        onSelect: () => go('#/~icons'),
+      },
+      {
         id: 'nav-fullstack',
         label: tr('全栈后端协同 & MCP AI 服务台'),
         group: tr('核心实验室'),
@@ -273,6 +284,7 @@ export function App() {
           { route: SCENARIOS_ROUTE, label: txt.nav.scenarios },
           { route: BROWSER_ROUTE, label: txt.nav.browser },
           { route: MOTION_ROUTE, label: txt.nav.motion },
+          { route: ICONS_ROUTE, label: '图标' },
           { route: FULLSTACK_ROUTE, label: txt.nav.fullstack },
           { route: EVENTS_ROUTE, label: txt.nav.events },
         ].map((item) => (
@@ -329,6 +341,10 @@ export function App() {
           ) : special === MOTION_ROUTE ? (
             <PageBoundary key="motion">
               <MotionStudio />
+            </PageBoundary>
+          ) : special === ICONS_ROUTE ? (
+            <PageBoundary key="icons">
+              <IconStudio />
             </PageBoundary>
           ) : special === GALLERY_ROUTE ? (
             <PageBoundary key="gallery">
