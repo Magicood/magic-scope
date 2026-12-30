@@ -1266,6 +1266,7 @@
 }
 .sc-codeblock__tabs {
   display: inline-flex;
+  flex-wrap: wrap;
   gap: 2px;
 }
 .sc-codetab {
@@ -2000,6 +2001,61 @@
   gap: 0.5rem;
   padding: 0.5rem 0.85rem;
   background: color-mix(in oklab, var(--ms-color-primary) 5%, transparent);
+}
+
+.sc-guide__head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.sc-guide__views {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.16rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-md);
+  background: color-mix(in oklab, var(--ms-color-bg) 70%, transparent);
+}
+
+.sc-impl-box {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-md);
+  overflow: hidden;
+}
+
+.sc-impl-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem 0.85rem;
+  padding: 0.42rem 0.75rem;
+  border-block-end: 1px solid var(--ms-color-border);
+  background: color-mix(in oklab, var(--ms-color-primary) 4%, var(--ms-color-surface));
+  font-size: 0.74rem;
+  color: var(--ms-color-fg-muted);
+}
+
+.sc-impl-path code,
+.sc-impl-eject code {
+  padding: 0.08rem 0.35rem;
+  border-radius: var(--ms-radius-sm);
+  background: color-mix(in oklab, var(--ms-color-bg) 82%, transparent);
+  color: var(--ms-color-fg);
+  font-family: var(--ms-font-mono);
+  font-size: 0.72rem;
+  word-break: break-all;
+}
+
+.sc-code--impl {
+  max-block-size: 32rem;
+  overflow: auto;
 }
 
 .sc-guide__meta {

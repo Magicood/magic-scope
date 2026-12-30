@@ -1,6 +1,32 @@
 import type { UsageGuideSpec } from '../ui/UsageGuidePanel';
+import { SCENARIO_DEMO_SOURCES_A } from './scenarioDemoSources';
+import { SCENARIO_DEMO_SOURCES_B } from './scenarioDemoSourcesExtra';
+import { SCENARIO_IMPL_REGISTRY } from './scenarioSourceRegistry';
 
-export const SCENARIO_GUIDES: Record<string, UsageGuideSpec> = {
+const MERGED_DEMO_SOURCES = {
+  ...SCENARIO_DEMO_SOURCES_A,
+  ...SCENARIO_DEMO_SOURCES_B,
+};
+
+function attachRealSources<T extends Record<string, UsageGuideSpec>>(
+  raw: T,
+  implKeys?: Partial<Record<keyof T, string>>,
+): Record<string, UsageGuideSpec> {
+  const out: Record<string, UsageGuideSpec> = {};
+  for (const [key, spec] of Object.entries(raw)) {
+    const implKey = (implKeys?.[key as keyof T] ?? key) as string;
+    const demoSources = MERGED_DEMO_SOURCES[key];
+    const impl = SCENARIO_IMPL_REGISTRY[implKey];
+    out[key] = {
+      ...spec,
+      sources: demoSources ?? spec.sources,
+      ...(impl ? { impl } : {}),
+    };
+  }
+  return out;
+}
+
+const RAW_SCENARIO_GUIDES: Record<string, UsageGuideSpec> = {
   datagrid: {
     id: 'guide-datagrid',
     title: 'DataGrid · 万级数据虚拟滚动网格',
@@ -854,7 +880,10 @@ const ranked = filterCommands(items, 'grid');`,
   },
 };
 
-export const FULLSTACK_GUIDES: Record<string, UsageGuideSpec> = {
+export const SCENARIO_GUIDES: Record<string, UsageGuideSpec> =
+  attachRealSources(RAW_SCENARIO_GUIDES);
+
+const RAW_FULLSTACK_GUIDES: Record<string, UsageGuideSpec> = {
   blueprint: {
     id: 'fs-blueprint',
     title: 'IntentBlueprintStudio · AI 业务意图 → 三框架蓝图编排',
@@ -1011,3 +1040,11 @@ const { total, filtered, elapsedMs, rows } = await res.json();`,
 
   forms: SCENARIO_GUIDES.formdesigner,
 };
+
+export const FULLSTACK_GUIDES: Record<string, UsageGuideSpec> = attachRealSources(
+  RAW_FULLSTACK_GUIDES,
+  {
+    upload: 'uploader',
+    forms: 'formdesigner',
+  },
+);
