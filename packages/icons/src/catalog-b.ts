@@ -1,11 +1,23 @@
 import type { IconDefinition, SvgPrimitiveNode } from './core';
 
-const p = (d: string, fillable?: boolean): SvgPrimitiveNode =>
-  fillable === undefined ? { tag: 'path', attrs: { d } } : { tag: 'path', attrs: { d }, fillable };
-const c = (cx: number, cy: number, r: number, fillable?: boolean): SvgPrimitiveNode =>
-  fillable === undefined
-    ? { tag: 'circle', attrs: { cx, cy, r } }
-    : { tag: 'circle', attrs: { cx, cy, r }, fillable };
+const p = (d: string, fillable?: boolean, cutout?: boolean): SvgPrimitiveNode => ({
+  tag: 'path',
+  attrs: { d },
+  ...(fillable !== undefined ? { fillable } : {}),
+  ...(cutout ? { cutout } : {}),
+});
+const c = (
+  cx: number,
+  cy: number,
+  r: number,
+  fillable?: boolean,
+  cutout?: boolean,
+): SvgPrimitiveNode => ({
+  tag: 'circle',
+  attrs: { cx, cy, r },
+  ...(fillable !== undefined ? { fillable } : {}),
+  ...(cutout ? { cutout } : {}),
+});
 const r = (
   x: number,
   y: number,
@@ -13,23 +25,29 @@ const r = (
   height: number,
   rx = 2,
   fillable?: boolean,
-): SvgPrimitiveNode =>
-  fillable === undefined
-    ? { tag: 'rect', attrs: { x, y, width, height, rx } }
-    : { tag: 'rect', attrs: { x, y, width, height, rx }, fillable };
-const l = (x1: number, y1: number, x2: number, y2: number): SvgPrimitiveNode => ({
-  tag: 'line',
-  attrs: { x1, y1, x2, y2 },
+  cutout?: boolean,
+): SvgPrimitiveNode => ({
+  tag: 'rect',
+  attrs: { x, y, width, height, rx },
+  ...(fillable !== undefined ? { fillable } : {}),
+  ...(cutout ? { cutout } : {}),
 });
-const pl = (points: string): SvgPrimitiveNode => ({ tag: 'polyline', attrs: { points } });
-const pg = (points: string, fillable?: boolean): SvgPrimitiveNode =>
-  fillable === undefined
-    ? { tag: 'polygon', attrs: { points } }
-    : { tag: 'polygon', attrs: { points }, fillable };
+const l = (x1: number, y1: number, x2: number, y2: number, cutout?: boolean): SvgPrimitiveNode =>
+  cutout
+    ? { tag: 'line', attrs: { x1, y1, x2, y2 }, cutout }
+    : { tag: 'line', attrs: { x1, y1, x2, y2 } };
+const pl = (points: string, cutout?: boolean): SvgPrimitiveNode =>
+  cutout ? { tag: 'polyline', attrs: { points }, cutout } : { tag: 'polyline', attrs: { points } };
+const pg = (points: string, fillable?: boolean, cutout?: boolean): SvgPrimitiveNode => ({
+  tag: 'polygon',
+  attrs: { points },
+  ...(fillable !== undefined ? { fillable } : {}),
+  ...(cutout ? { cutout } : {}),
+});
 
 /**
  * 原创极光几何图标集 Part B（6~10 类：文件与研发 14 / 通信与商业 12 / 媒体与硬件 12 / 主题与动效 12 / 企业与治理 8，共 58 枚）。
- * 与 Part A 合计 128 枚纯手工 24×24 几何图标。
+ * 与 Finance(24) + Part A(70) 合计 152 枚纯手工 24×24 几何图标。
  */
 export const ICONS_PART_B = [
   // ======================== 6. Files & Dev (14) ========================
@@ -43,7 +61,7 @@ export const ICONS_PART_B = [
         'M6 3.5H14L18.5 8V19.5A1.5 1.5 0 0 1 17 21H7A1.5 1.5 0 0 1 5.5 19.5V5A1.5 1.5 0 0 1 7 3.5Z',
         true,
       ),
-      pl('14 3.5 14 8.5 18.5 8.5'),
+      pl('14 3.5 14 8.5 18.5 8.5', true),
     ],
   },
   {
@@ -56,9 +74,9 @@ export const ICONS_PART_B = [
         'M6 3.5H14L18.5 8V19.5A1.5 1.5 0 0 1 17 21H7A1.5 1.5 0 0 1 5.5 19.5V5A1.5 1.5 0 0 1 7 3.5Z',
         true,
       ),
-      pl('14 3.5 14 8.5 18.5 8.5'),
-      l(9, 12.5, 15, 12.5),
-      l(9, 16, 15, 16),
+      pl('14 3.5 14 8.5 18.5 8.5', true),
+      l(9, 12.5, 15, 12.5, true),
+      l(9, 16, 15, 16, true),
     ],
   },
   {
@@ -71,8 +89,8 @@ export const ICONS_PART_B = [
         'M6 3.5H14L18.5 8V19.5A1.5 1.5 0 0 1 17 21H7A1.5 1.5 0 0 1 5.5 19.5V5A1.5 1.5 0 0 1 7 3.5Z',
         true,
       ),
-      pl('10.2 12.5 8.2 14.5 10.2 16.5'),
-      pl('13.8 12.5 15.8 14.5 13.8 16.5'),
+      pl('10.2 12.5 8.2 14.5 10.2 16.5', true),
+      pl('13.8 12.5 15.8 14.5 13.8 16.5', true),
     ],
   },
   {
@@ -109,7 +127,11 @@ export const ICONS_PART_B = [
     label: '命令行终端',
     category: 'dev',
     keywords: ['terminal', 'cli', 'shell', 'mcp', '终端', '命令行'],
-    nodes: [r(3, 4.5, 18, 15, 2.2, true), pl('7.5 10 10.5 12.5 7.5 15'), l(12.5, 15, 16.5, 15)],
+    nodes: [
+      r(3, 4.5, 18, 15, 2.2, true),
+      pl('7.5 10 10.5 12.5 7.5 15', true),
+      l(12.5, 15, 16.5, 15, true),
+    ],
   },
   {
     name: 'git-branch',
@@ -151,11 +173,11 @@ export const ICONS_PART_B = [
     keywords: ['database', 'sql', 'storage', 'data', '数据库', '存储'],
     nodes: [
       p(
-        'M5 6.8C5 5.2 8.1 4 12 4C15.9 4 19 5.2 19 6.8C19 8.4 15.9 9.6 12 9.6C8.1 9.6 5 8.4 5 6.8Z',
+        'M5 6.8C5 5.2 8.1 4 12 4C15.9 4 19 5.2 19 6.8V17.2C19 18.8 15.9 20 12 20C8.1 20 5 18.8 5 17.2Z',
         true,
       ),
-      p('M5 6.8V17.2C5 18.8 8.1 20 12 20C15.9 20 19 18.8 19 17.2V6.8', true),
-      p('M5 12C5 13.6 8.1 14.8 12 14.8C15.9 14.8 19 13.6 19 12'),
+      p('M5 6.8C5 8.4 8.1 9.6 12 9.6C15.9 9.6 19 8.4 19 6.8', false, true),
+      p('M5 12C5 13.6 8.1 14.8 12 14.8C15.9 14.8 19 13.6 19 12', false, true),
     ],
   },
   {
@@ -165,7 +187,7 @@ export const ICONS_PART_B = [
     keywords: ['cpu', 'gpu', 'compute', 'webgpu', '芯片', '算力'],
     nodes: [
       r(7, 7, 10, 10, 2, true),
-      r(10, 10, 4, 4, 0.8, false),
+      r(10, 10, 4, 4, 0.8, false, true),
       l(9.5, 3.5, 9.5, 7),
       l(14.5, 3.5, 14.5, 7),
       l(9.5, 17, 9.5, 20.5),
@@ -184,10 +206,10 @@ export const ICONS_PART_B = [
     nodes: [
       r(4, 4.5, 16, 6.2, 1.8, true),
       r(4, 13.3, 16, 6.2, 1.8, true),
-      c(7.5, 7.6, 0.7, false),
-      c(7.5, 16.4, 0.7, false),
-      l(11, 7.6, 16.5, 7.6),
-      l(11, 16.4, 16.5, 16.4),
+      c(7.5, 7.6, 0.7, false, true),
+      c(7.5, 16.4, 0.7, false, true),
+      l(11, 7.6, 16.5, 7.6, true),
+      l(11, 16.4, 16.5, 16.4, true),
     ],
   },
   {
@@ -211,7 +233,7 @@ export const ICONS_PART_B = [
     label: '电子邮件',
     category: 'communication',
     keywords: ['mail', 'email', 'inbox', '邮件', '邮箱'],
-    nodes: [r(3.5, 5.5, 17, 13, 2, true), pl('4.2 6.8 12 12.6 19.8 6.8')],
+    nodes: [r(3.5, 5.5, 17, 13, 2, true), pl('4.2 6.8 12 12.6 19.8 6.8', true)],
   },
   {
     name: 'message-square',
@@ -230,7 +252,7 @@ export const ICONS_PART_B = [
     label: '发送提交',
     category: 'communication',
     keywords: ['send', 'submit', 'paper-plane', '发送', '投递'],
-    nodes: [pg('20.5 4 14 20.2 11 13 3.8 10', true), l(20.5, 4, 11, 13)],
+    nodes: [pg('20.5 4 14 20.2 11 13 3.8 10', true), l(20.5, 4, 11, 13, true)],
   },
   {
     name: 'phone',
@@ -251,10 +273,11 @@ export const ICONS_PART_B = [
     keywords: ['globe', 'i18n', 'locale', 'language', 'world', '全球', '语言', '国际化'],
     nodes: [
       c(12, 12, 8.8, true),
-      l(3.4, 12, 20.6, 12),
+      l(3.4, 12, 20.6, 12, true),
       p(
         'M12 3.2C14.6 5.8 15.8 8.8 15.8 12C15.8 15.2 14.6 18.2 12 20.8C9.4 18.2 8.2 15.2 8.2 12C8.2 8.8 9.4 5.8 12 3.2Z',
         false,
+        true,
       ),
     ],
   },
@@ -265,7 +288,7 @@ export const ICONS_PART_B = [
     keywords: ['calendar', 'date', 'schedule', '日历', '日期', '排期'],
     nodes: [
       r(4, 5.5, 16, 14.5, 2, true),
-      l(4, 10, 20, 10),
+      l(4, 10, 20, 10, true),
       l(8.5, 3.5, 8.5, 6.8),
       l(15.5, 3.5, 15.5, 6.8),
     ],
@@ -275,7 +298,7 @@ export const ICONS_PART_B = [
     label: '时间与 SLA',
     category: 'communication',
     keywords: ['clock', 'time', 'sla', 'timeout', '时间', '时限'],
-    nodes: [c(12, 12, 8.8, true), pl('12 7.2 12 12 15.5 14')],
+    nodes: [c(12, 12, 8.8, true), pl('12 7.2 12 12 15.5 14', true)],
   },
   {
     name: 'tag',
@@ -284,7 +307,7 @@ export const ICONS_PART_B = [
     keywords: ['tag', 'label', 'price', '标签', '分类'],
     nodes: [
       p('M4 11.5V5.5A1.5 1.5 0 0 1 5.5 4H11.5L20 12.5L12.5 20Z', true),
-      c(8.3, 8.3, 1.1, false),
+      c(8.3, 8.3, 1.1, false, true),
     ],
   },
   {
@@ -309,7 +332,7 @@ export const ICONS_PART_B = [
     label: '支付结算卡',
     category: 'communication',
     keywords: ['payment', 'card', 'billing', '支付', '账单'],
-    nodes: [r(3, 5.5, 18, 13, 2.2, true), l(3, 10, 21, 10), l(7, 14.8, 11.5, 14.8)],
+    nodes: [r(3, 5.5, 18, 13, 2.2, true), l(3, 10, 21, 10, true), l(7, 14.8, 11.5, 14.8, true)],
   },
   {
     name: 'receipt',
@@ -318,9 +341,9 @@ export const ICONS_PART_B = [
     keywords: ['receipt', 'invoice', 'order', '订单', '发票', '采购'],
     nodes: [
       p('M6 3.5H18V20.5L15.5 18.8L13.2 20.5L10.8 18.8L8.5 20.5L6 18.8Z', true),
-      l(9, 8.5, 15, 8.5),
-      l(9, 12.2, 15, 12.2),
-      l(9, 15.5, 12.5, 15.5),
+      l(9, 8.5, 15, 8.5, true),
+      l(9, 12.2, 15, 12.2, true),
+      l(9, 15.5, 12.5, 15.5, true),
     ],
   },
 
@@ -371,7 +394,7 @@ export const ICONS_PART_B = [
         'M4 8A1.8 1.8 0 0 1 5.8 6.2H8.2L9.6 4.2H14.4L15.8 6.2H18.2A1.8 1.8 0 0 1 20 8V17.5A1.8 1.8 0 0 1 18.2 19.3H5.8A1.8 1.8 0 0 1 4 17.5Z',
         true,
       ),
-      c(12, 12.6, 3.2, false),
+      c(12, 12.6, 3.2, false, true),
     ],
   },
   {
@@ -381,8 +404,8 @@ export const ICONS_PART_B = [
     keywords: ['image', 'picture', 'crop', '图片', '图像'],
     nodes: [
       r(3.5, 4.5, 17, 15, 2.2, true),
-      c(8.5, 9.2, 1.4, false),
-      pl('4.5 17.2 9.5 12.2 13.2 15.8 16 13 20 17'),
+      c(8.5, 9.2, 1.4, false, true),
+      pl('4.5 17.2 9.5 12.2 13.2 15.8 16 13 20 17', true),
     ],
   },
   {
@@ -416,7 +439,7 @@ export const ICONS_PART_B = [
     label: '移动手机端',
     category: 'media',
     keywords: ['mobile', 'phone', 'responsive', '手机', '移动端'],
-    nodes: [r(6.5, 3, 11, 18, 2.2, true), l(10.5, 17.6, 13.5, 17.6)],
+    nodes: [r(6.5, 3, 11, 18, 2.2, true), l(10.5, 17.6, 13.5, 17.6, true)],
   },
   {
     name: 'wifi',
@@ -473,9 +496,9 @@ export const ICONS_PART_B = [
         'M12 3.2A8.8 8.8 0 1 0 12 20.8C13.6 20.8 14.2 19.6 13.8 18.5C13.5 17.7 14.1 16.8 15 16.8H17A3.8 3.8 0 0 0 20.8 13C20.8 7.5 16.8 3.2 12 3.2Z',
         true,
       ),
-      c(8, 10, 0.9, false),
-      c(11.5, 7.6, 0.9, false),
-      c(15.5, 9.5, 0.9, false),
+      c(8, 10, 0.9, false, true),
+      c(11.5, 7.6, 0.9, false, true),
+      c(15.5, 9.5, 0.9, false, true),
     ],
   },
   {
@@ -537,8 +560,8 @@ export const ICONS_PART_B = [
     keywords: ['gauge', 'speed', 'fps', 'benchmark', '仪表盘', '性能'],
     nodes: [
       p('M4.5 17.5A8.5 8.5 0 1 1 19.5 17.5', true),
-      l(12, 14, 16, 9.5),
-      c(12, 14, 1.4, false),
+      l(12, 14, 16, 9.5, true),
+      c(12, 14, 1.4, false, true),
     ],
   },
   {
@@ -553,7 +576,7 @@ export const ICONS_PART_B = [
       ),
       p('M7.2 9.5L4.5 10.5L6.5 13.5'),
       p('M14.5 16.8L13.5 19.5L10.5 17.5'),
-      c(15.2, 8.8, 1.3, false),
+      c(15.2, 8.8, 1.3, false, true),
       p('M5 19C5.5 17 6.8 15.8 8.5 15.5'),
     ],
   },
@@ -564,8 +587,8 @@ export const ICONS_PART_B = [
     keywords: ['box', 'package', 'npm', 'cube', '组件', '安装包'],
     nodes: [
       pg('12 3.2 20 7.6 20 16.4 12 20.8 4 16.4 4 7.6', true),
-      pl('4 7.6 12 12 20 7.6'),
-      l(12, 12, 12, 20.8),
+      pl('4 7.6 12 12 20 7.6', true),
+      l(12, 12, 12, 20.8, true),
     ],
   },
 
@@ -628,9 +651,9 @@ export const ICONS_PART_B = [
         'M6 3.5H14L18.5 8V19.5A1.5 1.5 0 0 1 17 21H7A1.5 1.5 0 0 1 5.5 19.5V5A1.5 1.5 0 0 1 7 3.5Z',
         true,
       ),
-      l(8.5, 12, 15.5, 12),
-      l(8.5, 15.5, 15.5, 15.5),
-      l(12, 10.2, 12, 17.5),
+      l(8.5, 12, 15.5, 12, true),
+      l(8.5, 15.5, 15.5, 15.5, true),
+      l(12, 10.2, 12, 17.5, true),
     ],
   },
   {

@@ -52,7 +52,7 @@
 | --- | --- |
 | `@magic-scope/tokens` | OKLCH 派生主题引擎（14 家族 / 28 套预设 + 自定义派生 + View Transitions 换肤） |
 | `@magic-scope/styles` | 框架无关共享样式真源（8 层 Cascade Layers、极光材质、容器查询与移动端适配） |
-| `@magic-scope/icons` | 128 枚 100% 纯自研 24×24 几何图标库（`outline` / `duotone` / `solid` · React / Vue 3 / WC / SVG Sprite / `registerIcons()`） |
+| `@magic-scope/icons` | 152 枚 100% 纯自研 24×24 几何图标库（含 24 枚金融与支付专题 · `outline` 空心 / `duotone` 双色 / `solid` 真·实心镂空 · React / Vue 3 / WC / SVG Sprite / `registerIcons()`） |
 | `@magic-scope/core` | 无头状态机内核、RK4 弹簧物理引擎、i18n 与 22 大复合场景纯算法引擎 |
 | `@magic-scope/browser` | 34 项全端/移动端现代 Web API 封装、宿主识别与优雅降级引擎 |
 | `@magic-scope/server` | 零依赖 Node.js 全栈配套服务（分片秒传 / SSE / 服务端网格 / MCP HTTP） |

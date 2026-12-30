@@ -197,9 +197,11 @@ export function App() {
       },
       {
         id: 'nav-icons',
-        label: tr('自研几何图标库 (@magic-scope/icons · 128 枚)'),
+        label: tr('自研几何图标库 (@magic-scope/icons · 152 枚)'),
         group: tr('核心实验室'),
-        description: tr('24×24 光学网格纯自研图标，支持 outline / duotone / solid 与三框架直出'),
+        description: tr(
+          '24×24 光学网格纯自研图标（含 24 枚金融与支付），支持空心 / 双色 / 实心三态直出',
+        ),
         shortcut: ['G', 'I'],
         onSelect: () => go('#/~icons'),
       },

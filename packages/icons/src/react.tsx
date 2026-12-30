@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode, SVGProps } from 'react';
-import { createContext, createElement, forwardRef, useContext } from 'react';
+import { createContext, createElement, forwardRef, useContext, useId } from 'react';
 import {
   getIcon,
   type IconDefinition,
@@ -7,8 +7,9 @@ import {
   type IconName,
   type IconTone,
   type IconVariant,
+  type ResolvedSvgElement,
   resolveIconColor,
-  resolveIconElements,
+  resolveIconPlan,
   resolveStrokeWidth,
   resolveTransform,
 } from './index';
@@ -24,6 +25,22 @@ export interface IconContextValue {
 
 const IconContext = createContext<IconContextValue>({});
 
+const SVG_ATTR_TO_REACT: Record<string, string> = {
+  'fill-opacity': 'fillOpacity',
+  'stroke-width': 'strokeWidth',
+  'stroke-linecap': 'strokeLinecap',
+  'stroke-linejoin': 'strokeLinejoin',
+  'stroke-opacity': 'strokeOpacity',
+};
+
+function renderSvgPrimitive(el: ResolvedSvgElement, key: string) {
+  const reactAttrs: Record<string, string | number> = {};
+  for (const [k, v] of Object.entries(el.attrs)) {
+    reactAttrs[SVG_ATTR_TO_REACT[k] ?? k] = v;
+  }
+  return createElement(el.tag, { key, ...reactAttrs });
+}
+
 /** 为局部或全站子树统一设定图标默认尺寸、线宽、风格（outline/duotone/solid）与色调。 */
 export function IconProvider({
   children,
@@ -35,11 +52,11 @@ export function IconProvider({
 
 export interface MsIconProps
   extends Omit<SVGProps<SVGSVGElement>, 'name' | 'color' | 'strokeWidth' | 'rotate'> {
-  /** 图标名称（支持内置 128 枚及 `registerIcons()` 自定义注册图标）。 */
+  /** 图标名称（支持内置 152 枚及 `registerIcons()` 自定义注册图标）。 */
   name: IconName;
   /** 图标尺寸（数字为 px，或 CSS 长度），默认 20。 */
   size?: number | string | undefined;
-  /** 视觉风格：outline（线条）/ duotone（双色通透底）/ solid（实心强调）。 */
+  /** 视觉风格：outline（空心线条）/ duotone（双色通透底）/ solid（实心填充 + 内部镂空）。 */
   variant?: IconVariant | undefined;
   /** 24×24 网格下的描边宽度，默认 1.75。 */
   strokeWidth?: number | undefined;
@@ -49,7 +66,7 @@ export interface MsIconProps
   tone?: IconTone | undefined;
   /** 自定义颜色（覆盖 tone）。 */
   color?: string | undefined;
-  /** duotone 填充底透明度，默认 0.16。 */
+  /** duotone 填充底透明度，默认 0.18。 */
   duotoneOpacity?: number | undefined;
   /** 顺时针旋转角度（度）。 */
   rotate?: number | undefined;
@@ -61,9 +78,10 @@ export interface MsIconProps
   label?: string | undefined;
 }
 
-/** React 通用自研图标组件：支持名称寻址、三风格切换、语义色调、Context 继承与完整无障碍。 */
+/** React 通用自研图标组件：支持名称寻址、空心/双色/实心真填充三风格、语义色调、Context 继承与完整无障碍。 */
 export const MsIcon = forwardRef<SVGSVGElement, MsIconProps>((props, ref) => {
   const ctx = useContext(IconContext);
+  const reactId = useId();
   const {
     name,
     size = ctx.size ?? 20,
@@ -72,7 +90,7 @@ export const MsIcon = forwardRef<SVGSVGElement, MsIconProps>((props, ref) => {
     absoluteStrokeWidth = ctx.absoluteStrokeWidth ?? false,
     tone = ctx.tone ?? 'inherit',
     color,
-    duotoneOpacity = ctx.duotoneOpacity ?? 0.16,
+    duotoneOpacity = ctx.duotoneOpacity ?? 0.18,
     rotate,
     flip,
     spin = false,
@@ -86,6 +104,7 @@ export const MsIcon = forwardRef<SVGSVGElement, MsIconProps>((props, ref) => {
   if (!def) return null;
 
   const resolvedSw = resolveStrokeWidth(strokeWidth, size, absoluteStrokeWidth);
+  const plan = resolveIconPlan(def, variant, resolvedSw, duotoneOpacity);
   const resolvedColor = resolveIconColor(tone, color);
   const transform = resolveTransform(rotate, flip);
   const mergedStyle: CSSProperties = {
@@ -94,11 +113,11 @@ export const MsIcon = forwardRef<SVGSVGElement, MsIconProps>((props, ref) => {
     verticalAlign: 'middle',
     ...(resolvedColor ? { color: resolvedColor } : {}),
     ...(transform ? { transform } : {}),
-    ...(spin ? { animation: 'ms-icon-spin 1s linear infinite' } : {}),
     ...style,
   };
 
-  const elements = resolveIconElements(def, variant, duotoneOpacity);
+  const hasMask = plan.maskCutouts.length > 0 && plan.maskedBodies.length > 0;
+  const maskId = hasMask ? `ms-rim-${reactId.replace(/[^a-zA-Z0-9_-]/g, '')}` : undefined;
 
   return (
     <svg
@@ -109,7 +128,7 @@ export const MsIcon = forwardRef<SVGSVGElement, MsIconProps>((props, ref) => {
       viewBox={def.viewBox ?? '0 0 24 24'}
       fill="none"
       stroke="currentColor"
-      strokeWidth={resolvedSw}
+      strokeWidth={plan.effectiveStrokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={['ms-icon', `ms-icon--${variant}`, spin && 'ms-icon--spin', className]
@@ -123,13 +142,20 @@ export const MsIcon = forwardRef<SVGSVGElement, MsIconProps>((props, ref) => {
       {...rest}
     >
       {label ? <title>{label}</title> : null}
-      {elements.map((el, idx) => {
-        const reactAttrs: Record<string, string | number> = {};
-        for (const [k, v] of Object.entries(el.attrs)) {
-          reactAttrs[k === 'fill-opacity' ? 'fillOpacity' : k] = v;
-        }
-        return createElement(el.tag, { key: `${def.name}-${idx}`, ...reactAttrs });
-      })}
+      {hasMask && maskId ? (
+        <>
+          <defs>
+            <mask id={maskId}>
+              <rect x="0" y="0" width="24" height="24" fill="white" stroke="none" />
+              {plan.maskCutouts.map((el, idx) => renderSvgPrimitive(el, `${def.name}-mc-${idx}`))}
+            </mask>
+          </defs>
+          <g mask={`url(#${maskId})`}>
+            {plan.maskedBodies.map((el, idx) => renderSvgPrimitive(el, `${def.name}-mb-${idx}`))}
+          </g>
+        </>
+      ) : null}
+      {plan.elements.map((el, idx) => renderSvgPrimitive(el, `${def.name}-${idx}`))}
     </svg>
   );
 });
@@ -147,7 +173,33 @@ export function createReactIcon(nameOrDef: IconName | IconDefinition) {
   return Comp;
 }
 
-// 常用高频具名图标快捷导出（其余 128 枚均可经 <MsIcon name="..." /> 或 createReactIcon() 直接使用）
+// 金融与支付专题具名导出（24 枚）
+export const WalletIcon = createReactIcon('wallet');
+export const BankIcon = createReactIcon('bank');
+export const VaultIcon = createReactIcon('vault');
+export const CoinsIcon = createReactIcon('coins');
+export const BanknoteIcon = createReactIcon('banknote');
+export const CurrencyCnyIcon = createReactIcon('currency-cny');
+export const CurrencyUsdIcon = createReactIcon('currency-usd');
+export const CurrencyEurIcon = createReactIcon('currency-eur');
+export const CandlestickChartIcon = createReactIcon('candlestick-chart');
+export const PercentCircleIcon = createReactIcon('percent-circle');
+export const CalculatorIcon = createReactIcon('calculator');
+export const SavingsIcon = createReactIcon('savings');
+export const PayAlipayIcon = createReactIcon('pay-alipay');
+export const PayWechatIcon = createReactIcon('pay-wechat');
+export const PayUnionpayIcon = createReactIcon('pay-unionpay');
+export const PayCardChipIcon = createReactIcon('pay-card-chip');
+export const PayQrIcon = createReactIcon('pay-qr');
+export const PayNfcIcon = createReactIcon('pay-nfc');
+export const PayPosIcon = createReactIcon('pay-pos');
+export const PayTransferIcon = createReactIcon('pay-transfer');
+export const PayRefundIcon = createReactIcon('pay-refund');
+export const PayInstallmentIcon = createReactIcon('pay-installment');
+export const PayEscrowIcon = createReactIcon('pay-escrow');
+export const PayInvoiceIcon = createReactIcon('pay-invoice');
+
+// 常用高频具名图标快捷导出（全部 152 枚均可经 <MsIcon name="..." /> 或 createReactIcon() 直接使用）
 export const ArrowUpIcon = createReactIcon('arrow-up');
 export const ArrowDownIcon = createReactIcon('arrow-down');
 export const ArrowLeftIcon = createReactIcon('arrow-left');

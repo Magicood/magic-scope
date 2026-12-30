@@ -99,10 +99,14 @@ function WcIconLive({
   return <div ref={hostRef} className="sc-icon-tri-slot" />;
 }
 
-const VARIANT_OPTIONS = [
-  { value: 'outline', label: 'outline · 极光线条' },
-  { value: 'duotone', label: 'duotone · 双色通透' },
-  { value: 'solid', label: 'solid · 实心强调' },
+const VARIANT_META: ReadonlyArray<{
+  value: IconVariant;
+  shortLabel: string;
+  optionLabel: string;
+}> = [
+  { value: 'outline', shortLabel: '空心 outline', optionLabel: 'outline · 空心线条' },
+  { value: 'duotone', shortLabel: '双色 duotone', optionLabel: 'duotone · 双色通透' },
+  { value: 'solid', shortLabel: '实心 solid', optionLabel: 'solid · 实心填充' },
 ];
 
 const TONE_OPTIONS = [
@@ -121,13 +125,13 @@ export function IconStudio() {
   const tr = useShowcaseTranslator(prefs.locale);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<IconCategory | 'all'>('all');
-  const [variant, setVariant] = useState<IconVariant>('duotone');
+  const [variant, setVariant] = useState<IconVariant>('solid');
   const [tone, setTone] = useState<IconTone>('primary');
   const [size, setSize] = useState(24);
   const [strokeWidth, setStrokeWidth] = useState(1.75);
   const [showGrid, setShowGrid] = useState(true);
   const [spin, setSpin] = useState(false);
-  const [selectedName, setSelectedName] = useState<string>('sparkles');
+  const [selectedName, setSelectedName] = useState<string>('pay-alipay');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   const filtered = useMemo(() => searchIcons(query, category), [query, category]);
@@ -203,10 +207,10 @@ export function IconStudio() {
     return {
       react: `import { MsIcon, IconProvider } from '@magic-scope/icons/react';
 
-// 1. 通用名称寻址（支持全部 128 枚内置 + 自定义注册图标）
+// 1. 通用名称寻址（支持全部 152 枚内置 + 自定义注册图标，含 24 枚金融与支付专题）
 <MsIcon ${attrsReact} />
 
-// 2. 子树统一设定默认线宽 / 风格（如品牌 duotone 风格）
+// 2. 子树统一设定默认线宽 / 填充风格（outline 空心 / duotone 双色 / solid 实心镂空）
 <IconProvider size={${size}} variant="${variant}" strokeWidth={${strokeWidth}}>
   <MsIcon name="${selected.name}" tone="${tone}" />
 </IconProvider>`,
@@ -225,7 +229,7 @@ import { MsIcon } from '@magic-scope/icons/vue';
 <ms-icon ${attrsWc}></ms-icon>`,
       headless: `import { createIconSprite, registerIcons, renderIconSvg } from '@magic-scope/icons';
 
-// 1. SSR / 邮件模板直接输出纯 SVG 字符串
+// 1. SSR / 邮件模板直接输出纯 SVG 字符串（solid 模式下自动生成 <mask> 内部镂空）
 const svg = renderIconSvg('${selected.name}', {
   size: ${size},
   variant: '${variant}',
@@ -236,14 +240,17 @@ const svg = renderIconSvg('${selected.name}', {
 // 2. 编译内联 SVG <symbol> 雪碧图（${spritePreview.length} bytes）
 const sprite = createIconSprite(['${selected.name}'], 'ms-icon-', '${variant}');
 
-// 3. 本地业务白标自定义图标注册（注册后 React/Vue/WC 直接 name="brand-custom" 可用）
+// 3. 本地业务白标自定义图标注册（fillable 标记主体面域，cutout 标记实心态镂空细节）
 registerIcons([
   {
     name: 'brand-custom',
     label: '企业自定义标',
-    category: 'enterprise',
-    keywords: ['brand', 'logo'],
-    nodes: [{ tag: 'circle', attrs: { cx: 12, cy: 12, r: 8 }, fillable: true }],
+    category: 'finance',
+    keywords: ['brand', 'pay'],
+    nodes: [
+      { tag: 'circle', attrs: { cx: 12, cy: 12, r: 9 }, fillable: true },
+      { tag: 'polyline', attrs: { points: '8.5 12.2 11 14.6 15.6 9.8' }, cutout: true },
+    ],
   },
 ]);`,
     };
@@ -261,19 +268,38 @@ registerIcons([
     <article className="sc-view sc-lab">
       <header className="sc-studio-hero">
         <div className="sc-studio-hero__badge">
-          <SparklesIcon size={14} variant="duotone" tone="primary" />
-          @magic-scope/icons · 128 枚 100% 纯自研极光几何图标体系
+          <SparklesIcon size={14} variant="solid" tone="primary" />
+          {tr('@magic-scope/icons · 152 枚 100% 纯自研极光几何图标体系')}
         </div>
         <h1 className="sc-studio-hero__title">
-          零外部图标包依赖，
-          <span className="sc-studio-hero__accent">24×24 光学网格三风格多端直出</span>
+          {tr('零外部图标包依赖，')}
+          <span className="sc-studio-hero__accent">{tr('空心 / 双色 / 实心三态多端直出')}</span>
         </h1>
         <p className="sc-studio-hero__desc">
-          全部 128 枚图标逐一在 24×24 光学网格手工绘制，原生支持 <code>outline</code>（极光线条）、
-          <code>duotone</code>（双色通透底）与 <code>solid</code>
-          （实心强调）三种风格，一套定义同时驱动 React、Vue 3、Web Components、SSR 纯 SVG 与 SVG
-          Sprite，并开放 <code>registerIcons()</code> 方便团队接入自有品牌图标。
+          {tr(
+            '全部 152 枚图标（含 24 枚金融与支付方式专题）均在 24×24 光学网格手工绘制，原生支持 outline 空心线条、duotone 双色通透与 solid 真·实心填充（SVG mask 内部细节镂空，深浅背景通吃），一套定义驱动 React、Vue 3、Web Components 与 SVG Sprite。',
+          )}
         </p>
+
+        {/* 一键全局空心 / 双色 / 实心快速切换条 */}
+        <div className="sc-icons-variant-bar" role="toolbar" aria-label={tr('全局填充风格切换')}>
+          {VARIANT_META.map((v) => {
+            const active = variant === v.value;
+            return (
+              <button
+                key={v.value}
+                type="button"
+                aria-pressed={active}
+                className="sc-variant-pill"
+                data-active={active ? '' : undefined}
+                onClick={() => setVariant(v.value)}
+              >
+                <MsIcon name={selected.name} size={18} variant={v.value} tone={tone} />
+                <span>{tr(v.shortLabel)}</span>
+              </button>
+            );
+          })}
+        </div>
 
         <div className="sc-icons-toolbar">
           <div className="sc-icons-toolbar__search">
@@ -283,7 +309,9 @@ registerIcons([
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onClear={() => setQuery('')}
-              placeholder={tr('搜索中英文图标名或关键词（如：安全、审批、sparkles、chart）…')}
+              placeholder={tr(
+                '搜索中英文图标名或关键词（如：支付宝、微信、银联、钱包、K线、安全）…',
+              )}
               aria-label={tr('搜索自研图标')}
               prefix={<SearchIcon size={15} />}
             />
@@ -295,7 +323,7 @@ registerIcons([
               size="sm"
               aria-label={tr('图标风格')}
               value={variant}
-              options={VARIANT_OPTIONS.map((o) => ({ value: o.value, label: tr(o.label) }))}
+              options={VARIANT_META.map((o) => ({ value: o.value, label: tr(o.optionLabel) }))}
               onChange={(v) => setVariant(String(v) as IconVariant)}
             />
           </div>
@@ -332,7 +360,7 @@ registerIcons([
             </span>
             <Slider
               size="sm"
-              aria-label="描边线宽"
+              aria-label={tr('描边线宽')}
               min={1.25}
               max={2.5}
               step={0.25}
@@ -343,15 +371,15 @@ registerIcons([
 
           <div className="sc-icons-toolbar__switches">
             <Switch size="sm" checked={showGrid} onChange={(e) => setShowGrid(e.target.checked)}>
-              24×24 光学网格
+              {tr('24×24 光学网格')}
             </Switch>
             <Switch size="sm" checked={spin} onChange={(e) => setSpin(e.target.checked)}>
-              持续旋转
+              {tr('持续旋转')}
             </Switch>
           </div>
         </div>
 
-        <div className="sc-icons-cats" role="tablist" aria-label="图标分类筛选">
+        <div className="sc-icons-cats" role="tablist" aria-label={tr('图标分类筛选')}>
           <button
             type="button"
             role="tab"
@@ -360,7 +388,7 @@ registerIcons([
             data-active={category === 'all' ? '' : undefined}
             onClick={() => setCategory('all')}
           >
-            全部 ({catCounts.all})
+            {tr('全部')} ({catCounts.all})
           </button>
           {ICON_CATEGORIES.map((cat) => (
             <button
@@ -372,14 +400,14 @@ registerIcons([
               data-active={category === cat.id ? '' : undefined}
               onClick={() => setCategory(cat.id)}
             >
-              {cat.label} ({catCounts[cat.id] ?? 0})
+              {tr(cat.label)} ({catCounts[cat.id] ?? 0})
             </button>
           ))}
         </div>
       </header>
 
-      {/* 选中图标实时检查器 + React / Vue 3 / Web Components 同屏验证 + 多端复制 */}
-      <section className="sc-icon-inspector" aria-label="当前图标实时检查与代码导出">
+      {/* 选中图标实时检查器 + 三风格同屏对比 + React / Vue 3 / Web Components 同步验证 */}
+      <section className="sc-icon-inspector" aria-label={tr('当前图标实时检查与代码导出')}>
         <div className="sc-icon-inspector__preview">
           <div className="sc-icon-stage" data-grid={showGrid ? '' : undefined}>
             <MsIcon
@@ -399,7 +427,41 @@ registerIcons([
               <code>{selected.name}</code>
               <span className="sc-guide__pill">{componentName}</span>
             </div>
-            <p className="ms-browser-sub">关键词：{selected.keywords.join(' · ')}</p>
+            <p className="ms-browser-sub">
+              {tr('关键词：')}
+              {selected.keywords.join(' · ')}
+            </p>
+
+            {/* 空心 / 双色 / 实心 三态并排实时对比（点击直接切换全站风格） */}
+            <div
+              className="sc-icon-variant-trio"
+              role="toolbar"
+              aria-label={tr('空心双色实心三态对比')}
+            >
+              {VARIANT_META.map((v) => {
+                const active = variant === v.value;
+                return (
+                  <button
+                    key={v.value}
+                    type="button"
+                    aria-pressed={active}
+                    className="sc-icon-trio-tile"
+                    data-active={active ? '' : undefined}
+                    onClick={() => setVariant(v.value)}
+                  >
+                    <MsIcon
+                      name={selected.name}
+                      size={28}
+                      variant={v.value}
+                      strokeWidth={strokeWidth}
+                      tone={tone}
+                      spin={spin}
+                    />
+                    <span>{tr(v.shortLabel)}</span>
+                  </button>
+                );
+              })}
+            </div>
 
             <div className="sc-icon-tri-proof">
               <div className="sc-icon-tri-card">
@@ -453,7 +515,7 @@ registerIcons([
                 }
               >
                 {copiedKey === 'jsx' ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
-                复制 React
+                {tr('复制 React')}
               </Button>
               <Button
                 size="sm"
@@ -475,11 +537,11 @@ registerIcons([
                 onClick={() => void copyText('svg', rawSvg, 'SVG 源码')}
               >
                 {copiedKey === 'svg' ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
-                复制 SVG
+                {tr('复制 SVG')}
               </Button>
               <Button size="sm" variant="ghost" onClick={downloadSvg}>
                 <DownloadIcon size={14} />
-                下载 .svg
+                {tr('下载 .svg')}
               </Button>
             </div>
           </div>
@@ -490,11 +552,11 @@ registerIcons([
         </div>
       </section>
 
-      {/* 128 枚图标网格画廊 */}
-      <section aria-label="全部自研图标列表">
+      {/* 152 枚图标网格画廊 */}
+      <section aria-label={tr('全部自研图标列表')}>
         {filtered.length === 0 ? (
           <p className="sc-empty">
-            未找到匹配「{query}」的图标，试试「安全」「箭头」「sparkles」或「chart」。
+            {tr('未找到匹配的图标，试试「支付宝」「微信」「银联」「钱包」「K线」或「安全」。')}
           </p>
         ) : (
           <div className="sc-icons-grid">

@@ -49,8 +49,9 @@ export function Sidebar({ activeId, query, onQuery, open, onClose }: SidebarProp
     {
       id: '~icons',
       label: tr('◇ 自研图标库'),
-      count: '128',
-      keywords: 'icons 图标 svg duotone outline solid sprite 几何 图标库',
+      count: '152',
+      keywords:
+        'icons 图标 svg duotone outline solid 实心 空心 sprite 几何 图标库 金融 支付 支付宝 微信 银联 钱包 银行 货币',
     },
     {
       id: '~fullstack',

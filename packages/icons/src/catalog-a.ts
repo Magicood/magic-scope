@@ -1,11 +1,23 @@
 import type { IconDefinition, SvgPrimitiveNode } from './core';
 
-const p = (d: string, fillable?: boolean): SvgPrimitiveNode =>
-  fillable === undefined ? { tag: 'path', attrs: { d } } : { tag: 'path', attrs: { d }, fillable };
-const c = (cx: number, cy: number, r: number, fillable?: boolean): SvgPrimitiveNode =>
-  fillable === undefined
-    ? { tag: 'circle', attrs: { cx, cy, r } }
-    : { tag: 'circle', attrs: { cx, cy, r }, fillable };
+const p = (d: string, fillable?: boolean, cutout?: boolean): SvgPrimitiveNode => ({
+  tag: 'path',
+  attrs: { d },
+  ...(fillable !== undefined ? { fillable } : {}),
+  ...(cutout ? { cutout } : {}),
+});
+const c = (
+  cx: number,
+  cy: number,
+  r: number,
+  fillable?: boolean,
+  cutout?: boolean,
+): SvgPrimitiveNode => ({
+  tag: 'circle',
+  attrs: { cx, cy, r },
+  ...(fillable !== undefined ? { fillable } : {}),
+  ...(cutout ? { cutout } : {}),
+});
 const r = (
   x: number,
   y: number,
@@ -13,19 +25,25 @@ const r = (
   height: number,
   rx = 2,
   fillable?: boolean,
-): SvgPrimitiveNode =>
-  fillable === undefined
-    ? { tag: 'rect', attrs: { x, y, width, height, rx } }
-    : { tag: 'rect', attrs: { x, y, width, height, rx }, fillable };
-const l = (x1: number, y1: number, x2: number, y2: number): SvgPrimitiveNode => ({
-  tag: 'line',
-  attrs: { x1, y1, x2, y2 },
+  cutout?: boolean,
+): SvgPrimitiveNode => ({
+  tag: 'rect',
+  attrs: { x, y, width, height, rx },
+  ...(fillable !== undefined ? { fillable } : {}),
+  ...(cutout ? { cutout } : {}),
 });
-const pl = (points: string): SvgPrimitiveNode => ({ tag: 'polyline', attrs: { points } });
-const pg = (points: string, fillable?: boolean): SvgPrimitiveNode =>
-  fillable === undefined
-    ? { tag: 'polygon', attrs: { points } }
-    : { tag: 'polygon', attrs: { points }, fillable };
+const l = (x1: number, y1: number, x2: number, y2: number, cutout?: boolean): SvgPrimitiveNode =>
+  cutout
+    ? { tag: 'line', attrs: { x1, y1, x2, y2 }, cutout }
+    : { tag: 'line', attrs: { x1, y1, x2, y2 } };
+const pl = (points: string, cutout?: boolean): SvgPrimitiveNode =>
+  cutout ? { tag: 'polyline', attrs: { points }, cutout } : { tag: 'polyline', attrs: { points } };
+const pg = (points: string, fillable?: boolean, cutout?: boolean): SvgPrimitiveNode => ({
+  tag: 'polygon',
+  attrs: { points },
+  ...(fillable !== undefined ? { fillable } : {}),
+  ...(cutout ? { cutout } : {}),
+});
 
 /**
  * 原创极光几何图标集 Part A（1~5 类：导航与方向 16 / 操作与编辑 18 / 状态与反馈 12 / 用户与安全 12 / 布局与数据 12，共 70 枚）。
@@ -117,7 +135,7 @@ export const ICONS_PART_A = [
     keywords: ['home', 'house', 'dashboard', '首页', '工作台'],
     nodes: [
       p('M4 10.5L12 4L20 10.5V19.5A1.5 1.5 0 0 1 18.5 21H5.5A1.5 1.5 0 0 1 4 19.5Z', true),
-      p('M9.5 21V14.5H14.5V21', false),
+      p('M9.5 21V14.5H14.5V21', false, true),
     ],
   },
   {
@@ -132,7 +150,7 @@ export const ICONS_PART_A = [
     label: '侧边栏',
     category: 'navigation',
     keywords: ['sidebar', 'panel', 'drawer', '侧栏', '面板'],
-    nodes: [r(3, 4, 18, 16, 2.5, true), l(9.5, 4, 9.5, 20)],
+    nodes: [r(3, 4, 18, 16, 2.5, true), l(9.5, 4, 9.5, 20, true)],
   },
   {
     name: 'external-link',
@@ -150,7 +168,7 @@ export const ICONS_PART_A = [
     label: '探索指南',
     category: 'navigation',
     keywords: ['compass', 'explore', 'discover', '指南针', '发现'],
-    nodes: [c(12, 12, 9, true), pg('15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5', false)],
+    nodes: [c(12, 12, 9, true), pg('15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5', false, true)],
   },
 
   // ======================== 2. Actions (18) ========================
@@ -215,7 +233,7 @@ export const ICONS_PART_A = [
     label: '编辑',
     category: 'actions',
     keywords: ['edit', 'pencil', 'write', 'modify', '编辑', '修改'],
-    nodes: [p('M15.5 4.5L19.5 8.5L9 19H5V15Z', true), l(13, 7, 17, 11)],
+    nodes: [p('M15.5 4.5L19.5 8.5L9 19H5V15Z', true), l(13, 7, 17, 11, true)],
   },
   {
     name: 'trash',
@@ -226,8 +244,8 @@ export const ICONS_PART_A = [
       l(4, 6.5, 20, 6.5),
       p('M9 6.5V4.5A1 1 0 0 1 10 3.5H14A1 1 0 0 1 15 4.5V6.5'),
       p('M6.5 6.5L7.5 19.2A1.5 1.5 0 0 0 9 20.5H15A1.5 1.5 0 0 0 16.5 19.2L17.5 6.5Z', true),
-      l(10, 10.5, 10, 16.5),
-      l(14, 10.5, 14, 16.5),
+      l(10, 10.5, 10, 16.5, true),
+      l(14, 10.5, 14, 16.5, true),
     ],
   },
   {
@@ -251,7 +269,7 @@ export const ICONS_PART_A = [
         'M8.5 4.8H6A1.5 1.5 0 0 0 4.5 6.3V19.5A1.5 1.5 0 0 0 6 21H18A1.5 1.5 0 0 0 19.5 19.5V6.3A1.5 1.5 0 0 0 18 4.8H15.5',
         true,
       ),
-      pl('9 13.2 11.2 15.4 15.4 11'),
+      pl('9 13.2 11.2 15.4 15.4 11', true),
     ],
   },
   {
@@ -320,8 +338,8 @@ export const ICONS_PART_A = [
         'M5 4H16.5L20 7.5V19A1.5 1.5 0 0 1 18.5 20.5H5.5A1.5 1.5 0 0 1 4 19V5.5A1.5 1.5 0 0 1 5.5 4Z',
         true,
       ),
-      r(8, 13.5, 8, 7, 1, false),
-      p('M8 4V9H15V4'),
+      r(8, 13.5, 8, 7, 1, false, true),
+      p('M8 4V9H15V4', false, true),
     ],
   },
 
@@ -331,14 +349,14 @@ export const ICONS_PART_A = [
     label: '信息提示',
     category: 'status',
     keywords: ['info', 'about', 'tip', '信息', '提示'],
-    nodes: [c(12, 12, 9, true), l(12, 11, 12, 16), c(12, 8, 0.7, false)],
+    nodes: [c(12, 12, 9, true), l(12, 11, 12, 16, true), c(12, 8, 0.7, false, true)],
   },
   {
     name: 'check-circle',
     label: '成功通过',
     category: 'status',
     keywords: ['success', 'check', 'verified', 'pass', '成功', '通过'],
-    nodes: [c(12, 12, 9, true), pl('8.2 12.4 10.8 15 15.8 9.4')],
+    nodes: [c(12, 12, 9, true), pl('8.2 12.4 10.8 15 15.8 9.4', true)],
   },
   {
     name: 'alert-triangle',
@@ -347,8 +365,8 @@ export const ICONS_PART_A = [
     keywords: ['warning', 'alert', 'caution', '警告', '告警'],
     nodes: [
       p('M12 3.8L20.8 19.2A1.2 1.2 0 0 1 19.7 21H4.3A1.2 1.2 0 0 1 3.2 19.2Z', true),
-      l(12, 9.5, 12, 14),
-      c(12, 17.2, 0.7, false),
+      l(12, 9.5, 12, 14, true),
+      c(12, 17.2, 0.7, false, true),
     ],
   },
   {
@@ -356,7 +374,7 @@ export const ICONS_PART_A = [
     label: '错误异常',
     category: 'status',
     keywords: ['error', 'danger', 'issue', '错误', '异常'],
-    nodes: [c(12, 12, 9, true), l(12, 8, 12, 13), c(12, 16.3, 0.7, false)],
+    nodes: [c(12, 12, 9, true), l(12, 8, 12, 13, true), c(12, 16.3, 0.7, false, true)],
   },
   {
     name: 'help-circle',
@@ -365,8 +383,8 @@ export const ICONS_PART_A = [
     keywords: ['help', 'question', 'faq', '帮助', '说明'],
     nodes: [
       c(12, 12, 9, true),
-      p('M9.4 9.5A2.8 2.8 0 0 1 14.8 10.4C14.8 12.2 12 12.7 12 14.3'),
-      c(12, 17, 0.7, false),
+      p('M9.4 9.5A2.8 2.8 0 0 1 14.8 10.4C14.8 12.2 12 12.7 12 14.3', false, true),
+      c(12, 17, 0.7, false, true),
     ],
   },
   {
@@ -414,7 +432,7 @@ export const ICONS_PART_A = [
     keywords: ['ai', 'sparkles', 'magic', 'aurora', '智能', '极光', '魔法'],
     nodes: [
       p('M12 3L14.2 9.2L20.5 11.4L14.2 13.6L12 19.8L9.8 13.6L3.5 11.4L9.8 9.2Z', true),
-      p('M18.5 3.5L19.3 5.7L21.5 6.5L19.3 7.3L18.5 9.5L17.7 7.3L15.5 6.5L17.7 5.7Z', false),
+      p('M18.5 3.5L19.3 5.7L21.5 6.5L19.3 7.3L18.5 9.5L17.7 7.3L15.5 6.5L17.7 5.7Z', true),
     ],
   },
   {
@@ -434,7 +452,7 @@ export const ICONS_PART_A = [
     label: '禁止禁用',
     category: 'status',
     keywords: ['ban', 'block', 'forbidden', 'disable', '禁止', '拦截'],
-    nodes: [c(12, 12, 9, true), l(6.2, 6.2, 17.8, 17.8)],
+    nodes: [c(12, 12, 9, true), l(6.2, 6.2, 17.8, 17.8, true)],
   },
   {
     name: 'shield-check',
@@ -443,7 +461,7 @@ export const ICONS_PART_A = [
     keywords: ['shield', 'security', 'compliance', 'verified', '安全', '合规'],
     nodes: [
       p('M12 3.2L19.5 6.2V11.6C19.5 16.4 16.2 19.6 12 21C7.8 19.6 4.5 16.4 4.5 11.6V6.2Z', true),
-      pl('8.8 12.2 11 14.4 15.6 9.8'),
+      pl('8.8 12.2 11 14.4 15.6 9.8', true),
     ],
   },
 
@@ -453,7 +471,10 @@ export const ICONS_PART_A = [
     label: '用户',
     category: 'security',
     keywords: ['user', 'profile', 'account', '用户', '个人'],
-    nodes: [c(12, 8, 3.8, true), p('M5 20C5.6 16.2 8.4 14.5 12 14.5C15.6 14.5 18.4 16.2 19 20')],
+    nodes: [
+      c(12, 8, 3.8, true),
+      p('M5 20C5.6 16.2 8.4 14.5 12 14.5C15.6 14.5 18.4 16.2 19 20', true),
+    ],
   },
   {
     name: 'users',
@@ -462,8 +483,8 @@ export const ICONS_PART_A = [
     keywords: ['users', 'team', 'group', 'role', '团队', '成员', '角色'],
     nodes: [
       c(9.2, 8.5, 3.3, true),
-      p('M3.5 19.5C4 16.2 6.3 14.8 9.2 14.8C12.1 14.8 14.4 16.2 14.9 19.5'),
-      c(16.5, 9.5, 2.5, false),
+      p('M3.5 19.5C4 16.2 6.3 14.8 9.2 14.8C12.1 14.8 14.4 16.2 14.9 19.5', true),
+      c(16.5, 9.5, 2.5, true),
       p('M16.5 15.2C18.6 15.4 20.1 16.7 20.6 19.5'),
     ],
   },
@@ -474,7 +495,7 @@ export const ICONS_PART_A = [
     keywords: ['user', 'invite', 'add', '邀请', '添加成员'],
     nodes: [
       c(9.5, 8.2, 3.5, true),
-      p('M3.5 19.5C4.1 16 6.5 14.5 9.5 14.5C12.5 14.5 14.9 16 15.5 19.5'),
+      p('M3.5 19.5C4.1 16 6.5 14.5 9.5 14.5C12.5 14.5 14.9 16 15.5 19.5', true),
       l(18.5, 8.5, 18.5, 13.5),
       l(16, 11, 21, 11),
     ],
@@ -487,7 +508,7 @@ export const ICONS_PART_A = [
     nodes: [
       r(5, 10.5, 14, 9.5, 2.2, true),
       p('M8 10.5V7.5A4 4 0 0 1 16 7.5V10.5'),
-      c(12, 15.2, 1, false),
+      c(12, 15.2, 1, false, true),
     ],
   },
   {
@@ -498,7 +519,7 @@ export const ICONS_PART_A = [
     nodes: [
       r(5, 10.5, 14, 9.5, 2.2, true),
       p('M8 10.5V7.5A4 4 0 0 1 15.6 5.8'),
-      c(12, 15.2, 1, false),
+      c(12, 15.2, 1, false, true),
     ],
   },
   {
@@ -527,7 +548,7 @@ export const ICONS_PART_A = [
         'M2.8 12C4.8 7.8 8.1 5.8 12 5.8C15.9 5.8 19.2 7.8 21.2 12C19.2 16.2 15.9 18.2 12 18.2C8.1 18.2 4.8 16.2 2.8 12Z',
         true,
       ),
-      c(12, 12, 2.8, false),
+      c(12, 12, 2.8, false, true),
     ],
   },
   {
@@ -564,7 +585,7 @@ export const ICONS_PART_A = [
         'M12 3L14.5 4.8L17.6 4.9L18.7 7.8L21 9.8L20.1 12.8L21 15.8L18.7 17.8L17.6 20.7L14.5 20.8L12 22.5L9.5 20.8L6.4 20.7L5.3 17.8L3 15.8L3.9 12.8L3 9.8L5.3 7.8L6.4 4.9L9.5 4.8Z',
         true,
       ),
-      pl('8.8 12.6 11 14.8 15.4 10.2'),
+      pl('8.8 12.6 11 14.8 15.4 10.2', true),
     ],
   },
   {
@@ -612,9 +633,9 @@ export const ICONS_PART_A = [
     keywords: ['table', 'datagrid', 'sheet', '表格', '矩阵'],
     nodes: [
       r(3.5, 4.5, 17, 15, 2, true),
-      l(3.5, 9.5, 20.5, 9.5),
-      l(3.5, 14.5, 20.5, 14.5),
-      l(9.5, 9.5, 9.5, 19.5),
+      l(3.5, 9.5, 20.5, 9.5, true),
+      l(3.5, 14.5, 20.5, 14.5, true),
+      l(9.5, 9.5, 9.5, 19.5, true),
     ],
   },
   {
@@ -622,7 +643,7 @@ export const ICONS_PART_A = [
     label: '分栏布局',
     category: 'layout',
     keywords: ['columns', 'split', 'workbench', '分栏', '分屏'],
-    nodes: [r(3.5, 4.5, 17, 15, 2, true), l(12, 4.5, 12, 19.5)],
+    nodes: [r(3.5, 4.5, 17, 15, 2, true), l(12, 4.5, 12, 19.5, true)],
   },
   {
     name: 'kanban',
@@ -651,7 +672,7 @@ export const ICONS_PART_A = [
     label: '工作区布局',
     category: 'layout',
     keywords: ['layout', 'dashboard', 'workspace', '布局', '工作区'],
-    nodes: [r(3.5, 4, 17, 16, 2, true), l(3.5, 9.5, 20.5, 9.5), l(9.5, 9.5, 9.5, 20)],
+    nodes: [r(3.5, 4, 17, 16, 2, true), l(3.5, 9.5, 20.5, 9.5, true), l(9.5, 9.5, 9.5, 20, true)],
   },
   {
     name: 'maximize',
@@ -686,7 +707,7 @@ export const ICONS_PART_A = [
     keywords: ['pie', 'chart', 'ratio', 'quota', '饼图', '占比'],
     nodes: [
       p('M12 12V3.2A8.8 8.8 0 1 0 20.8 12Z', true),
-      p('M14.5 3.6A8.8 8.8 0 0 1 20.4 9.5H14.5Z', false),
+      p('M14.5 3.6A8.8 8.8 0 0 1 20.4 9.5H14.5Z', true),
     ],
   },
   {

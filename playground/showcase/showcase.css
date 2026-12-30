@@ -3027,6 +3027,73 @@
 }
 
 /* ======================== 自研图标画廊 (@magic-scope/icons) ======================== */
+.sc-icons-variant-bar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-block-start: 0.85rem;
+}
+
+.sc-variant-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.42rem 0.82rem;
+  border: 1px solid var(--ms-color-border-strong);
+  border-radius: var(--ms-radius-full);
+  background: var(--ms-color-surface);
+  color: var(--ms-color-fg);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color var(--ms-dur-fast) var(--ms-ease-standard),
+    background-color var(--ms-dur-fast) var(--ms-ease-standard),
+    box-shadow var(--ms-dur-fast) var(--ms-ease-standard);
+}
+
+.sc-variant-pill[data-active] {
+  border-color: var(--ms-color-primary);
+  background: color-mix(in oklab, var(--ms-color-primary) 14%, var(--ms-color-surface));
+  color: var(--ms-color-primary);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--ms-color-primary) 22%, transparent);
+}
+
+.sc-icon-variant-trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  max-inline-size: 26rem;
+}
+
+.sc-icon-trio-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32rem;
+  padding: 0.55rem 0.45rem;
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-md);
+  background: var(--ms-color-bg);
+  color: var(--ms-color-fg-muted);
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition:
+    border-color var(--ms-dur-fast) var(--ms-ease-standard),
+    background-color var(--ms-dur-fast) var(--ms-ease-standard),
+    color var(--ms-dur-fast) var(--ms-ease-standard);
+}
+
+.sc-icon-trio-tile[data-active] {
+  border-color: var(--ms-color-primary);
+  background: color-mix(in oklab, var(--ms-color-primary) 10%, var(--ms-color-bg));
+  color: var(--ms-color-primary);
+  font-weight: 600;
+}
+
 .sc-icons-toolbar {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(11.5rem, 100%), 1fr));

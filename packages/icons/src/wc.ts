@@ -54,7 +54,7 @@ export class MsIconElement extends HTMLElement {
     const rotAttr = this.getAttribute('rotate');
     const rotate = rotAttr ? Number(rotAttr) : undefined;
     const dupAttr = this.getAttribute('duotone-opacity');
-    const duotoneOpacity = dupAttr ? Number(dupAttr) : 0.16;
+    const duotoneOpacity = dupAttr ? Number(dupAttr) : 0.18;
 
     this.innerHTML = renderIconDefinitionToSvg(def, {
       size,
@@ -63,7 +63,7 @@ export class MsIconElement extends HTMLElement {
       absoluteStrokeWidth: this.hasAttribute('absolute-stroke-width'),
       tone: (this.getAttribute('tone') as IconTone | null) ?? 'inherit',
       color: this.getAttribute('color') ?? undefined,
-      duotoneOpacity: Number.isFinite(duotoneOpacity) ? duotoneOpacity : 0.16,
+      duotoneOpacity: Number.isFinite(duotoneOpacity) ? duotoneOpacity : 0.18,
       rotate: rotate !== undefined && Number.isFinite(rotate) ? rotate : undefined,
       flip: (this.getAttribute('flip') as IconFlip | null) ?? undefined,
       spin: this.hasAttribute('spin'),

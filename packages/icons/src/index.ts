@@ -1,16 +1,19 @@
 import { ICONS_PART_A } from './catalog-a';
 import { ICONS_PART_B } from './catalog-b';
+import { ICONS_FINANCE } from './catalog-finance';
 import {
   ICON_CATEGORIES,
   type IconCategory,
   type IconDefinition,
   type IconRenderOptions,
+  nextMaskId,
   renderIconDefinitionToSvg,
-  resolveIconElements,
+  resolveIconPlan,
 } from './core';
 
 export { ICONS_PART_A } from './catalog-a';
 export { ICONS_PART_B } from './catalog-b';
+export { ICONS_FINANCE } from './catalog-finance';
 export {
   ICON_CATEGORIES,
   type IconCategory,
@@ -18,12 +21,15 @@ export {
   type IconDefinition,
   type IconFlip,
   type IconRenderOptions,
+  type IconRenderPlan,
   type IconTone,
   type IconVariant,
+  nextMaskId,
   type ResolvedSvgElement,
   renderIconDefinitionToSvg,
   resolveIconColor,
   resolveIconElements,
+  resolveIconPlan,
   resolveStrokeWidth,
   resolveTransform,
   type SvgPrimitiveNode,
@@ -31,7 +37,7 @@ export {
   toIconComponentName,
 } from './core';
 
-export const BUILTIN_ICONS = [...ICONS_PART_A, ...ICONS_PART_B] as const;
+export const BUILTIN_ICONS = [...ICONS_FINANCE, ...ICONS_PART_A, ...ICONS_PART_B] as const;
 
 export type BuiltinIconName = (typeof BUILTIN_ICONS)[number]['name'];
 export type IconName = BuiltinIconName | (string & {});
@@ -41,7 +47,7 @@ for (const def of BUILTIN_ICONS) {
   registryMap.set(def.name, def);
 }
 
-/** 获取全部已注册图标（含内置 128 枚 + 业务自定义扩展图标）。 */
+/** 获取全部已注册图标（含内置 152 枚 + 业务自定义扩展图标）。 */
 export function listIcons(): IconDefinition[] {
   return Array.from(registryMap.values());
 }
@@ -83,7 +89,7 @@ export function searchIcons(query = '', category?: IconCategory | 'all'): IconDe
   });
 }
 
-/** 渲染单个图标为标准 SVG 字符串（SSR / 下载 / 邮件 / 复制代码）。 */
+/** 渲染单个图标为标准 SVG 字符串（SSR / 下载 / 邮件 / 复制代码，完整支持空心 / 双色 / 实心镂空）。 */
 export function renderIconSvg(name: IconName, options?: IconRenderOptions): string {
   const def = getIcon(name);
   if (!def) return '';
@@ -99,20 +105,34 @@ export function createIconSprite(
   const list = names
     ? names.map((n) => getIcon(n)).filter((x): x is IconDefinition => Boolean(x))
     : listIcons();
+  const defsParts: string[] = [];
   const symbols = list
     .map((def) => {
-      const body = resolveIconElements(def, variant)
-        .map((el) => {
-          const attrs = Object.entries(el.attrs)
-            .map(([k, v]) => `${k}="${String(v)}"`)
-            .join(' ');
-          return `<${el.tag} ${attrs} />`;
-        })
-        .join('');
-      return `<symbol id="${prefix}${def.name}" viewBox="${def.viewBox ?? '0 0 24 24'}">${body}</symbol>`;
+      const plan = resolveIconPlan(def, variant, 1.75);
+      const ser = (nodes: ReadonlyArray<{ tag: string; attrs: Record<string, string | number> }>) =>
+        nodes
+          .map((el) => {
+            const attrs = Object.entries(el.attrs)
+              .map(([k, v]) => `${k}="${String(v)}"`)
+              .join(' ');
+            return `<${el.tag} ${attrs} />`;
+          })
+          .join('');
+
+      let inner = '';
+      if (plan.maskCutouts.length > 0 && plan.maskedBodies.length > 0) {
+        const mid = nextMaskId(`ms-sp-${def.name}`);
+        defsParts.push(
+          `<mask id="${mid}"><rect x="0" y="0" width="24" height="24" fill="white" stroke="none" />${ser(plan.maskCutouts)}</mask>`,
+        );
+        inner += `<g mask="url(#${mid})">${ser(plan.maskedBodies)}</g>`;
+      }
+      inner += ser(plan.elements);
+      return `<symbol id="${prefix}${def.name}" viewBox="${def.viewBox ?? '0 0 24 24'}">${inner}</symbol>`;
     })
     .join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">${symbols}</svg>`;
+  const defsXml = defsParts.length > 0 ? `<defs>${defsParts.join('')}</defs>` : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">${defsXml}${symbols}</svg>`;
 }
 
 export { ICON_CATEGORIES as ICON_CATEGORY_LIST };

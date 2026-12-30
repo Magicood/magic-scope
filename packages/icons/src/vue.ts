@@ -6,13 +6,14 @@ import {
   type IconName,
   type IconTone,
   type IconVariant,
+  nextMaskId,
   resolveIconColor,
-  resolveIconElements,
+  resolveIconPlan,
   resolveStrokeWidth,
   resolveTransform,
 } from './index';
 
-/** Vue 3 通用自研图标组件：支持 128 枚内置与自定义图标、三风格与语义色调。 */
+/** Vue 3 通用自研图标组件：支持 152 枚内置与自定义图标、空心/双色/实心真填充三风格与语义色调。 */
 export const MsIcon = defineComponent({
   name: 'MsIcon',
   props: {
@@ -23,13 +24,14 @@ export const MsIcon = defineComponent({
     absoluteStrokeWidth: { type: Boolean, default: false },
     tone: { type: String as PropType<IconTone>, default: 'inherit' },
     color: { type: String, default: undefined },
-    duotoneOpacity: { type: Number, default: 0.16 },
+    duotoneOpacity: { type: Number, default: 0.18 },
     rotate: { type: Number, default: undefined },
     flip: { type: String as PropType<IconFlip>, default: 'none' },
     spin: { type: Boolean, default: false },
     label: { type: String, default: undefined },
   },
   setup(props, { attrs }) {
+    const maskId = nextMaskId('ms-vim');
     return () => {
       const def = getIcon(props.name);
       if (!def) return null;
@@ -39,6 +41,7 @@ export const MsIcon = defineComponent({
         props.size,
         props.absoluteStrokeWidth,
       );
+      const plan = resolveIconPlan(def, props.variant, resolvedSw, props.duotoneOpacity);
       const resolvedColor = resolveIconColor(props.tone, props.color);
       const transform = resolveTransform(props.rotate, props.flip);
       const style: Record<string, string> = {
@@ -48,13 +51,30 @@ export const MsIcon = defineComponent({
       };
       if (resolvedColor) style.color = resolvedColor;
       if (transform) style.transform = transform;
-      if (props.spin) style.animation = 'ms-icon-spin 1s linear infinite';
 
+      const hasMask = plan.maskCutouts.length > 0 && plan.maskedBodies.length > 0;
       const children = [
         props.label ? h('title', props.label) : null,
-        ...resolveIconElements(def, props.variant, props.duotoneOpacity).map((el, idx) =>
-          h(el.tag, { key: `${def.name}-${idx}`, ...el.attrs }),
-        ),
+        ...(hasMask
+          ? [
+              h('defs', [
+                h('mask', { id: maskId }, [
+                  h('rect', { x: 0, y: 0, width: 24, height: 24, fill: 'white', stroke: 'none' }),
+                  ...plan.maskCutouts.map((el, idx) =>
+                    h(el.tag, { key: `${def.name}-mc-${idx}`, ...el.attrs }),
+                  ),
+                ]),
+              ]),
+              h(
+                'g',
+                { mask: `url(#${maskId})` },
+                plan.maskedBodies.map((el, idx) =>
+                  h(el.tag, { key: `${def.name}-mb-${idx}`, ...el.attrs }),
+                ),
+              ),
+            ]
+          : []),
+        ...plan.elements.map((el, idx) => h(el.tag, { key: `${def.name}-${idx}`, ...el.attrs })),
       ];
 
       return h(
@@ -67,7 +87,7 @@ export const MsIcon = defineComponent({
           viewBox: def.viewBox ?? '0 0 24 24',
           fill: 'none',
           stroke: 'currentColor',
-          'stroke-width': resolvedSw,
+          'stroke-width': plan.effectiveStrokeWidth,
           'stroke-linecap': 'round',
           'stroke-linejoin': 'round',
           class: [
@@ -98,6 +118,32 @@ export function createVueIcon(nameOrDef: IconName | IconDefinition) {
     },
   });
 }
+
+// 金融与支付专题具名导出（24 枚）
+export const WalletIcon = createVueIcon('wallet');
+export const BankIcon = createVueIcon('bank');
+export const VaultIcon = createVueIcon('vault');
+export const CoinsIcon = createVueIcon('coins');
+export const BanknoteIcon = createVueIcon('banknote');
+export const CurrencyCnyIcon = createVueIcon('currency-cny');
+export const CurrencyUsdIcon = createVueIcon('currency-usd');
+export const CurrencyEurIcon = createVueIcon('currency-eur');
+export const CandlestickChartIcon = createVueIcon('candlestick-chart');
+export const PercentCircleIcon = createVueIcon('percent-circle');
+export const CalculatorIcon = createVueIcon('calculator');
+export const SavingsIcon = createVueIcon('savings');
+export const PayAlipayIcon = createVueIcon('pay-alipay');
+export const PayWechatIcon = createVueIcon('pay-wechat');
+export const PayUnionpayIcon = createVueIcon('pay-unionpay');
+export const PayCardChipIcon = createVueIcon('pay-card-chip');
+export const PayQrIcon = createVueIcon('pay-qr');
+export const PayNfcIcon = createVueIcon('pay-nfc');
+export const PayPosIcon = createVueIcon('pay-pos');
+export const PayTransferIcon = createVueIcon('pay-transfer');
+export const PayRefundIcon = createVueIcon('pay-refund');
+export const PayInstallmentIcon = createVueIcon('pay-installment');
+export const PayEscrowIcon = createVueIcon('pay-escrow');
+export const PayInvoiceIcon = createVueIcon('pay-invoice');
 
 export const SearchIcon = createVueIcon('search');
 export const CloseIcon = createVueIcon('close');
