@@ -1,4 +1,4 @@
-import { BackTop } from '@magic-scope/react';
+import { BackTop, Checkbox } from '@magic-scope/react';
 import { useRef, useState } from 'react';
 
 // BackTop 的专有行为:用户 onClick 经 composeEventHandlers 先于回顶逻辑执行,
@@ -12,10 +12,9 @@ export default function Demo() {
 
   return (
     <div style={{ display: 'grid', gap: '0.6rem', inlineSize: 'min(420px, 100%)' }}>
-      <label style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', fontSize: '0.85rem' }}>
-        <input type="checkbox" checked={block} onChange={(e) => setBlock(e.target.checked)} />
+      <Checkbox size="sm" checked={block} onCheckedChange={setBlock}>
         点击时 preventDefault(阻断回顶,仅记录日志)
-      </label>
+      </Checkbox>
       <div
         ref={ref}
         style={{

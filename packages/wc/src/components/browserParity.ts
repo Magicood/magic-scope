@@ -261,14 +261,19 @@ export class MsImageTranscoderElement extends MsElement {
   }
 
   protected render(): void {
-    const sel = hEl('select', { class: 'ms-transcoder__select', 'aria-label': '目标格式' }, [
-      hEl('option', { value: 'image/webp' }, 'WebP'),
-      hEl('option', { value: 'image/jpeg' }, 'JPEG'),
-      hEl('option', { value: 'image/png' }, 'PNG'),
-    ]) as HTMLSelectElement;
-    sel.value = this._format;
-    sel.addEventListener('change', () => {
-      this._format = sel.value as TranscodeFormat;
+    const sel = hEl('ms-select', {
+      size: 'sm',
+      class: 'ms-transcoder__select',
+      'aria-label': '目标格式',
+      value: this._format,
+      options: JSON.stringify([
+        { value: 'image/webp', label: 'WebP' },
+        { value: 'image/jpeg', label: 'JPEG' },
+        { value: 'image/png', label: 'PNG' },
+      ]),
+    });
+    sel.addEventListener('ms-change', (e: Event) => {
+      this._format = (e as CustomEvent<{ value: string }>).detail.value as TranscodeFormat;
     });
 
     const btn = hEl(

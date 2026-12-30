@@ -59,21 +59,116 @@ export const DatePicker = defineComponent({
   emits: ['update:modelValue', 'change'],
   setup(props, { emit }) {
     const val = ref(props.modelValue);
-    return () =>
-      h('div', { class: 'ms-datepicker' }, [
-        h('input', {
-          type: 'date',
-          class: 'ms-datepicker__trigger',
-          value: val.value,
-          'aria-label': props.placeholder,
-          onInput: (e: Event) => {
-            const next = (e.target as HTMLInputElement).value;
-            val.value = next;
-            emit('update:modelValue', next);
-            emit('change', next);
+    const open = ref(false);
+    const parse = (s: string) => {
+      const [y, m] = s.split('-').map(Number);
+      return { year: y || 2026, month: m || 12 };
+    };
+    const cursor = ref(parse(val.value));
+    const pick = (day: number) => {
+      const { year, month } = cursor.value;
+      const next = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      val.value = next;
+      open.value = false;
+      emit('update:modelValue', next);
+      emit('change', next);
+    };
+    const shiftMonth = (delta: number) => {
+      let { year, month } = cursor.value;
+      month += delta;
+      if (month < 1) {
+        month = 12;
+        year -= 1;
+      } else if (month > 12) {
+        month = 1;
+        year += 1;
+      }
+      cursor.value = { year, month };
+    };
+    return () => {
+      const { year, month } = cursor.value;
+      const days = new Date(year, month, 0).getDate();
+      return h('div', { class: 'ms-datepicker', style: { position: 'relative' } }, [
+        h(
+          'button',
+          {
+            type: 'button',
+            class: 'ms-datepicker__trigger ms-select ms-select--md',
+            'aria-expanded': open.value,
+            'aria-label': props.placeholder,
+            onClick: () => {
+              open.value = !open.value;
+            },
           },
-        }),
+          [
+            h('span', { class: 'ms-select__value' }, val.value || props.placeholder),
+            h('span', { class: 'ms-select__arrow', 'aria-hidden': 'true' }, '▾'),
+          ],
+        ),
+        open.value
+          ? h(
+              'div',
+              {
+                class: 'ms-calendar',
+                style: {
+                  marginBlockStart: '0.4rem',
+                  padding: '0.6rem',
+                  border: '1px solid var(--ms-color-border)',
+                  borderRadius: 'var(--ms-radius-lg)',
+                  background: 'var(--ms-color-surface)',
+                  maxInlineSize: '18rem',
+                },
+              },
+              [
+                h(
+                  'div',
+                  {
+                    style: {
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      marginBlockEnd: '0.4rem',
+                    },
+                  },
+                  [
+                    h(
+                      'button',
+                      { type: 'button', class: 'ms-ent-btn', onClick: () => shiftMonth(-1) },
+                      '‹',
+                    ),
+                    h('strong', null, `${year}-${String(month).padStart(2, '0')}`),
+                    h(
+                      'button',
+                      { type: 'button', class: 'ms-ent-btn', onClick: () => shiftMonth(1) },
+                      '›',
+                    ),
+                  ],
+                ),
+                h(
+                  'div',
+                  { style: { display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '2px' } },
+                  Array.from({ length: days }, (_, i) => {
+                    const d = i + 1;
+                    const iso = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                    return h(
+                      'button',
+                      {
+                        key: d,
+                        type: 'button',
+                        class: 'ms-ent-btn',
+                        'data-active': val.value === iso ? '' : undefined,
+                        style: { padding: '0.2rem 0', justifyContent: 'center' },
+                        onClick: () => pick(d),
+                      },
+                      String(d),
+                    );
+                  }),
+                ),
+              ],
+            )
+          : null,
       ]);
+    };
   },
 });
 
@@ -85,21 +180,95 @@ export const TimePicker = defineComponent({
   emits: ['update:modelValue', 'change'],
   setup(props, { emit }) {
     const val = ref(props.modelValue);
-    return () =>
-      h('div', { class: 'ms-time-picker ms-time-picker--md' }, [
-        h('input', {
-          type: 'time',
-          class: 'ms-time-picker__input',
-          value: val.value,
-          'aria-label': '选择时间',
-          onInput: (e: Event) => {
-            const next = (e.target as HTMLInputElement).value;
-            val.value = next;
-            emit('update:modelValue', next);
-            emit('change', next);
+    const open = ref(false);
+    const pick = (hh: string, mm: string) => {
+      const next = `${hh}:${mm}`;
+      val.value = next;
+      emit('update:modelValue', next);
+      emit('change', next);
+    };
+    return () => {
+      const [curH = '09', curM = '30'] = val.value.split(':');
+      return h('div', { class: 'ms-time-picker ms-time-picker--md' }, [
+        h(
+          'button',
+          {
+            type: 'button',
+            class: 'ms-select ms-select--md',
+            'aria-expanded': open.value,
+            'aria-label': '选择时间',
+            onClick: () => {
+              open.value = !open.value;
+            },
           },
-        }),
+          [
+            h('span', { class: 'ms-select__value' }, val.value),
+            h('span', { class: 'ms-select__arrow', 'aria-hidden': 'true' }, '▾'),
+          ],
+        ),
+        open.value
+          ? h(
+              'div',
+              {
+                style: {
+                  display: 'grid',
+                  gridTemplateColumns: '1fr 1fr',
+                  gap: '0.4rem',
+                  marginBlockStart: '0.4rem',
+                  padding: '0.5rem',
+                  border: '1px solid var(--ms-color-border)',
+                  borderRadius: 'var(--ms-radius-lg)',
+                  background: 'var(--ms-color-surface)',
+                  maxInlineSize: '14rem',
+                },
+              },
+              [
+                h(
+                  'div',
+                  {
+                    style: { display: 'grid', gap: '2px', maxBlockSize: '9rem', overflowY: 'auto' },
+                  },
+                  ['08', '09', '10', '12', '14', '16', '18', '20'].map((hh) =>
+                    h(
+                      'button',
+                      {
+                        key: hh,
+                        type: 'button',
+                        class: 'ms-ent-btn',
+                        'data-active': curH === hh ? '' : undefined,
+                        onClick: () => pick(hh, curM),
+                      },
+                      `${hh} 时`,
+                    ),
+                  ),
+                ),
+                h(
+                  'div',
+                  {
+                    style: { display: 'grid', gap: '2px', maxBlockSize: '9rem', overflowY: 'auto' },
+                  },
+                  ['00', '15', '30', '45'].map((mm) =>
+                    h(
+                      'button',
+                      {
+                        key: mm,
+                        type: 'button',
+                        class: 'ms-ent-btn',
+                        'data-active': curM === mm ? '' : undefined,
+                        onClick: () => {
+                          pick(curH, mm);
+                          open.value = false;
+                        },
+                      },
+                      `${mm} 分`,
+                    ),
+                  ),
+                ),
+              ],
+            )
+          : null,
       ]);
+    };
   },
 });
 
@@ -168,14 +337,29 @@ export const ColorPicker = defineComponent({
         },
         [
           h('div', { style: { display: 'flex', alignItems: 'center', gap: '0.6rem' } }, [
-            h('input', {
-              type: 'color',
-              value: color.value,
+            h('span', {
               class: 'ms-color-picker__trigger',
-              'aria-label': '选择颜色',
-              onInput: (e: Event) => pick((e.target as HTMLInputElement).value),
+              style: {
+                display: 'inline-block',
+                inlineSize: '1.75rem',
+                blockSize: '1.75rem',
+                borderRadius: 'var(--ms-radius-md)',
+                background: color.value,
+                border: '1px solid var(--ms-color-border)',
+              },
+              'aria-hidden': 'true',
             }),
-            h('code', null, color.value.toUpperCase()),
+            h('input', {
+              type: 'text',
+              class: 'ms-ent-input',
+              style: { inlineSize: '6.5rem', fontFamily: 'var(--ms-font-mono)' },
+              'aria-label': 'HEX 色值',
+              value: color.value.toUpperCase(),
+              onInput: (e: Event) => {
+                const raw = (e.target as HTMLInputElement).value.trim();
+                if (/^#[0-9a-fA-F]{6}$/.test(raw)) pick(raw);
+              },
+            }),
           ]),
           h(
             'div',

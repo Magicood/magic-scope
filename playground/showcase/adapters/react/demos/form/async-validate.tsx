@@ -1,4 +1,4 @@
-import { Form, Input, useForm } from '@magic-scope/react';
+import { Checkbox, Form, Input, toast, useForm } from '@magic-scope/react';
 import { useState } from 'react';
 
 interface Values extends Record<string, unknown> {
@@ -47,7 +47,7 @@ export default function Demo() {
       <Form
         form={form}
         disabled={locked}
-        onSubmit={() => alert('用户名可用,注册成功!')}
+        onSubmit={() => toast.success('用户名可用,注册成功!')}
         style={{ display: 'grid', gap: 'var(--ms-space-3, 0.75rem)' }}
       >
         <Form.Field
@@ -71,18 +71,9 @@ export default function Demo() {
         <Form.Submit>注册</Form.Submit>
       </Form>
 
-      <label
-        style={{
-          display: 'flex',
-          gap: '0.4rem',
-          alignItems: 'center',
-          color: 'var(--ms-color-fg-muted)',
-          fontSize: '0.85rem',
-        }}
-      >
-        <input type="checkbox" checked={locked} onChange={(e) => setLocked(e.target.checked)} />
+      <Checkbox size="sm" checked={locked} onCheckedChange={setLocked}>
         整表禁用 disabled
-      </label>
+      </Checkbox>
     </div>
   );
 }

@@ -141,14 +141,6 @@
   font-size: 0.82rem;
 }
 
-.ms-transcoder__range {
-  accent-color: var(--ms-color-primary);
-  background: transparent;
-  border: 0;
-  font: inherit;
-  color: var(--ms-color-fg);
-}
-
 .ms-transcoder__compare {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));

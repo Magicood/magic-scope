@@ -1,4 +1,5 @@
-import { Component, type ReactNode, useEffect, useRef, useState } from 'react';
+import { Input, NumberInput, Select, Switch } from '@magic-scope/react';
+import { Component, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { eventExampleSources, parseEventParams } from '../core/eventSig';
 import { useShowcaseTranslator } from '../core/localeCatalog';
 import {
@@ -78,63 +79,66 @@ function ControlField({
   tr: (raw: string | undefined) => string;
   onChange: (v: string | number | boolean) => void;
 }) {
+  const labelId = useId();
   if (control.type === 'select') {
     return (
-      <label className="sc-ctl">
-        <span className="sc-ctl__label">{tr(control.label)}</span>
-        <div className="sc-ctl__select">
-          <select value={String(value)} onChange={(e) => onChange(e.target.value)}>
-            {control.options.map((o) => (
-              <option key={o.value} value={o.value}>
-                {tr(o.label)}
-              </option>
-            ))}
-          </select>
-        </div>
-      </label>
+      <div className="sc-ctl">
+        <span id={labelId} className="sc-ctl__label">
+          {tr(control.label)}
+        </span>
+        <Select
+          size="sm"
+          aria-labelledby={labelId}
+          value={String(value)}
+          options={control.options.map((o) => ({ value: o.value, label: tr(o.label) }))}
+          onChange={(next) => onChange(String(next))}
+        />
+      </div>
     );
   }
   if (control.type === 'boolean') {
     return (
-      <label className="sc-ctl sc-ctl--inline">
-        <input
-          type="checkbox"
-          className="sc-ctl__check"
-          checked={Boolean(value)}
-          onChange={(e) => onChange(e.target.checked)}
-        />
-        <span className="sc-ctl__label">{tr(control.label)}</span>
-      </label>
+      <div className="sc-ctl sc-ctl--inline">
+        <Switch size="sm" checked={Boolean(value)} onChange={(e) => onChange(e.target.checked)}>
+          {tr(control.label)}
+        </Switch>
+      </div>
     );
   }
   if (control.type === 'number') {
     return (
-      <label className="sc-ctl">
-        <span className="sc-ctl__label">{tr(control.label)}</span>
-        <input
-          type="number"
-          className="sc-ctl__input"
+      <div className="sc-ctl">
+        <span id={labelId} className="sc-ctl__label">
+          {tr(control.label)}
+        </span>
+        <NumberInput
+          size="sm"
+          aria-labelledby={labelId}
           value={Number(value)}
           min={control.min}
           max={control.max}
           step={control.step}
-          onChange={(e) => onChange(e.target.valueAsNumber)}
+          onValueChange={(n) => {
+            if (n !== null) onChange(n);
+          }}
         />
-      </label>
+      </div>
     );
   }
   const displayVal = value === control.default ? tr(String(value)) : String(value);
   return (
-    <label className="sc-ctl">
-      <span className="sc-ctl__label">{tr(control.label)}</span>
-      <input
-        type="text"
-        className="sc-ctl__input"
+    <div className="sc-ctl">
+      <span id={labelId} className="sc-ctl__label">
+        {tr(control.label)}
+      </span>
+      <Input
+        size="sm"
+        aria-labelledby={labelId}
         value={displayVal}
         placeholder={control.placeholder ? tr(control.placeholder) : undefined}
         onChange={(e) => onChange(e.target.value)}
       />
-    </label>
+    </div>
   );
 }
 

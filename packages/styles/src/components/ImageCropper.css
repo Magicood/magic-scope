@@ -99,15 +99,6 @@
   color: var(--ms-color-fg-muted);
 }
 
-.ms-cropper__range {
-  inline-size: 100%;
-  accent-color: var(--ms-color-primary);
-  background: transparent;
-  border: 0;
-  font: inherit;
-  color: var(--ms-color-fg);
-}
-
 .ms-cropper__result {
   inline-size: 100%;
   max-block-size: 9.5rem;

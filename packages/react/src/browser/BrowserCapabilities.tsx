@@ -30,6 +30,7 @@ import {
 } from '@magic-scope/browser';
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { ColorPicker } from '../components/ColorPicker';
 
 /* ============================================================================
  * 1. CapabilityMatrix —— 浏览器前沿能力探测矩阵
@@ -333,12 +334,14 @@ export function EyeDropper({
               全屏吸管取色
             </button>
           )}
-          <input
-            type="color"
-            className="ms-eyedropper__fallback"
-            value={color.hex}
+          <ColorPicker
+            size="sm"
+            format="hex"
+            alpha={false}
             aria-label="选择颜色"
-            onChange={(e) => commit(parseHexColor(e.target.value))}
+            value={color.hex}
+            presets={['#8B5CF6', '#0EA5E9', '#10B981', '#F59E0B', '#F43F5E', '#6366F1']}
+            onChange={(hex) => commit(parseHexColor(hex))}
           />
           {onApplyColor && (
             <button type="button" className="ms-browser-btn" onClick={() => onApplyColor(color)}>

@@ -24,6 +24,7 @@ import {
   watchVisualViewport,
 } from '@magic-scope/browser';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Slider } from '../components/Slider';
 
 /* ============================================================================
  * 1. HapticPad —— 移动端触觉震动引擎（Android vibrate + iOS 18 switch 触觉桥）
@@ -211,15 +212,15 @@ export function MotionSensorCard({ className }: MotionSensorCardProps) {
       </div>
 
       <div className="ms-gyro-sliders">
-        <label className="ms-gyro-slider">
+        <div className="ms-gyro-slider">
           <span>左右倾角 γ（模拟）：{reading.gamma}°</span>
-          <input
-            type="range"
+          <Slider
+            size="sm"
+            aria-label="左右倾角 γ"
             min={-45}
             max={45}
             value={reading.gamma}
-            onChange={(e) => {
-              const g = Number(e.target.value);
+            onValueChange={(g) => {
               setReading((r) => ({
                 ...r,
                 gamma: g,
@@ -227,16 +228,16 @@ export function MotionSensorCard({ className }: MotionSensorCardProps) {
               }));
             }}
           />
-        </label>
-        <label className="ms-gyro-slider">
+        </div>
+        <div className="ms-gyro-slider">
           <span>前后俯仰 β（模拟）：{reading.beta}°</span>
-          <input
-            type="range"
+          <Slider
+            size="sm"
+            aria-label="前后俯仰 β"
             min={-10}
             max={80}
             value={reading.beta}
-            onChange={(e) => {
-              const b = Number(e.target.value);
+            onValueChange={(b) => {
               setReading((r) => ({
                 ...r,
                 beta: b,
@@ -244,7 +245,7 @@ export function MotionSensorCard({ className }: MotionSensorCardProps) {
               }));
             }}
           />
-        </label>
+        </div>
       </div>
     </section>
   );
@@ -353,17 +354,18 @@ export function KeyboardAvoidBar({ className }: KeyboardAvoidBarProps) {
         )}
       </div>
 
-      <label className="ms-gyro-slider">
+      <div className="ms-gyro-slider">
         <span>桌面端快速模拟键盘高度：{simKb}px</span>
-        <input
-          type="range"
+        <Slider
+          size="sm"
+          aria-label="模拟键盘高度"
           min={0}
           max={320}
           step={10}
           value={simKb}
-          onChange={(e) => setSimKb(Number(e.target.value))}
+          onValueChange={setSimKb}
         />
-      </label>
+      </div>
     </section>
   );
 }

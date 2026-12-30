@@ -18,6 +18,8 @@ import {
   writeOpfsFile,
 } from '@magic-scope/browser';
 import { useCallback, useEffect, useId, useState } from 'react';
+import { Select } from '../components/Select';
+import { Slider } from '../components/Slider';
 
 export interface HardwareBridgeProps {
   onDevicePaired?: (device: PairedHardwareDevice) => void;
@@ -349,54 +351,54 @@ export function ImageTranscoder({ onTranscoded }: ImageTranscoderProps) {
       </div>
 
       <div className="ms-transcoder__controls">
-        <select
+        <Select
+          size="sm"
           className="ms-transcoder__select"
           aria-label="目标图片格式"
           value={format}
-          onChange={(e) => {
-            const next = e.target.value as TranscodeFormat;
+          options={[
+            { value: 'image/webp', label: 'WebP（高压缩比）' },
+            { value: 'image/jpeg', label: 'JPEG（通用有损）' },
+            { value: 'image/png', label: 'PNG（无损透明）' },
+          ]}
+          onChange={(nextVal) => {
+            const next = String(nextVal) as TranscodeFormat;
             setFormat(next);
             if (sourceBlob) void runTranscode(sourceBlob, next, quality, maxWidth);
           }}
-        >
-          <option value="image/webp">WebP（高压缩比）</option>
-          <option value="image/jpeg">JPEG（通用有损）</option>
-          <option value="image/png">PNG（无损透明）</option>
-        </select>
+        />
 
-        <label className="ms-browser-sub">
-          质量 {Math.round(quality * 100)}%
-          <input
-            type="range"
-            className="ms-transcoder__range"
+        <div className="ms-browser-sub" style={{ minInlineSize: '9rem' }}>
+          <span>质量 {Math.round(quality * 100)}%</span>
+          <Slider
+            size="sm"
+            aria-label="压缩质量"
             min={0.2}
             max={1}
             step={0.05}
             value={quality}
-            onChange={(e) => {
-              const q = Number(e.target.value);
+            onValueChange={(q) => {
               setQuality(q);
               if (sourceBlob) void runTranscode(sourceBlob, format, q, maxWidth);
             }}
           />
-        </label>
+        </div>
 
-        <label className="ms-browser-sub">
-          最大宽度 {maxWidth}px
-          <input
-            type="range"
-            className="ms-transcoder__range"
+        <div className="ms-browser-sub" style={{ minInlineSize: '9rem' }}>
+          <span>最大宽度 {maxWidth}px</span>
+          <Slider
+            size="sm"
+            aria-label="最大宽度"
             min={360}
             max={1200}
             step={120}
             value={maxWidth}
-            onChange={(e) => {
-              const w = Number(e.target.value);
+            onValueChange={(w) => {
               setMaxWidth(w);
               if (sourceBlob) void runTranscode(sourceBlob, format, quality, w);
             }}
           />
-        </label>
+        </div>
 
         {result && (
           <button type="button" className="ms-browser-btn" onClick={downloadOutput}>

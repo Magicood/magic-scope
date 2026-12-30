@@ -6,6 +6,7 @@ import {
   processGridRows,
 } from '@magic-scope/core';
 import { type PointerEvent as ReactPointerEvent, useMemo, useRef, useState } from 'react';
+import { Checkbox } from '../components/Checkbox';
 
 export interface DataGridProps<T extends Record<string, unknown>> {
   columns: ReadonlyArray<GridColumnDef<T>>;
@@ -173,12 +174,11 @@ export function DataGrid<T extends Record<string, unknown>>({
         <div className="ms-datagrid__head">
           {selectable && (
             <div className="ms-datagrid__th ms-datagrid__cell--check">
-              <input
-                type="checkbox"
-                className="ms-datagrid__checkbox"
+              <Checkbox
+                size="sm"
                 checked={allVisibleSelected}
                 aria-label="全选当前可视行"
-                onChange={toggleAllVisible}
+                onCheckedChange={toggleAllVisible}
               />
             </div>
           )}
@@ -236,12 +236,11 @@ export function DataGrid<T extends Record<string, unknown>>({
               >
                 {selectable && (
                   <div className="ms-datagrid__cell ms-datagrid__cell--check">
-                    <input
-                      type="checkbox"
-                      className="ms-datagrid__checkbox"
+                    <Checkbox
+                      size="sm"
                       checked={isSel}
                       aria-label={`选择行 ${id}`}
-                      onChange={() => toggleRow(id)}
+                      onCheckedChange={() => toggleRow(id)}
                     />
                   </div>
                 )}

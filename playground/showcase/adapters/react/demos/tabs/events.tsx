@@ -1,5 +1,5 @@
 import type { TabItem } from '@magic-scope/react';
-import { Tabs } from '@magic-scope/react';
+import { Button, Checkbox, Tabs } from '@magic-scope/react';
 import type { MouseEvent } from 'react';
 import { useRef, useState } from 'react';
 
@@ -72,25 +72,12 @@ export default function Demo() {
         <span>
           受控选中:<code>{value}</code>
         </span>
-        <label style={{ display: 'inline-flex', gap: '0.35rem', alignItems: 'center' }}>
-          <input type="checkbox" checked={locked} onChange={(e) => setLocked(e.target.checked)} />
+        <Checkbox size="sm" checked={locked} onCheckedChange={setLocked}>
           锁定切换(onTabClick 里 preventDefault)
-        </label>
-        <button
-          type="button"
-          onClick={() => setLog([])}
-          style={{
-            cursor: 'pointer',
-            background: 'none',
-            border: '1px solid var(--ms-color-border, currentColor)',
-            borderRadius: '0.375rem',
-            padding: '0.15rem 0.5rem',
-            color: 'inherit',
-            font: 'inherit',
-          }}
-        >
+        </Checkbox>
+        <Button size="sm" variant="outline" onClick={() => setLog([])}>
           清空日志
-        </button>
+        </Button>
       </div>
 
       {log.length > 0 ? (

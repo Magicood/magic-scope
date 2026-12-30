@@ -341,20 +341,21 @@ export class MsQueryBuilderElement extends MsElement {
       const fDef = fields.find((f) => f.key === child.field) ?? fields[0];
       const ops = getOperatorsForField(fDef?.type ?? 'string');
 
-      const fSel = hEl(
-        'select',
-        { class: 'ms-query__select' },
-        fields.map((f) => hEl('option', { value: f.key }, f.label)),
-      ) as HTMLSelectElement;
-      fSel.value = child.field;
-      fSel.addEventListener('change', () => {
+      const fSel = hEl('ms-select', {
+        size: 'sm',
+        class: 'ms-query__select',
+        value: child.field,
+        options: JSON.stringify(fields.map((f) => ({ value: f.key, label: f.label }))),
+      });
+      fSel.addEventListener('ms-change', (e: Event) => {
         if (!this._group) return;
-        const nf = fields.find((f) => f.key === fSel.value);
+        const nextVal = (e as CustomEvent<{ value: string }>).detail.value;
+        const nf = fields.find((f) => f.key === nextVal);
         this._group = updateQueryTree(this._group, child.id, (n) =>
           n.kind === 'rule'
             ? {
                 ...n,
-                field: fSel.value,
+                field: nextVal,
                 operator: getOperatorsForField(nf?.type ?? 'string')[0]?.value ?? 'equals',
                 value: nf?.options?.[0] ?? '',
               }
@@ -363,32 +364,34 @@ export class MsQueryBuilderElement extends MsElement {
         this.render();
       });
 
-      const oSel = hEl(
-        'select',
-        { class: 'ms-query__select' },
-        ops.map((o) => hEl('option', { value: o.value }, o.label)),
-      ) as HTMLSelectElement;
-      oSel.value = child.operator;
-      oSel.addEventListener('change', () => {
+      const oSel = hEl('ms-select', {
+        size: 'sm',
+        class: 'ms-query__select',
+        value: child.operator,
+        options: JSON.stringify(ops.map((o) => ({ value: o.value, label: o.label }))),
+      });
+      oSel.addEventListener('ms-change', (e: Event) => {
         if (!this._group) return;
+        const nextOp = (e as CustomEvent<{ value: string }>).detail.value as QueryOperator;
         this._group = updateQueryTree(this._group, child.id, (n) =>
-          n.kind === 'rule' ? { ...n, operator: oSel.value as QueryOperator } : n,
+          n.kind === 'rule' ? { ...n, operator: nextOp } : n,
         );
         this.render();
       });
 
       let valCtrl: HTMLElement;
       if (fDef?.type === 'enum' && fDef.options) {
-        const vSel = hEl(
-          'select',
-          { class: 'ms-query__select' },
-          fDef.options.map((opt) => hEl('option', { value: opt }, opt)),
-        ) as HTMLSelectElement;
-        vSel.value = child.value;
-        vSel.addEventListener('change', () => {
+        const vSel = hEl('ms-select', {
+          size: 'sm',
+          class: 'ms-query__select',
+          value: child.value,
+          options: JSON.stringify(fDef.options.map((opt) => ({ value: opt, label: opt }))),
+        });
+        vSel.addEventListener('ms-change', (e: Event) => {
           if (!this._group) return;
+          const nextV = (e as CustomEvent<{ value: string }>).detail.value;
           this._group = updateQueryTree(this._group, child.id, (n) =>
-            n.kind === 'rule' ? { ...n, value: vSel.value } : n,
+            n.kind === 'rule' ? { ...n, value: nextV } : n,
           );
           this.render();
         });

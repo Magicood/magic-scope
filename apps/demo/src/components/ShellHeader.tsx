@@ -1,4 +1,5 @@
 import { applyDocumentLocale, listLocalePacks } from '@magic-scope/core';
+import { ColorPicker } from '@magic-scope/react';
 import {
   applyCustomTokens,
   applyTheme,
@@ -197,11 +198,14 @@ export function ShellHeader({
                 <div className="ae-pop-row">
                   <span className="ae-pop-label">实时自定义品牌主色</span>
                   <div className="ae-custom-color-row">
-                    <input
-                      type="color"
+                    <ColorPicker
+                      size="sm"
+                      format="hex"
+                      alpha={false}
+                      aria-label="实时自定义品牌主色"
                       value={customHex}
-                      onChange={(e) => {
-                        const hex = e.target.value;
+                      presets={['#7C3AED', '#2563EB', '#0F766E', '#E11D48', '#D97706']}
+                      onChange={(hex) => {
                         setCustomHex(hex);
                         applyTheme(
                           deriveTheme({

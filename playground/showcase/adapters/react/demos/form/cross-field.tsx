@@ -1,4 +1,4 @@
-import { Form, Input, useForm, useWatch } from '@magic-scope/react';
+import { Form, Input, toast, useForm, useWatch } from '@magic-scope/react';
 
 interface Values extends Record<string, unknown> {
   password: string;
@@ -30,7 +30,7 @@ export default function Demo() {
   return (
     <Form
       form={form}
-      onSubmit={() => alert('两次密码一致,提交成功!')}
+      onSubmit={() => toast.success('两次密码一致,提交成功!')}
       style={{ display: 'grid', gap: 'var(--ms-space-3, 0.75rem)', inlineSize: 'min(560px, 100%)' }}
     >
       <Form.Field name="password" label="密码" required rule={{ required: true, minLength: 6 }}>

@@ -22,6 +22,9 @@ import {
   type RbacRoleDef,
 } from '@magic-scope/core';
 import { useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { Checkbox } from '../components/Checkbox';
+import { Select } from '../components/Select';
+import { Switch } from '../components/Switch';
 import { useMessages } from '../i18n';
 
 // —— 1. EnterpriseForm（企业级复杂联动与分步表单引擎） ——
@@ -379,19 +382,15 @@ export function EnterpriseForm({
                 {field.required ? <span style={{ color: 'var(--ms-color-danger)' }}>*</span> : null}
               </label>
               {field.type === 'select' ? (
-                <select
+                <Select
                   id={inputId}
-                  className="ms-ent-select"
+                  size="sm"
                   disabled={disabled}
+                  aria-label={field.label}
                   value={String(val ?? '')}
-                  onChange={(e) => engine.setValue(field.name, e.target.value)}
-                >
-                  {engine.getFieldOptions(field.name).map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
+                  options={engine.getFieldOptions(field.name)}
+                  onChange={(next) => engine.setValue(field.name, String(next))}
+                />
               ) : field.type === 'textarea' ? (
                 <textarea
                   id={inputId}
@@ -403,9 +402,9 @@ export function EnterpriseForm({
                   onChange={(e) => engine.setValue(field.name, e.target.value)}
                 />
               ) : field.type === 'switch' ? (
-                <input
+                <Switch
                   id={inputId}
-                  type="checkbox"
+                  size="sm"
                   checked={Boolean(val)}
                   disabled={disabled}
                   onChange={(e) => engine.setValue(field.name, e.target.checked)}
@@ -681,14 +680,13 @@ export function EnterpriseTable({
                   className="ms-ent-badge"
                   style={{ gap: '0.35rem', padding: '0.25rem 0.5rem' }}
                 >
-                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
-                    <input
-                      type="checkbox"
-                      checked={!hidden}
-                      onChange={() => engine.toggleColumnVisible(col.key)}
-                    />
-                    <span>{col.title}</span>
-                  </label>
+                  <Checkbox
+                    size="sm"
+                    checked={!hidden}
+                    onCheckedChange={() => engine.toggleColumnVisible(col.key)}
+                  >
+                    {col.title}
+                  </Checkbox>
                   <button
                     type="button"
                     className="ms-ent-btn"
@@ -1001,33 +999,27 @@ export function ApprovalWorkflow({
               onChange={(e) => engine.setSimInput({ amount: Number(e.target.value) })}
             />
           </label>
-          <label className="ms-ent-field">
+          <div className="ms-ent-field">
             <span className="ms-ent-label">申请部门</span>
-            <select
-              className="ms-ent-select"
+            <Select
+              size="sm"
+              aria-label="申请部门"
               value={state.simInput.department}
-              onChange={(e) => engine.setSimInput({ department: e.target.value })}
-            >
-              <option value="rd">研发部 (rd)</option>
-              <option value="ai">AI 平台 (ai)</option>
-              <option value="ops">运维部 (ops)</option>
-            </select>
-          </label>
-          <label
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.45rem',
-              fontSize: '0.82rem',
-            }}
-          >
-            <input
-              type="checkbox"
-              checked={state.simInput.urgent}
-              onChange={(e) => engine.setSimInput({ urgent: e.target.checked })}
+              options={[
+                { value: 'rd', label: '研发部 (rd)' },
+                { value: 'ai', label: 'AI 平台 (ai)' },
+                { value: 'ops', label: '运维部 (ops)' },
+              ]}
+              onChange={(next) => engine.setSimInput({ department: String(next) })}
             />
-            <span>加急通道 (urgent)</span>
-          </label>
+          </div>
+          <Checkbox
+            size="sm"
+            checked={state.simInput.urgent}
+            onCheckedChange={(checked) => engine.setSimInput({ urgent: checked })}
+          >
+            加急通道 (urgent)
+          </Checkbox>
           <div className="ms-ent-badge ms-ent-badge--primary">
             命中路径: {state.simResult.activeNodes.map((n) => n.title).join(' → ')}
           </div>
@@ -1162,21 +1154,19 @@ export function PermissionMatrix({
                 Scope: {sc}
               </button>
             ))}
-            <select
-              className="ms-ent-select"
+            <Select
+              size="sm"
               style={{ inlineSize: '180px' }}
+              aria-label={t('enterprise.compareRoles')}
+              placeholder={`${t('enterprise.compareRoles')}…`}
+              clearable
               value={state.compareRoleId ?? ''}
-              onChange={(e) => engine.setCompareRole(e.target.value || null)}
-            >
-              <option value="">{t('enterprise.compareRoles')}…</option>
-              {state.roles
+              options={state.roles
                 .filter((r) => r.id !== activeRole.id)
-                .map((r) => (
-                  <option key={r.id} value={r.id}>
-                    vs {r.name}
-                  </option>
-                ))}
-            </select>
+                .map((r) => ({ value: r.id, label: `vs ${r.name}` }))}
+              onChange={(next) => engine.setCompareRole(String(next) || null)}
+              onClear={() => engine.setCompareRole(null)}
+            />
           </div>
 
           <div className="ms-ent-table-wrap">
@@ -1209,25 +1199,19 @@ export function PermissionMatrix({
                       return (
                         <td key={act}>
                           {supported ? (
-                            <label
-                              style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '0.25rem',
-                              }}
+                            <Checkbox
+                              size="sm"
+                              checked={checked}
+                              disabled={isInherited}
+                              aria-label={`${mod.label} ${act}`}
+                              onCheckedChange={() => engine.toggleGrant(activeRole.id, mod.id, act)}
                             >
-                              <input
-                                type="checkbox"
-                                checked={checked}
-                                disabled={isInherited}
-                                onChange={() => engine.toggleGrant(activeRole.id, mod.id, act)}
-                              />
                               <span
                                 style={{ fontSize: '0.7rem', color: 'var(--ms-color-fg-muted)' }}
                               >
                                 {isInherited ? '↑' : checked ? t('enterprise.allow') : ''}
                               </span>
-                            </label>
+                            </Checkbox>
                           ) : (
                             '—'
                           )}
@@ -1416,23 +1400,21 @@ export function ImportWizard({
       {state.step === 1 && (
         <div className="ms-ent-grid">
           {schema.map((f) => (
-            <label key={f.key} className="ms-ent-field">
+            <div key={f.key} className="ms-ent-field">
               <span className="ms-ent-label">
                 {f.label} ({f.key})
               </span>
-              <select
-                className="ms-ent-select"
+              <Select
+                size="sm"
+                aria-label={`${f.label} (${f.key})`}
+                placeholder="—"
+                clearable
                 value={state.mapping[f.key] ?? ''}
-                onChange={(e) => engine.setMapping(f.key, e.target.value)}
-              >
-                <option value="">—</option>
-                {state.headers.map((h) => (
-                  <option key={h} value={h}>
-                    {h}
-                  </option>
-                ))}
-              </select>
-            </label>
+                options={state.headers.map((h) => ({ value: h, label: h }))}
+                onChange={(next) => engine.setMapping(f.key, String(next))}
+                onClear={() => engine.setMapping(f.key, '')}
+              />
+            </div>
           ))}
         </div>
       )}

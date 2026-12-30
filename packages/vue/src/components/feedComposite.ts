@@ -31,6 +31,7 @@ import {
   ref,
   watch,
 } from 'vue';
+import { Select } from './inputs';
 
 /* —— PullToRefresh (Vue 3) —— */
 export const PullToRefresh = defineComponent({
@@ -805,7 +806,7 @@ export const ProFilterBar = defineComponent({
             onInput: (e: Event) => emit('update:keyword', (e.target as HTMLInputElement).value),
           }),
           ...props.fields.map((f) =>
-            h('label', { key: f.key, class: 'ms-filterbar__field' }, [
+            h('div', { key: f.key, class: 'ms-filterbar__field' }, [
               h('span', { class: 'ms-filterbar__label' }, f.label),
               f.type === 'text'
                 ? h('input', {
@@ -819,21 +820,19 @@ export const ProFilterBar = defineComponent({
                         [f.key]: (e.target as HTMLInputElement).value,
                       }),
                   })
-                : h(
-                    'select',
-                    {
-                      class: 'ms-filterbar__control',
-                      value: props.values[f.key] ?? 'all',
-                      onChange: (e: Event) =>
-                        emit('update:values', {
-                          ...props.values,
-                          [f.key]: (e.target as HTMLSelectElement).value,
-                        }),
-                    },
-                    (f.options ?? []).map((opt) =>
-                      h('option', { key: opt.value, value: opt.value }, opt.label),
-                    ),
-                  ),
+                : h(Select, {
+                    size: 'sm',
+                    modelValue: props.values[f.key] ?? 'all',
+                    options: (f.options ?? []).map((opt) => ({
+                      value: opt.value,
+                      label: opt.label,
+                    })),
+                    'onUpdate:modelValue': (val: string) =>
+                      emit('update:values', {
+                        ...props.values,
+                        [f.key]: val,
+                      }),
+                  }),
             ]),
           ),
           active > 0

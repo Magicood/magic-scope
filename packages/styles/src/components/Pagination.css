@@ -186,49 +186,16 @@
   white-space: nowrap;
 }
 
-/* —— 每页条数选择器 —— */
+/* —— 每页条数选择器（复用 Select 旗舰下拉组件） —— */
 .ms-pagination__options {
   display: inline-flex;
   align-items: center;
 }
 .ms-pagination__size-select {
-  appearance: none;
+  inline-size: auto;
+  min-inline-size: 6.4rem;
   min-block-size: var(--ms-pg-min);
-  padding-inline: var(--ms-space-2) calc(var(--ms-space-2) + 0.75rem);
-  border: 1px solid var(--ms-color-border);
-  border-radius: var(--ms-radius-md);
-  background-color: var(--ms-color-surface);
-  background-image:
-    linear-gradient(45deg, transparent 50%, currentColor 50%),
-    linear-gradient(135deg, currentColor 50%, transparent 50%);
-  background-position:
-    right calc(var(--ms-space-2) + 0.1rem) center,
-    right var(--ms-space-2) center;
-  background-size:
-    0.32rem 0.32rem,
-    0.32rem 0.32rem;
-  background-repeat: no-repeat;
-  color: var(--ms-color-fg);
-  font: inherit;
   font-size: var(--ms-pg-font);
-  cursor: pointer;
-  transition:
-    border-color var(--ms-dur-fast) var(--ms-ease-standard),
-    box-shadow var(--ms-dur-base) var(--ms-ease-standard);
-}
-@media (hover: hover) {
-  .ms-pagination__size-select:hover {
-    border-color: var(--ms-color-border-strong, var(--ms-color-border));
-  }
-}
-.ms-pagination__size-select:focus-visible {
-  outline: none;
-  border-color: var(--ms-c, var(--ms-color-focus-ring));
-  box-shadow: 0 0 0 3px
-    color-mix(in oklch, var(--ms-c-glow, var(--ms-color-focus-ring)) 28%, transparent);
-}
-[data-ms-fx="off"] .ms-pagination__size-select:focus-visible {
-  box-shadow: 0 0 0 3px color-mix(in oklch, var(--ms-color-focus-ring) 28%, transparent);
 }
 
 /* —— 快速跳页 —— */

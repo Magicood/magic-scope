@@ -29,6 +29,7 @@ import {
   watchGeoPosition,
 } from '@magic-scope/browser';
 import { defineComponent, h, onBeforeUnmount, onMounted, ref } from 'vue';
+import { Select, Slider } from './inputs';
 
 export const BrowserAiProbe = defineComponent({
   name: 'MsBrowserAiProbe',
@@ -343,33 +344,30 @@ export const ImageTranscoder = defineComponent({
           ),
         ]),
         h('div', { class: 'ms-transcoder__controls' }, [
-          h(
-            'select',
-            {
-              class: 'ms-transcoder__select',
-              'aria-label': '目标格式',
-              value: format.value,
-              onChange: (e: Event) => {
-                format.value = (e.target as HTMLSelectElement).value as TranscodeFormat;
-              },
-            },
-            [
-              h('option', { value: 'image/webp' }, 'WebP（推荐）'),
-              h('option', { value: 'image/jpeg' }, 'JPEG'),
-              h('option', { value: 'image/png' }, 'PNG'),
+          h(Select, {
+            size: 'sm',
+            class: 'ms-transcoder__select',
+            'aria-label': '目标格式',
+            modelValue: format.value,
+            options: [
+              { value: 'image/webp', label: 'WebP（推荐）' },
+              { value: 'image/jpeg', label: 'JPEG' },
+              { value: 'image/png', label: 'PNG' },
             ],
-          ),
-          h('label', { class: 'ms-browser-sub' }, [
-            `质量 ${Math.round(quality.value * 100)}% `,
-            h('input', {
-              type: 'range',
-              class: 'ms-transcoder__range',
+            'onUpdate:modelValue': (next: string) => {
+              format.value = next as TranscodeFormat;
+            },
+          }),
+          h('div', { class: 'ms-browser-sub', style: { minInlineSize: '8.5rem' } }, [
+            h('span', null, `质量 ${Math.round(quality.value * 100)}%`),
+            h(Slider, {
+              size: 'sm',
               min: 0.2,
               max: 1,
               step: 0.05,
-              value: quality.value,
-              onInput: (e: Event) => {
-                quality.value = Number((e.target as HTMLInputElement).value);
+              modelValue: quality.value,
+              'onUpdate:modelValue': (v: number) => {
+                quality.value = v;
               },
             }),
           ]),

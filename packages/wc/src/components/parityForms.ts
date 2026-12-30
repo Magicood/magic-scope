@@ -36,35 +36,118 @@ export class MsFormElement extends MsElement {
 
 export class MsDatePickerElement extends MsElement {
   static observedAttributes = ['value'];
+  private _open = false;
   protected render(): void {
     const val = this.str('value', '2026-12-28');
-    const ipt = hEl('input', {
-      type: 'date',
-      class: 'ms-datepicker__trigger',
-      value: val,
-    }) as HTMLInputElement;
-    ipt.addEventListener('change', () => {
-      this.setAttribute('value', ipt.value);
-      this.emit('ms-change', { value: ipt.value });
+    const [y = 2026, m = 12] = val.split('-').map(Number);
+    const days = new Date(y, m, 0).getDate();
+    const trigger = hEl(
+      'button',
+      {
+        type: 'button',
+        class: 'ms-datepicker__trigger ms-select ms-select--md',
+        'aria-expanded': String(this._open),
+        'aria-label': '选择日期',
+      },
+      [
+        hEl('span', { class: 'ms-select__value' }, val),
+        hEl('span', { class: 'ms-select__arrow', 'aria-hidden': 'true' }, '▾'),
+      ],
+    );
+    trigger.addEventListener('click', () => {
+      this._open = !this._open;
+      this.render();
     });
-    this.replaceChildren(hEl('div', { class: 'ms-datepicker' }, [ipt]));
+    const nodes: HTMLElement[] = [trigger];
+    if (this._open) {
+      const grid = hEl(
+        'div',
+        {
+          class: 'ms-calendar',
+          style:
+            'display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-block-start:0.4rem;padding:0.5rem;border:1px solid var(--ms-color-border);border-radius:var(--ms-radius-lg);background:var(--ms-color-surface);max-inline-size:18rem',
+        },
+        Array.from({ length: days }, (_, i) => {
+          const d = i + 1;
+          const iso = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const btn = hEl(
+            'button',
+            {
+              type: 'button',
+              class: 'ms-ent-btn',
+              'data-active': val === iso ? '' : null,
+              style: 'padding:0.2rem 0;justify-content:center',
+            },
+            String(d),
+          );
+          btn.addEventListener('click', () => {
+            this._open = false;
+            this.setAttribute('value', iso);
+            this.emit('ms-change', { value: iso });
+            this.render();
+          });
+          return btn;
+        }),
+      );
+      nodes.push(grid);
+    }
+    this.replaceChildren(hEl('div', { class: 'ms-datepicker' }, nodes));
   }
 }
 
 export class MsTimePickerElement extends MsElement {
   static observedAttributes = ['value'];
+  private _open = false;
   protected render(): void {
     const val = this.str('value', '09:30');
-    const ipt = hEl('input', {
-      type: 'time',
-      class: 'ms-time-picker__input',
-      value: val,
-    }) as HTMLInputElement;
-    ipt.addEventListener('change', () => {
-      this.setAttribute('value', ipt.value);
-      this.emit('ms-change', { value: ipt.value });
+    const [curH = '09', curM = '30'] = val.split(':');
+    const trigger = hEl(
+      'button',
+      {
+        type: 'button',
+        class: 'ms-select ms-select--md',
+        'aria-expanded': String(this._open),
+        'aria-label': '选择时间',
+      },
+      [
+        hEl('span', { class: 'ms-select__value' }, val),
+        hEl('span', { class: 'ms-select__arrow', 'aria-hidden': 'true' }, '▾'),
+      ],
+    );
+    trigger.addEventListener('click', () => {
+      this._open = !this._open;
+      this.render();
     });
-    this.replaceChildren(hEl('div', { class: 'ms-time-picker ms-time-picker--md' }, [ipt]));
+    const nodes: HTMLElement[] = [trigger];
+    if (this._open) {
+      const panel = hEl(
+        'div',
+        {
+          style:
+            'display:flex;gap:0.3rem;flex-wrap:wrap;margin-block-start:0.4rem;padding:0.5rem;border:1px solid var(--ms-color-border);border-radius:var(--ms-radius-lg);background:var(--ms-color-surface);max-inline-size:16rem',
+        },
+        ['08:00', '09:30', '11:00', '14:00', '16:30', '18:00', '20:00'].map((slot) => {
+          const btn = hEl(
+            'button',
+            {
+              type: 'button',
+              class: 'ms-ent-btn',
+              'data-active': `${curH}:${curM}` === slot ? '' : null,
+            },
+            slot,
+          );
+          btn.addEventListener('click', () => {
+            this._open = false;
+            this.setAttribute('value', slot);
+            this.emit('ms-change', { value: slot });
+            this.render();
+          });
+          return btn;
+        }),
+      );
+      nodes.push(panel);
+    }
+    this.replaceChildren(hEl('div', { class: 'ms-time-picker ms-time-picker--md' }, nodes));
   }
 }
 
@@ -89,19 +172,44 @@ export class MsColorPickerElement extends MsElement {
   static observedAttributes = ['value'];
   protected render(): void {
     const val = this.str('value', '#8B5CF6');
-    const ipt = hEl('input', {
-      type: 'color',
+    const swatch = hEl('span', {
       class: 'ms-color-picker__trigger',
-      value: val,
+      style: `display:inline-block;inline-size:1.75rem;block-size:1.75rem;border-radius:var(--ms-radius-md);background:${val};border:1px solid var(--ms-color-border)`,
+      'aria-hidden': 'true',
+    });
+    const hexInput = hEl('input', {
+      type: 'text',
+      class: 'ms-ent-input',
+      style: 'inline-size:6.5rem;font-family:var(--ms-font-mono)',
+      'aria-label': 'HEX 色值',
+      value: val.toUpperCase(),
     }) as HTMLInputElement;
-    ipt.addEventListener('input', () => {
-      this.setAttribute('value', ipt.value);
-      this.emit('ms-change', { value: ipt.value });
+    hexInput.addEventListener('change', () => {
+      const next = hexInput.value.trim();
+      if (/^#[0-9a-fA-F]{6}$/.test(next)) {
+        this.setAttribute('value', next);
+        this.emit('ms-change', { value: next });
+        this.render();
+      }
+    });
+    const presets = ['#8B5CF6', '#0EA5E9', '#10B981', '#F59E0B', '#F43F5E'].map((hex) => {
+      const b = hEl('button', {
+        type: 'button',
+        class: 'ms-color-picker__preset',
+        style: `background:${hex}`,
+        'aria-label': `选择颜色 ${hex}`,
+      });
+      b.addEventListener('click', () => {
+        this.setAttribute('value', hex);
+        this.emit('ms-change', { value: hex });
+        this.render();
+      });
+      return b;
     });
     this.replaceChildren(
-      hEl('div', { style: 'display:flex;align-items:center;gap:0.65rem' }, [
-        ipt,
-        hEl('code', null, val.toUpperCase()),
+      hEl('div', { style: 'display:grid;gap:0.5rem' }, [
+        hEl('div', { style: 'display:flex;align-items:center;gap:0.5rem' }, [swatch, hexInput]),
+        hEl('div', { style: 'display:flex;gap:0.4rem;flex-wrap:wrap' }, presets),
       ]),
     );
   }

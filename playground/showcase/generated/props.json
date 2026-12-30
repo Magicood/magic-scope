@@ -49894,17 +49894,7 @@
       "default": "—",
       "description": "选中变化回调。",
       "required": false,
-      "native": false,
-      "params": [
-        {
-          "name": "value",
-          "description": "选中后的新值;单选为 string,多选为 string[]。"
-        },
-        {
-          "name": "option",
-          "description": "本次选中/切换涉及的完整 option;多选为被切换的那一项,清除时为 undefined。"
-        }
-      ]
+      "native": false
     },
     {
       "name": "options",
@@ -50024,13 +50014,7 @@
       "default": "—",
       "description": "开合变化回调(受控/非受控双通道)。",
       "required": false,
-      "native": false,
-      "params": [
-        {
-          "name": "open",
-          "description": "变化后的开合状态;true 为展开,false 为收起。"
-        }
-      ]
+      "native": false
     },
     {
       "name": "onClose",
@@ -50038,13 +50022,7 @@
       "default": "—",
       "description": "关闭时回调。",
       "required": false,
-      "native": false,
-      "params": [
-        {
-          "name": "reason",
-          "description": "关闭来源,区分 select/trigger/escape/tab/outside 等触发路径,便于按来源分别处理。"
-        }
-      ]
+      "native": false
     },
     {
       "name": "onEscapeKeyDown",
@@ -50052,13 +50030,7 @@
       "default": "—",
       "description": "Esc 关闭可拦截:在回调里 preventDefault 阻断关闭。",
       "required": false,
-      "native": false,
-      "params": [
-        {
-          "name": "event",
-          "description": "触发关闭的键盘事件;调用 event.preventDefault() 可阻止本次 Esc 关闭。"
-        }
-      ]
+      "native": false
     },
     {
       "name": "onPointerDownOutside",
@@ -50066,13 +50038,7 @@
       "default": "—",
       "description": "点外关闭可拦截:在回调里 preventDefault 阻断关闭。",
       "required": false,
-      "native": false,
-      "params": [
-        {
-          "name": "event",
-          "description": "点击浮层外部触发的原生 pointerdown 事件;调用 event.preventDefault() 可阻止本次点外关闭。"
-        }
-      ]
+      "native": false
     },
     {
       "name": "onHighlightChange",
@@ -50080,17 +50046,7 @@
       "default": "—",
       "description": "listbox 高亮项变化(高亮即预览类联动)。",
       "required": false,
-      "native": false,
-      "params": [
-        {
-          "name": "index",
-          "description": "当前高亮项在可见选项中的索引;无高亮时为 -1。"
-        },
-        {
-          "name": "option",
-          "description": "当前高亮项对应的完整 option;无高亮(index 为 -1)时为 undefined。"
-        }
-      ]
+      "native": false
     },
     {
       "name": "onSelect",
@@ -50098,13 +50054,7 @@
       "default": "—",
       "description": "拿到完整 option 的选中回调(选中即触发,多选每次切换都触发)。",
       "required": false,
-      "native": false,
-      "params": [
-        {
-          "name": "option",
-          "description": "本次被选中/切换的完整 option。"
-        }
-      ]
+      "native": false
     },
     {
       "name": "onClear",
@@ -50120,13 +50070,7 @@
       "default": "—",
       "description": "搜索 query 变化回调。",
       "required": false,
-      "native": false,
-      "params": [
-        {
-          "name": "query",
-          "description": "搜索框当前的查询文本。"
-        }
-      ]
+      "native": false
     },
     {
       "name": "onFocus",

@@ -8,6 +8,8 @@ import {
   type RichEditorState,
 } from '@magic-scope/core';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Checkbox } from '../components/Checkbox';
+import { Select } from '../components/Select';
 
 export interface RichTextComposerProps {
   initialBlocks?: ReadonlyArray<EditorBlock>;
@@ -161,31 +163,26 @@ export function RichTextComposer({
               className={['ms-editor__block', `ms-editor__block--${block.type}`].join(' ')}
               data-active={state.activeBlockId === block.id ? '' : undefined}
             >
-              <select
+              <Select
+                size="sm"
                 className="ms-editor__type-select"
                 aria-label="切换块类型"
                 value={block.type}
-                onChange={(e) =>
-                  store.updateBlock(block.id, { type: e.target.value as EditorBlockType })
+                options={BLOCK_OPTIONS.map((opt) => ({ value: opt.type, label: opt.label }))}
+                onChange={(nextVal) =>
+                  store.updateBlock(block.id, { type: String(nextVal) as EditorBlockType })
                 }
-              >
-                {BLOCK_OPTIONS.map((opt) => (
-                  <option key={opt.type} value={opt.type}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+              />
 
               {block.type === 'divider' ? (
                 <hr className="ms-editor__hr" />
               ) : block.type === 'todo' ? (
                 <div className="ms-editor__todo-wrap">
-                  <input
-                    type="checkbox"
-                    className="ms-editor__check"
+                  <Checkbox
+                    size="sm"
                     checked={Boolean(block.checked)}
                     aria-label="标记完成"
-                    onChange={(e) => store.updateBlock(block.id, { checked: e.target.checked })}
+                    onCheckedChange={(checked) => store.updateBlock(block.id, { checked })}
                   />
                   <input
                     type="text"

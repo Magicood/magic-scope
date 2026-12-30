@@ -10,6 +10,7 @@ import {
   rotateClockwise,
 } from '@magic-scope/core';
 import { useCallback, useEffect, useState } from 'react';
+import { Slider } from '../components/Slider';
 
 export interface ImageCropperProps {
   initialImageUrl?: string;
@@ -200,44 +201,42 @@ export function ImageCropper({ initialImageUrl, onExport }: ImageCropperProps) {
             ))}
           </div>
 
-          <label className="ms-cropper__slider-row">
+          <div className="ms-cropper__slider-row">
             <span>水平偏移 ({Math.round(rect.x * 100)}%)</span>
-            <input
-              type="range"
-              className="ms-cropper__range"
+            <Slider
+              size="sm"
+              aria-label="水平偏移"
               min={0}
               max={0.7}
               step={0.02}
               value={rect.x}
-              onChange={(e) => setRect((r) => clampCropRect({ ...r, x: Number(e.target.value) }))}
+              onValueChange={(v) => setRect((r) => clampCropRect({ ...r, x: v }))}
             />
-          </label>
-          <label className="ms-cropper__slider-row">
+          </div>
+          <div className="ms-cropper__slider-row">
             <span>垂直偏移 ({Math.round(rect.y * 100)}%)</span>
-            <input
-              type="range"
-              className="ms-cropper__range"
+            <Slider
+              size="sm"
+              aria-label="垂直偏移"
               min={0}
               max={0.7}
               step={0.02}
               value={rect.y}
-              onChange={(e) => setRect((r) => clampCropRect({ ...r, y: Number(e.target.value) }))}
+              onValueChange={(v) => setRect((r) => clampCropRect({ ...r, y: v }))}
             />
-          </label>
-          <label className="ms-cropper__slider-row">
+          </div>
+          <div className="ms-cropper__slider-row">
             <span>裁切宽度 ({Math.round(rect.width * 100)}%)</span>
-            <input
-              type="range"
-              className="ms-cropper__range"
+            <Slider
+              size="sm"
+              aria-label="裁切宽度"
               min={0.2}
               max={1}
               step={0.02}
               value={rect.width}
-              onChange={(e) =>
-                setRect((r) => clampCropRect({ ...r, width: Number(e.target.value) }))
-              }
+              onValueChange={(v) => setRect((r) => clampCropRect({ ...r, width: v }))}
             />
-          </label>
+          </div>
 
           {exportedUrl ? (
             <>

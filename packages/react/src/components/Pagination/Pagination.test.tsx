@@ -69,8 +69,9 @@ describe('Pagination', () => {
         onChange={onChange}
       />,
     );
-    const select = screen.getByLabelText('每页条数') as HTMLSelectElement;
-    fireEvent.change(select, { target: { value: '20' } });
+    const trigger = screen.getByRole('combobox', { name: '每页条数' });
+    fireEvent.click(trigger);
+    fireEvent.click(screen.getByRole('option', { name: '20 / 页', hidden: true }));
     expect(onPageSizeChange).toHaveBeenCalledWith(20);
     expect(onChange).toHaveBeenCalledWith(1, 20);
   });
@@ -94,9 +95,10 @@ describe('Pagination', () => {
         />
       </MessagesProvider>,
     );
-    const select = screen.getByLabelText('Rows per page') as HTMLSelectElement;
-    expect(select).toBeInTheDocument();
-    expect(screen.getByRole('option', { name: '20 / page' })).toBeInTheDocument();
+    const trigger = screen.getByRole('combobox', { name: 'Rows per page' });
+    expect(trigger).toBeInTheDocument();
+    fireEvent.click(trigger);
+    expect(screen.getByRole('option', { name: '20 / page', hidden: true })).toBeInTheDocument();
     expect(screen.getByText('Go to')).toBeInTheDocument();
   });
 

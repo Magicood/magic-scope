@@ -24,6 +24,7 @@ import {
   watchVisualViewport,
 } from '@magic-scope/browser';
 import { defineComponent, h, onBeforeUnmount, onMounted, ref } from 'vue';
+import { Slider } from './inputs';
 
 const HAPTIC_PRESETS: Array<{ id: HapticPatternPreset; label: string; desc: string }> = [
   { id: 'light', label: '轻触 Light', desc: '12ms 勾选/开关' },
@@ -200,28 +201,26 @@ export const MotionSensorCard = defineComponent({
           ),
         ]),
         h('div', { class: 'ms-gyro-sliders' }, [
-          h('label', { class: 'ms-gyro-slider' }, [
+          h('div', { class: 'ms-gyro-slider' }, [
             h('span', null, `左右倾角 γ（模拟）：${r.gamma}°`),
-            h('input', {
-              type: 'range',
+            h(Slider, {
+              size: 'sm',
               min: -45,
               max: 45,
-              value: r.gamma,
-              onInput: (e: Event) => {
-                const g = Number((e.target as HTMLInputElement).value);
+              modelValue: r.gamma,
+              'onUpdate:modelValue': (g: number) => {
                 reading.value = { ...r, gamma: g, tiltX: Math.round((g / 45) * 100) / 100 };
               },
             }),
           ]),
-          h('label', { class: 'ms-gyro-slider' }, [
+          h('div', { class: 'ms-gyro-slider' }, [
             h('span', null, `前后俯仰 β（模拟）：${r.beta}°`),
-            h('input', {
-              type: 'range',
+            h(Slider, {
+              size: 'sm',
               min: -10,
               max: 80,
-              value: r.beta,
-              onInput: (e: Event) => {
-                const b = Number((e.target as HTMLInputElement).value);
+              modelValue: r.beta,
+              'onUpdate:modelValue': (b: number) => {
                 reading.value = {
                   ...r,
                   beta: b,
@@ -326,16 +325,16 @@ export const KeyboardAvoidBar = defineComponent({
               )
             : null,
         ]),
-        h('label', { class: 'ms-gyro-slider' }, [
+        h('div', { class: 'ms-gyro-slider' }, [
           h('span', null, `模拟软键盘高度：${simKb.value}px`),
-          h('input', {
-            type: 'range',
+          h(Slider, {
+            size: 'sm',
             min: 0,
             max: 320,
             step: 10,
-            value: simKb.value,
-            onInput: (e: Event) => {
-              simKb.value = Number((e.target as HTMLInputElement).value);
+            modelValue: simKb.value,
+            'onUpdate:modelValue': (v: number) => {
+              simKb.value = v;
             },
           }),
         ]),

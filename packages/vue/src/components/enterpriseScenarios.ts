@@ -12,6 +12,7 @@ import {
 import { defineComponent, h, ref } from 'vue';
 import { useCoreStore } from '../composables/useCoreStore';
 import { useMessages } from '../i18n';
+import { Select } from './inputs';
 
 /** Vue 3 企业级多步联动与子表表单引擎。 */
 export const EnterpriseForm = defineComponent({
@@ -115,21 +116,17 @@ export const EnterpriseForm = defineComponent({
                     engine.setValue('projectName', (e.target as HTMLInputElement).value),
                 }),
               ]),
-              h('label', { class: 'ms-ent-field' }, [
+              h('div', { class: 'ms-ent-field' }, [
                 h('span', { class: 'ms-ent-label' }, '部门'),
-                h(
-                  'select',
-                  {
-                    class: 'ms-ent-select',
-                    value: String(s.values.department ?? 'rd'),
-                    onChange: (e: Event) =>
-                      engine.setValue('department', (e.target as HTMLSelectElement).value),
-                  },
-                  [
-                    h('option', { value: 'rd' }, '研发部'),
-                    h('option', { value: 'ai' }, 'AI 平台部'),
+                h(Select, {
+                  size: 'sm',
+                  modelValue: String(s.values.department ?? 'rd'),
+                  options: [
+                    { value: 'rd', label: '研发部' },
+                    { value: 'ai', label: 'AI 平台部' },
                   ],
-                ),
+                  'onUpdate:modelValue': (val: string) => engine.setValue('department', val),
+                }),
               ]),
             ])
           : h('div', { class: 'ms-ent-flow-chain' }, [

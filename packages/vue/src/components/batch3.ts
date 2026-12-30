@@ -18,6 +18,7 @@ import {
   planFileChunks,
 } from '@magic-scope/core';
 import { computed, defineComponent, h, onBeforeUnmount, onMounted, type PropType, ref } from 'vue';
+import { Checkbox, Select } from './inputs';
 
 export const HardwareBridge = defineComponent({
   name: 'MsHardwareBridge',
@@ -380,31 +381,20 @@ export const FormDesigner = defineComponent({
                         ),
                       ]),
                       f.kind === 'select'
-                        ? h(
-                            'select',
-                            { class: 'ms-form-designer__select' },
-                            (f.options ?? ['选项一']).map((o) => h('option', { key: o }, o)),
-                          )
+                        ? h(Select, {
+                            size: 'sm',
+                            modelValue: (f.options ?? ['选项一'])[0] ?? '选项一',
+                            options: (f.options ?? ['选项一']).map((o) => ({ value: o, label: o })),
+                          })
                         : f.kind === 'textarea'
                           ? h('textarea', {
                               class: 'ms-form-designer__textarea',
                               placeholder: f.placeholder,
                             })
                           : f.kind === 'checkbox'
-                            ? h('label', { class: 'ms-form-designer__check-row' }, [
-                                h('input', {
-                                  type: 'checkbox',
-                                  class: 'ms-form-designer__checkbox',
-                                }),
-                                f.label,
-                              ])
+                            ? h(Checkbox, { size: 'sm', label: f.label })
                             : h('input', {
-                                type:
-                                  f.kind === 'number'
-                                    ? 'number'
-                                    : f.kind === 'date'
-                                      ? 'date'
-                                      : 'text',
+                                type: f.kind === 'number' ? 'number' : 'text',
                                 class: 'ms-form-designer__input',
                                 placeholder: f.placeholder,
                               }),
@@ -425,18 +415,13 @@ export const FormDesigner = defineComponent({
                             label: (e.target as HTMLInputElement).value,
                           }),
                       }),
-                      h('label', { class: 'ms-form-designer__check-row' }, [
-                        h('input', {
-                          type: 'checkbox',
-                          class: 'ms-form-designer__checkbox',
-                          checked: Boolean(selected.required),
-                          onChange: (e: Event) =>
-                            store.updateField(selected.id, {
-                              required: (e.target as HTMLInputElement).checked,
-                            }),
-                        }),
-                        '设为必填项',
-                      ]),
+                      h(Checkbox, {
+                        size: 'sm',
+                        modelValue: Boolean(selected.required),
+                        label: '设为必填项',
+                        'onUpdate:modelValue': (checked: boolean) =>
+                          store.updateField(selected.id, { required: checked }),
+                      }),
                     ])
                   : h('p', { class: 'ms-browser-sub' }, '点击画布中任意字段编辑属性'),
                 h(

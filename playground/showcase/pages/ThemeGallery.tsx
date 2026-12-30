@@ -5,6 +5,7 @@ import {
   Badge,
   Button,
   Card,
+  ColorPicker,
   Input,
   Kbd,
   Progress,
@@ -613,19 +614,24 @@ registerAll();
         <div className="sc-customizer">
           <div className="sc-customizer__panel">
             <div className="sc-customizer__colors">
-              <label className="sc-color-slot">
+              <div className="sc-color-slot">
                 <span>品牌主色 Primary</span>
                 <div className="sc-color-slot__row">
-                  <input
-                    type="color"
+                  <ColorPicker
+                    size="sm"
+                    format="hex"
+                    alpha={false}
+                    aria-label="品牌主色 Primary"
                     value={customPrimary}
-                    onChange={(e) => {
-                      setCustomPrimary(e.target.value);
-                      applyLiveCustom({ primary: e.target.value });
+                    presets={['#7C3AED', '#2563EB', '#0F766E', '#E11D48', '#D97706', '#059669']}
+                    onChange={(hex) => {
+                      setCustomPrimary(hex);
+                      applyLiveCustom({ primary: hex });
                     }}
                   />
-                  <input
-                    type="text"
+                  <Input
+                    size="sm"
+                    aria-label="品牌主色 HEX"
                     value={customPrimary}
                     onChange={(e) => {
                       setCustomPrimary(e.target.value);
@@ -635,21 +641,26 @@ registerAll();
                     }}
                   />
                 </div>
-              </label>
+              </div>
 
-              <label className="sc-color-slot">
+              <div className="sc-color-slot">
                 <span>强调辅色 Accent</span>
                 <div className="sc-color-slot__row">
-                  <input
-                    type="color"
+                  <ColorPicker
+                    size="sm"
+                    format="hex"
+                    alpha={false}
+                    aria-label="强调辅色 Accent"
                     value={customAccent}
-                    onChange={(e) => {
-                      setCustomAccent(e.target.value);
-                      applyLiveCustom({ accent: e.target.value });
+                    presets={['#06B6D4', '#EC4899', '#F59E0B', '#10B981', '#8B5CF6', '#3B82F6']}
+                    onChange={(hex) => {
+                      setCustomAccent(hex);
+                      applyLiveCustom({ accent: hex });
                     }}
                   />
-                  <input
-                    type="text"
+                  <Input
+                    size="sm"
+                    aria-label="强调辅色 HEX"
                     value={customAccent}
                     onChange={(e) => {
                       setCustomAccent(e.target.value);
@@ -659,21 +670,26 @@ registerAll();
                     }}
                   />
                 </div>
-              </label>
+              </div>
 
-              <label className="sc-color-slot">
+              <div className="sc-color-slot">
                 <span>中性底色 Neutral</span>
                 <div className="sc-color-slot__row">
-                  <input
-                    type="color"
+                  <ColorPicker
+                    size="sm"
+                    format="hex"
+                    alpha={false}
+                    aria-label="中性底色 Neutral"
                     value={customNeutral}
-                    onChange={(e) => {
-                      setCustomNeutral(e.target.value);
-                      applyLiveCustom({ neutral: e.target.value });
+                    presets={['#64748B', '#71717A', '#78716C', '#6B7280', '#475569', '#52525B']}
+                    onChange={(hex) => {
+                      setCustomNeutral(hex);
+                      applyLiveCustom({ neutral: hex });
                     }}
                   />
-                  <input
-                    type="text"
+                  <Input
+                    size="sm"
+                    aria-label="中性底色 HEX"
                     value={customNeutral}
                     onChange={(e) => {
                       setCustomNeutral(e.target.value);
@@ -683,7 +699,7 @@ registerAll();
                     }}
                   />
                 </div>
-              </label>
+              </div>
             </div>
 
             <div className="sc-customizer__dials">

@@ -153,14 +153,14 @@ export class MsMotionSensorCardElement extends MsElement {
       this.render();
     });
 
-    const gammaInput = hEl('input', {
-      type: 'range',
+    const gammaInput = hEl('ms-slider', {
+      size: 'sm',
       min: '-45',
       max: '45',
       value: String(r.gamma),
-    }) as HTMLInputElement;
-    gammaInput.addEventListener('input', () => {
-      const g = Number(gammaInput.value);
+    });
+    gammaInput.addEventListener('ms-input', (e: Event) => {
+      const g = (e as CustomEvent<{ value: number }>).detail.value;
       this._r = { ...this._r, gamma: g, tiltX: Math.round((g / 45) * 100) / 100 };
       this.render();
     });
@@ -192,7 +192,7 @@ export class MsMotionSensorCardElement extends MsElement {
           ]),
           preview,
         ]),
-        hEl('label', { class: 'ms-gyro-slider' }, [
+        hEl('div', { class: 'ms-gyro-slider' }, [
           hEl('span', {}, `左右倾角 γ（模拟）：${r.gamma}°`),
           gammaInput,
         ]),
@@ -233,15 +233,15 @@ export class MsKeyboardAvoidBarElement extends MsElement {
     ]);
     bar.style.transform = `translateY(-${shift}px)`;
 
-    const slider = hEl('input', {
-      type: 'range',
+    const slider = hEl('ms-slider', {
+      size: 'sm',
       min: '0',
       max: '320',
       step: '10',
       value: String(this._simKb),
-    }) as HTMLInputElement;
-    slider.addEventListener('input', () => {
-      this._simKb = Number(slider.value);
+    });
+    slider.addEventListener('ms-input', (e: Event) => {
+      this._simKb = (e as CustomEvent<{ value: number }>).detail.value;
       this.render();
     });
 

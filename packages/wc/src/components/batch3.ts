@@ -289,24 +289,22 @@ export class MsFormDesignerElement extends MsElement {
                 });
                 const ctrl =
                   f.kind === 'select'
-                    ? hEl(
-                        'select',
-                        { class: 'ms-form-designer__select' },
-                        (f.options ?? ['选项一']).map((o) => hEl('option', {}, o)),
-                      )
+                    ? hEl('ms-select', {
+                        size: 'sm',
+                        value: (f.options ?? ['选项一'])[0] ?? '',
+                        options: JSON.stringify(
+                          (f.options ?? ['选项一']).map((o) => ({ value: o, label: o })),
+                        ),
+                      })
                     : f.kind === 'textarea'
                       ? hEl('textarea', {
                           class: 'ms-form-designer__textarea',
                           placeholder: f.placeholder ?? '',
                         })
                       : f.kind === 'checkbox'
-                        ? hEl('label', { class: 'ms-form-designer__check-row' }, [
-                            hEl('input', { type: 'checkbox', class: 'ms-form-designer__checkbox' }),
-                            f.label,
-                          ])
+                        ? hEl('ms-checkbox', { size: 'sm', label: f.label })
                         : hEl('input', {
-                            type:
-                              f.kind === 'number' ? 'number' : f.kind === 'date' ? 'date' : 'text',
+                            type: f.kind === 'number' ? 'number' : 'text',
                             class: 'ms-form-designer__input',
                             placeholder: f.placeholder ?? '',
                           });
@@ -333,22 +331,17 @@ export class MsFormDesignerElement extends MsElement {
                       this._store.updateField(selected.id, { label: labelInp.value });
                       this.render();
                     });
-                    const reqBox = hEl('input', {
-                      type: 'checkbox',
-                      class: 'ms-form-designer__checkbox',
-                      checked: Boolean(selected.required),
-                    }) as HTMLInputElement;
-                    reqBox.addEventListener('change', () => {
-                      this._store.updateField(selected.id, { required: reqBox.checked });
+                    const reqBox = hEl('ms-checkbox', {
+                      size: 'sm',
+                      label: '设为必填项',
+                      checked: selected.required ? '' : null,
+                    });
+                    reqBox.addEventListener('ms-change', (e: Event) => {
+                      const next = (e as CustomEvent<{ checked: boolean }>).detail.checked;
+                      this._store.updateField(selected.id, { required: next });
                       this.render();
                     });
-                    return [
-                      labelInp,
-                      hEl('label', { class: 'ms-form-designer__check-row' }, [
-                        reqBox,
-                        '设为必填项',
-                      ]),
-                    ];
+                    return [labelInp, reqBox];
                   })()
                 : [hEl('p', { class: 'ms-browser-sub' }, '点击画布字段编辑属性')]),
               hEl(

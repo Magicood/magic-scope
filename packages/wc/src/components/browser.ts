@@ -148,14 +148,16 @@ export class MsEyeDropperElement extends MsElement {
       });
       actions.appendChild(btn);
     }
-    const picker = hEl('input', {
-      type: 'color',
-      class: 'ms-eyedropper__fallback',
-      value: c.hex,
-      'aria-label': '选择颜色',
-    }) as HTMLInputElement;
-    picker.addEventListener('input', () => this._update(parseHexColor(picker.value)));
-    actions.appendChild(picker);
+    for (const hex of ['#8B5CF6', '#0EA5E9', '#10B981', '#F59E0B', '#F43F5E']) {
+      const sw = hEl('button', {
+        type: 'button',
+        class: 'ms-color-picker__preset',
+        style: `background:${hex}`,
+        'aria-label': `选择颜色 ${hex}`,
+      });
+      sw.addEventListener('click', () => this._update(parseHexColor(hex)));
+      actions.appendChild(sw);
+    }
 
     const spaces = hEl('div', { class: 'ms-eyedropper__spaces' });
     for (const [lab, val] of [

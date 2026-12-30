@@ -959,19 +959,21 @@ export class MsProFilterBarElement extends MsElement {
           ]),
         );
       } else {
-        const sel = hEl('select', { class: 'ms-filterbar__control' }) as HTMLSelectElement;
-        for (const opt of f.options ?? []) {
-          const o = hEl('option', { value: opt.value }, opt.label) as HTMLOptionElement;
-          o.selected = (this._values[f.key] ?? 'all') === opt.value;
-          sel.appendChild(o);
-        }
-        sel.addEventListener('change', () => {
-          this._values = { ...this._values, [f.key]: sel.value };
+        const sel = hEl('ms-select', {
+          size: 'sm',
+          value: this._values[f.key] ?? 'all',
+          options: JSON.stringify(
+            (f.options ?? []).map((opt) => ({ value: opt.value, label: opt.label })),
+          ),
+        });
+        sel.addEventListener('ms-change', (e: Event) => {
+          const val = (e as CustomEvent<{ value: string }>).detail.value;
+          this._values = { ...this._values, [f.key]: val };
           this.emit('ms-filter', { keyword: this._keyword, values: this._values });
           this.render();
         });
         row.appendChild(
-          hEl('label', { class: 'ms-filterbar__field' }, [
+          hEl('div', { class: 'ms-filterbar__field' }, [
             hEl('span', { class: 'ms-filterbar__label' }, f.label),
             sel,
           ]),

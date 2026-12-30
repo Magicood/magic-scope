@@ -1,13 +1,8 @@
-import type {
-  ChangeEvent,
-  ComponentPropsWithoutRef,
-  KeyboardEvent,
-  MouseEvent,
-  ReactNode,
-} from 'react';
+import type { ComponentPropsWithoutRef, KeyboardEvent, MouseEvent, ReactNode } from 'react';
 import { forwardRef, useId, useState } from 'react';
 import { useMessages } from '../../i18n';
 import { composeEventHandlers } from '../../utils/compose';
+import { Select } from '../Select';
 import { buildRange, clampPage, type PageItem, pageRange } from './logic';
 
 export type PaginationTone =
@@ -365,20 +360,18 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>(
     const sizeChanger =
       sizeChangerVisible && pageSizeOptions.length > 0 ? (
         <div className="ms-pagination__options">
-          <select
+          <Select
             className="ms-pagination__size-select"
+            size={size}
+            tone={tone === 'neutral' ? 'primary' : tone}
             aria-label={t('pagination.sizeLabel')}
-            value={pageSize}
-            onChange={(e: ChangeEvent<HTMLSelectElement>) =>
-              changePageSize(Number.parseInt(e.target.value, 10))
-            }
-          >
-            {pageSizeOptions.map((opt) => (
-              <option key={opt} value={opt}>
-                {t('pagination.pageSize', { size: opt })}
-              </option>
-            ))}
-          </select>
+            value={String(pageSize)}
+            options={pageSizeOptions.map((opt) => ({
+              value: String(opt),
+              label: t('pagination.pageSize', { size: opt }),
+            }))}
+            onChange={(next) => changePageSize(Number.parseInt(String(next), 10))}
+          />
         </div>
       ) : null;
 

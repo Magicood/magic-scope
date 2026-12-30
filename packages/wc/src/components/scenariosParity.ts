@@ -221,14 +221,17 @@ export class MsRichTextComposerElement extends MsElement {
       : (() => {
           const list = hEl('div', { class: 'ms-editor__canvas' });
           for (const b of blocks) {
-            const typeSel = hEl(
-              'select',
-              { class: 'ms-editor__type-select' },
-              blockTypes.map((bt) => hEl('option', { value: bt.value }, bt.label)),
-            ) as HTMLSelectElement;
-            typeSel.value = b.type;
-            typeSel.addEventListener('change', () => {
-              this._store.updateBlock(b.id, { type: typeSel.value as EditorBlockType });
+            const typeSel = hEl('ms-select', {
+              size: 'sm',
+              class: 'ms-editor__type-select',
+              value: b.type,
+              options: JSON.stringify(
+                blockTypes.map((bt) => ({ value: bt.value, label: bt.label })),
+              ),
+            });
+            typeSel.addEventListener('ms-change', (e: Event) => {
+              const next = (e as CustomEvent<{ value: string }>).detail.value as EditorBlockType;
+              this._store.updateBlock(b.id, { type: next });
               this.render();
             });
             const inp = hEl('input', {
@@ -241,12 +244,14 @@ export class MsRichTextComposerElement extends MsElement {
             });
             const midKids: HTMLElement[] = [];
             if (b.type === 'todo') {
-              const chk = hEl('input', {
-                type: 'checkbox',
-                checked: Boolean(b.checked),
-              }) as HTMLInputElement;
-              chk.addEventListener('change', () => {
-                this._store.updateBlock(b.id, { checked: chk.checked });
+              const chk = hEl('ms-checkbox', {
+                size: 'sm',
+                checked: b.checked ? '' : null,
+              });
+              chk.addEventListener('ms-change', (e: Event) => {
+                this._store.updateBlock(b.id, {
+                  checked: (e as CustomEvent<{ checked: boolean }>).detail.checked,
+                });
               });
               midKids.push(chk);
             }

@@ -202,13 +202,16 @@ export const EyeDropper = defineComponent({
                   '全屏吸管取色',
                 )
               : null,
-            h('input', {
-              type: 'color',
-              class: 'ms-eyedropper__fallback',
-              value: color.value.hex,
-              'aria-label': '选择颜色',
-              onInput: (e: Event) => commit(parseHexColor((e.target as HTMLInputElement).value)),
-            }),
+            ...['#8B5CF6', '#0EA5E9', '#10B981', '#F59E0B', '#F43F5E'].map((hex) =>
+              h('button', {
+                key: hex,
+                type: 'button',
+                class: 'ms-color-picker__preset',
+                style: { background: hex },
+                'aria-label': `选择颜色 ${hex}`,
+                onClick: () => commit(parseHexColor(hex)),
+              }),
+            ),
             props.showApply
               ? h(
                   'button',

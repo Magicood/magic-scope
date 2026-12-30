@@ -28,6 +28,7 @@ import {
   updateQueryTree,
 } from '@magic-scope/core';
 import { computed, defineComponent, h, onBeforeUnmount, onMounted, type PropType, ref } from 'vue';
+import { Checkbox, Select } from './inputs';
 
 export const DeviceTelemetry = defineComponent({
   name: 'MsDeviceTelemetry',
@@ -325,29 +326,21 @@ export const RichTextComposer = defineComponent({
                     onClick: () => store.setActive(b.id),
                   },
                   [
-                    h(
-                      'select',
-                      {
-                        class: 'ms-editor__type-select',
-                        value: b.type,
-                        onChange: (e: Event) =>
-                          store.updateBlock(b.id, {
-                            type: (e.target as HTMLSelectElement).value as EditorBlockType,
-                          }),
-                      },
-                      blockTypes.map((bt) =>
-                        h('option', { key: bt.value, value: bt.value }, bt.label),
-                      ),
-                    ),
+                    h(Select, {
+                      size: 'sm',
+                      class: 'ms-editor__type-select',
+                      modelValue: b.type,
+                      options: blockTypes.map((bt) => ({ value: bt.value, label: bt.label })),
+                      'onUpdate:modelValue': (next: string) =>
+                        store.updateBlock(b.id, { type: next as EditorBlockType }),
+                    }),
                     h('div', { style: { display: 'flex', alignItems: 'center', gap: '0.4rem' } }, [
                       b.type === 'todo'
-                        ? h('input', {
-                            type: 'checkbox',
-                            checked: Boolean(b.checked),
-                            onChange: (e: Event) =>
-                              store.updateBlock(b.id, {
-                                checked: (e.target as HTMLInputElement).checked,
-                              }),
+                        ? h(Checkbox, {
+                            size: 'sm',
+                            modelValue: Boolean(b.checked),
+                            'onUpdate:modelValue': (checked: boolean) =>
+                              store.updateBlock(b.id, { checked }),
                           })
                         : null,
                       h('input', {
@@ -497,58 +490,49 @@ export const QueryBuilder = defineComponent({
             const fieldDef = props.fields.find((f) => f.key === child.field) ?? props.fields[0];
             const ops = getOperatorsForField(fieldDef?.type ?? 'string');
             return h('div', { key: child.id, class: 'ms-query__rule' }, [
-              h(
-                'select',
-                {
-                  class: 'ms-query__select',
-                  value: child.field,
-                  onChange: (e: Event) => {
-                    const nextKey = (e.target as HTMLSelectElement).value;
-                    const nf = props.fields.find((f) => f.key === nextKey);
-                    group.value = updateQueryTree(group.value, child.id, (n) =>
-                      n.kind === 'rule'
-                        ? {
-                            ...n,
-                            field: nextKey,
-                            operator:
-                              getOperatorsForField(nf?.type ?? 'string')[0]?.value ?? 'equals',
-                            value: nf?.options?.[0] ?? '',
-                          }
-                        : n,
-                    );
-                  },
+              h(Select, {
+                size: 'sm',
+                class: 'ms-query__select',
+                modelValue: child.field,
+                options: props.fields.map((f) => ({ value: f.key, label: f.label })),
+                'onUpdate:modelValue': (nextKey: string) => {
+                  const nf = props.fields.find((f) => f.key === nextKey);
+                  group.value = updateQueryTree(group.value, child.id, (n) =>
+                    n.kind === 'rule'
+                      ? {
+                          ...n,
+                          field: nextKey,
+                          operator:
+                            getOperatorsForField(nf?.type ?? 'string')[0]?.value ?? 'equals',
+                          value: nf?.options?.[0] ?? '',
+                        }
+                      : n,
+                  );
                 },
-                props.fields.map((f) => h('option', { key: f.key, value: f.key }, f.label)),
-              ),
-              h(
-                'select',
-                {
-                  class: 'ms-query__select',
-                  value: child.operator,
-                  onChange: (e: Event) => {
-                    const op = (e.target as HTMLSelectElement).value as QueryOperator;
-                    group.value = updateQueryTree(group.value, child.id, (n) =>
-                      n.kind === 'rule' ? { ...n, operator: op } : n,
-                    );
-                  },
+              }),
+              h(Select, {
+                size: 'sm',
+                class: 'ms-query__select',
+                modelValue: child.operator,
+                options: ops.map((o) => ({ value: o.value, label: o.label })),
+                'onUpdate:modelValue': (op: string) => {
+                  group.value = updateQueryTree(group.value, child.id, (n) =>
+                    n.kind === 'rule' ? { ...n, operator: op as QueryOperator } : n,
+                  );
                 },
-                ops.map((o) => h('option', { key: o.value, value: o.value }, o.label)),
-              ),
+              }),
               fieldDef?.type === 'enum' && fieldDef.options
-                ? h(
-                    'select',
-                    {
-                      class: 'ms-query__select',
-                      value: child.value,
-                      onChange: (e: Event) => {
-                        const v = (e.target as HTMLSelectElement).value;
-                        group.value = updateQueryTree(group.value, child.id, (n) =>
-                          n.kind === 'rule' ? { ...n, value: v } : n,
-                        );
-                      },
+                ? h(Select, {
+                    size: 'sm',
+                    class: 'ms-query__select',
+                    modelValue: child.value,
+                    options: fieldDef.options.map((opt) => ({ value: opt, label: opt })),
+                    'onUpdate:modelValue': (v: string) => {
+                      group.value = updateQueryTree(group.value, child.id, (n) =>
+                        n.kind === 'rule' ? { ...n, value: v } : n,
+                      );
                     },
-                    fieldDef.options.map((opt) => h('option', { key: opt, value: opt }, opt)),
-                  )
+                  })
                 : h('input', {
                     type: fieldDef?.type === 'number' ? 'number' : 'text',
                     class: 'ms-query__input',

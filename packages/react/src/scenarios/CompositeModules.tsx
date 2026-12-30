@@ -16,6 +16,7 @@ import {
   toggleOrgNodeCollapse,
 } from '@magic-scope/core';
 import { useMemo, useState } from 'react';
+import { Select } from '../components/Select';
 
 /* ============================================================================
  * NotificationCenter —— 消息通知中心（未读角标 / 分类过滤 / 免打扰 / 批处理）
@@ -360,18 +361,14 @@ export function ProFilterBar({
           {field.label}
         </label>
         {field.type === 'select' ? (
-          <select
+          <Select
             id={fieldId}
-            className="ms-filterbar__control"
+            size="sm"
+            aria-label={field.label}
             value={values[field.key] ?? 'all'}
-            onChange={(e) => onValuesChange({ ...values, [field.key]: e.target.value })}
-          >
-            {(field.options ?? []).map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
+            options={(field.options ?? []).map((opt) => ({ value: opt.value, label: opt.label }))}
+            onChange={(next) => onValuesChange({ ...values, [field.key]: String(next) })}
+          />
         ) : (
           <input
             id={fieldId}

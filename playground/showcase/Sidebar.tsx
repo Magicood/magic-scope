@@ -1,4 +1,5 @@
 import { listLocalePacks } from '@magic-scope/core';
+import { Input, Select } from '@magic-scope/react';
 import { useEffect, useRef } from 'react';
 import { CATALOG, CATEGORIES } from './core/catalog';
 import { getShowcaseText } from './core/showcaseI18n';
@@ -96,38 +97,41 @@ export function Sidebar({ activeId, query, onQuery, open, onClose }: SidebarProp
           </button>
         </div>
         <div className="sc-sidebar__search">
-          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-            <circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-            <path
-              d="M11 11l3.5 3.5"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-            />
-          </svg>
-          <input
+          <Input
+            size="sm"
             type="search"
+            clearable
             value={query}
             onChange={(e) => onQuery(e.target.value)}
+            onClear={() => onQuery('')}
             placeholder={txt.sidebar.drawerSearch}
             aria-label={txt.sidebar.drawerSearch}
+            prefix={
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                <circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                <path
+                  d="M11 11l3.5 3.5"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                />
+              </svg>
+            }
           />
         </div>
-        <label className="sc-sidebar__locale">
-          <span>🌐 {txt.topbar.language}</span>
-          <select
+        <div className="sc-sidebar__locale">
+          <span id="sc-sidebar-locale-label">🌐 {txt.topbar.language}</span>
+          <Select
+            size="sm"
+            aria-labelledby="sc-sidebar-locale-label"
             value={prefs.locale}
-            aria-label={txt.topbar.language}
-            onChange={(e) => setPrefs({ locale: e.target.value })}
-          >
-            {locales.map((pack) => (
-              <option key={pack.locale} value={pack.locale}>
-                {pack.label} ({pack.locale}
-                {pack.dir === 'rtl' ? ' · RTL' : ''})
-              </option>
-            ))}
-          </select>
-        </label>
+            options={locales.map((pack) => ({
+              value: pack.locale,
+              label: `${pack.label} (${pack.locale}${pack.dir === 'rtl' && !pack.label.includes('RTL') ? ' · RTL' : ''})`,
+            }))}
+            onChange={(val) => setPrefs({ locale: String(val) })}
+          />
+        </div>
       </div>
 
       {!q && (

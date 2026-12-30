@@ -1,4 +1,4 @@
-import { Button, Menu } from '@magic-scope/react';
+import { Button, Menu, Select, Slider } from '@magic-scope/react';
 import { useState } from 'react';
 
 // 浮层定位三件套:
@@ -23,42 +23,41 @@ export default function Demo() {
   return (
     <div style={{ display: 'grid', gap: '0.75rem', justifyItems: 'center' }}>
       <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>
-        <label style={{ display: 'grid', gap: '0.2rem', fontSize: '0.8rem' }}>
-          placement
-          <select
+        <div
+          style={{ display: 'grid', gap: '0.2rem', fontSize: '0.8rem', minInlineSize: '7.5rem' }}
+        >
+          <span>placement</span>
+          <Select
+            size="sm"
+            aria-label="placement"
             value={placement}
-            onChange={(e) => setPlacement(e.target.value as (typeof placements)[number])}
-          >
-            {placements.map((p) => (
-              <option key={p} value={p}>
-                {p}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label style={{ display: 'grid', gap: '0.2rem', fontSize: '0.8rem' }}>
-          align
-          <select
+            options={placements.map((p) => ({ value: p, label: p }))}
+            onChange={(v) => setPlacement(String(v) as (typeof placements)[number])}
+          />
+        </div>
+        <div
+          style={{ display: 'grid', gap: '0.2rem', fontSize: '0.8rem', minInlineSize: '7.5rem' }}
+        >
+          <span>align</span>
+          <Select
+            size="sm"
+            aria-label="align"
             value={align}
-            onChange={(e) => setAlign(e.target.value as (typeof aligns)[number])}
-          >
-            {aligns.map((a) => (
-              <option key={a} value={a}>
-                {a}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label style={{ display: 'grid', gap: '0.2rem', fontSize: '0.8rem' }}>
-          offset {offset}px
-          <input
-            type="range"
+            options={aligns.map((a) => ({ value: a, label: a }))}
+            onChange={(v) => setAlign(String(v) as (typeof aligns)[number])}
+          />
+        </div>
+        <div style={{ display: 'grid', gap: '0.2rem', fontSize: '0.8rem', minInlineSize: '8rem' }}>
+          <span>offset {offset}px</span>
+          <Slider
+            size="sm"
+            aria-label="offset"
             min={0}
             max={24}
             value={offset}
-            onChange={(e) => setOffset(Number(e.target.value))}
+            onValueChange={setOffset}
           />
-        </label>
+        </div>
       </div>
 
       <div style={{ padding: '3rem 0' }}>

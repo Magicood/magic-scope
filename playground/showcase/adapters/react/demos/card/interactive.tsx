@@ -1,11 +1,11 @@
-import { Card } from '@magic-scope/react';
+import { Card, toast } from '@magic-scope/react';
 
 export default function Demo() {
   return (
     <Card
       variant="elevated"
       interactive
-      onClick={() => alert('卡片被点击')}
+      onClick={() => toast.info('卡片被点击')}
       style={{ maxInlineSize: '16rem' }}
     >
       <strong>interactive 可交互</strong>

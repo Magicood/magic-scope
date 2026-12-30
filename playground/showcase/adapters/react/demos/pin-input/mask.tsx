@@ -1,4 +1,4 @@
-import { PinInput } from '@magic-scope/react';
+import { Checkbox, PinInput } from '@magic-scope/react';
 import { useState } from 'react';
 
 export default function Demo() {
@@ -7,19 +7,9 @@ export default function Demo() {
   return (
     <div style={{ display: 'grid', gap: '0.7rem', justifyItems: 'start' }}>
       <PinInput value={pin} onChange={setPin} mask={masked} aria-label="支付口令" />
-      <label
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '0.4rem',
-          color: 'var(--ms-color-fg-muted)',
-          fontSize: '0.85rem',
-          cursor: 'pointer',
-        }}
-      >
-        <input type="checkbox" checked={masked} onChange={(e) => setMasked(e.target.checked)} />
+      <Checkbox size="sm" checked={masked} onCheckedChange={setMasked}>
         掩码显示(密码点)—— 适合支付 / 敏感口令
-      </label>
+      </Checkbox>
       <small style={{ color: 'var(--ms-color-fg-muted)', fontSize: '0.82rem' }}>
         当前明文:{pin || '(空)'}
       </small>

@@ -148,17 +148,6 @@
   gap: 0.45rem;
   min-inline-size: 0;
 }
-.ms-editor__check {
-  inline-size: 1rem;
-  block-size: 1rem;
-  margin: 0;
-  border: 1px solid var(--ms-color-border-strong);
-  background: var(--ms-color-surface);
-  color: var(--ms-color-primary);
-  font: inherit;
-  accent-color: var(--ms-color-primary);
-  cursor: pointer;
-}
 .ms-editor__hr {
   inline-size: 100%;
   block-size: 1px;

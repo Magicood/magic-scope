@@ -7,6 +7,8 @@ import {
   validateFormValues,
 } from '@magic-scope/core';
 import { useEffect, useMemo, useState } from 'react';
+import { Checkbox } from '../components/Checkbox';
+import { Select } from '../components/Select';
 
 export interface FormDesignerProps {
   initialFields?: ReadonlyArray<FormFieldSchema>;
@@ -240,15 +242,15 @@ export function FormDesigner({
                     />
                   </label>
                 )}
-                <label className="ms-form-designer__check-row">
-                  <input
-                    type="checkbox"
-                    className="ms-form-designer__checkbox"
-                    checked={Boolean(selected.required)}
-                    onChange={(e) => store.updateField(selected.id, { required: e.target.checked })}
-                  />
+                <Checkbox
+                  size="sm"
+                  checked={Boolean(selected.required)}
+                  onCheckedChange={(checked) =>
+                    store.updateField(selected.id, { required: checked })
+                  }
+                >
                   必填校验
-                </label>
+                </Checkbox>
               </>
             ) : (
               <p className="ms-browser-sub">请在中间画布选中一个字段进行配置。</p>
@@ -267,20 +269,18 @@ export function FormDesigner({
                 {field.required ? ' *' : ''}
               </span>
               {field.kind === 'select' ? (
-                <select
-                  className="ms-form-designer__select"
+                <Select
+                  size="sm"
+                  aria-label={field.label}
+                  placeholder="请选择…"
+                  clearable
                   value={String(formValues[field.name] ?? '')}
-                  onChange={(e) =>
-                    setFormValues((prev) => ({ ...prev, [field.name]: e.target.value }))
+                  options={(field.options ?? []).map((opt) => ({ value: opt, label: opt }))}
+                  onChange={(next) =>
+                    setFormValues((prev) => ({ ...prev, [field.name]: String(next) }))
                   }
-                >
-                  <option value="">请选择…</option>
-                  {(field.options ?? []).map((opt) => (
-                    <option key={opt} value={opt}>
-                      {opt}
-                    </option>
-                  ))}
-                </select>
+                  onClear={() => setFormValues((prev) => ({ ...prev, [field.name]: '' }))}
+                />
               ) : field.kind === 'textarea' ? (
                 <textarea
                   className="ms-form-designer__textarea"
@@ -291,17 +291,15 @@ export function FormDesigner({
                   }
                 />
               ) : field.kind === 'checkbox' ? (
-                <label className="ms-form-designer__check-row">
-                  <input
-                    type="checkbox"
-                    className="ms-form-designer__checkbox"
-                    checked={Boolean(formValues[field.name])}
-                    onChange={(e) =>
-                      setFormValues((prev) => ({ ...prev, [field.name]: e.target.checked }))
-                    }
-                  />
+                <Checkbox
+                  size="sm"
+                  checked={Boolean(formValues[field.name])}
+                  onCheckedChange={(checked) =>
+                    setFormValues((prev) => ({ ...prev, [field.name]: checked }))
+                  }
+                >
                   启用该项
-                </label>
+                </Checkbox>
               ) : (
                 <input
                   type={

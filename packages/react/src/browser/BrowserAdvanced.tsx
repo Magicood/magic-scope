@@ -21,6 +21,7 @@ import {
   watchGeoPosition,
 } from '@magic-scope/browser';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Select } from '../components/Select';
 
 /* ============================================================================
  * 1. WebAudioVisualizer —— Web Audio API + AnalyserNode 实时频谱与波形仪
@@ -604,16 +605,18 @@ export function IdlePresenceDetector({
           </p>
         </div>
         <div className="ms-eyedropper__actions">
-          <select
+          <Select
+            size="sm"
             className="ms-browser-select"
             aria-label="空闲检测阈值"
-            value={threshold}
-            onChange={(e) => setThreshold(Number(e.target.value))}
-          >
-            <option value={5}>5 秒阈值</option>
-            <option value={10}>10 秒阈值</option>
-            <option value={30}>30 秒阈值</option>
-          </select>
+            value={String(threshold)}
+            options={[
+              { value: '5', label: '5 秒阈值' },
+              { value: '10', label: '10 秒阈值' },
+              { value: '30', label: '30 秒阈值' },
+            ]}
+            onChange={(next) => setThreshold(Number(next))}
+          />
           <button
             type="button"
             className="ms-browser-btn"

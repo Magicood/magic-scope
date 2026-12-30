@@ -136,7 +136,6 @@
 }
 
 .ms-form-designer__input,
-.ms-form-designer__select,
 .ms-form-designer__textarea {
   inline-size: 100%;
   padding: 0.42rem 0.62rem;
@@ -146,22 +145,6 @@
   color: var(--ms-color-fg);
   font: inherit;
   font-size: 0.8rem;
-}
-
-.ms-form-designer__check-row {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-size: 0.8rem;
-  color: var(--ms-color-fg);
-}
-
-.ms-form-designer__checkbox {
-  accent-color: var(--ms-color-primary);
-  background: transparent;
-  border: 1px solid var(--ms-color-border);
-  font: inherit;
-  color: var(--ms-color-fg);
 }
 
 .ms-form-designer__error {

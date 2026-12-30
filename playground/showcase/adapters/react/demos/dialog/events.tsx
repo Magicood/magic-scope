@@ -1,4 +1,4 @@
-import { Button, Dialog } from '@magic-scope/react';
+import { Button, Checkbox, Dialog } from '@magic-scope/react';
 import { useRef, useState } from 'react';
 
 // 事件触发实时回显:绑定 Dialog 的关键回调,每次触发把「事件名 + 实参」打印到列表,
@@ -15,12 +15,9 @@ export default function Demo() {
     <div style={{ display: 'grid', gap: '0.75rem', inlineSize: 'min(460px, 100%)' }}>
       <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
         <Button onClick={() => setOpen(true)}>打开对话框</Button>
-        <label
-          style={{ display: 'flex', gap: '0.4rem', alignItems: 'center', fontSize: '0.85rem' }}
-        >
-          <input type="checkbox" checked={lockEsc} onChange={(e) => setLockEsc(e.target.checked)} />
+        <Checkbox size="sm" checked={lockEsc} onCheckedChange={setLockEsc}>
           锁定 Esc(拦截关闭)
-        </label>
+        </Checkbox>
         <span style={{ color: 'var(--ms-color-fg-muted)', fontSize: '0.85rem' }}>
           当前 open:{String(open)}
         </span>

@@ -272,17 +272,6 @@
   align-items: center;
   gap: var(--ms-space-2);
 }
-.ms-eyedropper__fallback {
-  inline-size: 2.2rem;
-  block-size: 2rem;
-  padding: 2px;
-  border: 1px solid var(--ms-color-border-strong);
-  border-radius: var(--ms-radius-sm);
-  background: var(--ms-color-surface-sunken);
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
 .ms-eyedropper__spaces {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(15.5rem, 100%), 1fr));

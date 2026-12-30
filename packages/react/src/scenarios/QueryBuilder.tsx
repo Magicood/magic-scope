@@ -8,6 +8,7 @@ import {
   updateQueryTree,
 } from '@magic-scope/core';
 import { useMemo, useState } from 'react';
+import { Select } from '../components/Select';
 
 export interface QueryBuilderProps {
   fields: ReadonlyArray<QueryFieldDef>;
@@ -138,19 +139,22 @@ export function QueryBuilder({
         const ops = getOperatorsForField(fDef?.type ?? 'string');
         return (
           <div key={child.id} className="ms-query__rule">
-            <select
+            <Select
+              size="sm"
               className="ms-query__select"
               aria-label="选择字段"
               value={child.field}
-              onChange={(e) => {
-                const nf = fields.find((f) => f.key === e.target.value);
+              options={fields.map((f) => ({ value: f.key, label: f.label }))}
+              onChange={(nextVal) => {
+                const nextField = String(nextVal);
+                const nf = fields.find((f) => f.key === nextField);
                 const nextOps = getOperatorsForField(nf?.type ?? 'string');
                 commit(
                   updateQueryTree(root, child.id, (n) =>
                     n.kind === 'rule'
                       ? {
                           ...n,
-                          field: e.target.value,
+                          field: nextField,
                           operator: nextOps[0]?.value ?? 'equals',
                           value: nf?.options?.[0] ?? '',
                         }
@@ -158,54 +162,40 @@ export function QueryBuilder({
                   ),
                 );
               }}
-            >
-              {fields.map((f) => (
-                <option key={f.key} value={f.key}>
-                  {f.label}
-                </option>
-              ))}
-            </select>
+            />
 
-            <select
+            <Select
+              size="sm"
               className="ms-query__select"
               aria-label="选择操作符"
               value={child.operator}
-              onChange={(e) =>
+              options={ops.map((o) => ({ value: o.value, label: o.label }))}
+              onChange={(nextVal) =>
                 commit(
                   updateQueryTree(root, child.id, (n) =>
-                    n.kind === 'rule' ? { ...n, operator: e.target.value as QueryOperator } : n,
+                    n.kind === 'rule' ? { ...n, operator: String(nextVal) as QueryOperator } : n,
                   ),
                 )
               }
-            >
-              {ops.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
+            />
 
             {child.operator === 'isEmpty' ? (
               <span className="ms-browser-sub">无需填写右值</span>
             ) : fDef?.options ? (
-              <select
+              <Select
+                size="sm"
                 className="ms-query__select"
                 aria-label="选择条件值"
                 value={child.value}
-                onChange={(e) =>
+                options={fDef.options.map((opt) => ({ value: opt, label: opt }))}
+                onChange={(nextVal) =>
                   commit(
                     updateQueryTree(root, child.id, (n) =>
-                      n.kind === 'rule' ? { ...n, value: e.target.value } : n,
+                      n.kind === 'rule' ? { ...n, value: String(nextVal) } : n,
                     ),
                   )
                 }
-              >
-                {fDef.options.map((opt) => (
-                  <option key={opt} value={opt}>
-                    {opt}
-                  </option>
-                ))}
-              </select>
+              />
             ) : (
               <input
                 type={fDef?.type === 'number' ? 'number' : 'text'}

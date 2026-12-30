@@ -1,4 +1,4 @@
-import { Form, Input, useForm } from '@magic-scope/react';
+import { Form, Input, toast, useForm } from '@magic-scope/react';
 
 interface Values extends Record<string, unknown> {
   name: string;
@@ -20,7 +20,7 @@ export default function Demo() {
   return (
     <Form
       form={form}
-      onSubmit={() => alert('全部校验通过!')}
+      onSubmit={() => toast.success('全部校验通过!')}
       style={{ display: 'grid', gap: 'var(--ms-space-3, 0.75rem)', inlineSize: 'min(560px, 100%)' }}
     >
       <Form.Field name="name" label="名号" required rule={{ required: true, minLength: 2 }}>
