@@ -34,9 +34,9 @@
     - 自动识别宿主环境（`iOS Safari` / `Android Chrome` / `微信 WebView` / `PWA 独立态` / `桌面端`），清晰区分「全端 / 移动优先 / 仅桌面」并提供无感降级。
     - **手机浏览器专项（5 大组件）**：`HapticPad`（Android `navigator.vibrate` + iOS 18 `checkbox[switch]` 触觉桥）、`MotionSensorCard`（陀螺仪 3D 视差 / 电子水平仪 / 摇一摇 + iOS 13+ 显式授权）、`KeyboardAvoidBar`（`VisualViewport` 软键盘高度感知与底部栏防遮挡）、`MobileCameraCapture`（前后摄切换 / 闪光灯 `torch` / `capture="environment"` 直拍兜底）、`OrientationLockBar`（横竖屏感知锁定 + PWA 主屏角标 `setAppBadge`）。
     - **跨端 & 桌面增强**：端侧内置 AI（`LanguageModel` / `Summarizer`）、`WebGPU` 算力基准、`WebAuthn Passkeys`、`OPFS` 私有磁盘、`OffscreenCanvas` 离屏转码、`Web Crypto`（AES-256-GCM / SHA-256）、`Web Audio` 频谱、升级版 `ScreenRecorder`（手机端自动切镜头/画布流并协商 iOS `video/mp4`）与 `BarcodeScanner`（iOS 保留后置取景、拍照导入与手动录入）、`Document PiP`、`EyeDropper OKLCH`、`Web Bluetooth/USB/Serial` 等。
-- **OKLCH 广色域主题 + 物理动效系统**：
+- **OKLCH 广色域主题 + 物理动效 + 9 语种国际化（含 RTL）**：
   - `@magic-scope/tokens`：14 大极光配色家族 × 明暗 = **28 套官方预设** + **主题自定义工坊**（自定义品牌色/圆角比例/材质风格、实时 WCAG 对比度审计、CSS 变量一键导出）+ View Transitions 圆形波纹全站换肤。
-  - `@magic-scope/core` + `@magic-scope/styles`：纯自研 **RK4 四阶龙格-库塔弹簧物理引擎**（`createSpring` / `springPresets` / `solveSpringCurve`）、20+ 种 Reveal 进场动效、3D 光学倾斜与双层聚光灯卡片、8 层 CSS Cascade Layers 与零溢出响应式网格体系。
+  - `@magic-scope/core` + `@magic-scope/styles`：纯自研 **RK4 四阶龙格-库塔弹簧物理引擎**（`createSpring` / `springPresets` / `solveSpringCurve`）、20+ 种 Reveal 进场动效、3D 光学倾斜与双层聚光灯卡片、8 层 CSS Cascade Layers、**9 大全球内置语言包**（`zh-CN` / `zh-TW` / `en-US` / `ja-JP` / `ko-KR` / `es-ES` / `fr-FR` / `de-DE` / `ar-SA` RTL 自动镜像 + BCP-47 别名与浏览器语言自动探测）与零溢出响应式网格体系。
 - **全栈协同 & 独立 MCP AI 协议服务**：
   - `@magic-scope/server`：零第三方依赖 Node.js 后端（分片秒传与断点续传、SSE 实时遥测、十万级服务端网格查询与 CSV 导出、Streamable HTTP MCP 端点）。
   - `@magic-scope/mcp`：独立零依赖 Model Context Protocol (MCP) 服务（支持 `stdio` CLI 与 HTTP JSON-RPC 2.0），零 API Key 即可为任意 AI 编程工具提供全库组件契约查询与代码审计；展示站内 AI 编排台采用访客自带 Key（BYOK，仅存浏览器本地）+ 零网络蓝图双模运行。

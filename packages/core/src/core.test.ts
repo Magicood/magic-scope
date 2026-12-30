@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  applyDocumentLocale,
   buildRange,
   buildRenderEntries,
   clamp,
@@ -14,9 +15,13 @@ import {
   createTabsMachine,
   createToastStore,
   createToastTimer,
+  detectBrowserLocale,
   enUSLocale,
   getInitials,
+  getLocale,
+  listLocalePacks,
   listLocales,
+  normalizeLocaleTag,
   parseNumber,
   registerLocale,
   resolveControlled,
@@ -110,23 +115,54 @@ describe('createRovingFocus', () => {
   });
 });
 
-describe('i18n (P1-P4 加固)', () => {
-  it('内置 zh-CN 与 en-US 并支持自定义 RTL locale 注册', () => {
-    expect(listLocales()).toContain('zh-CN');
-    expect(listLocales()).toContain('en-US');
+describe('i18n (P1-P4 加固 + 9 大全球语言与 RTL 兼容)', () => {
+  it('内置 9 种全球常用语言包、BCP-47 标签别名归一化与自定义 RTL 注册', () => {
+    const locales = listLocales();
+    for (const code of [
+      'zh-CN',
+      'zh-TW',
+      'en-US',
+      'ja-JP',
+      'ko-KR',
+      'es-ES',
+      'fr-FR',
+      'de-DE',
+      'ar-SA',
+    ]) {
+      expect(locales).toContain(code);
+    }
+    expect(listLocalePacks().length).toBeGreaterThanOrEqual(9);
+    expect(normalizeLocaleTag('en_GB')).toBe('en-gb');
+    expect(getLocale('zh_HK')?.locale).toBe('zh-TW');
+    expect(getLocale('zh-Hant-TW')?.locale).toBe('zh-TW');
+    expect(getLocale('es-MX')?.locale).toBe('es-ES');
+    expect(getLocale('ar-EG')?.dir).toBe('rtl');
+    expect(detectBrowserLocale('en-US')).toBeTruthy();
 
     const store = createI18nStore({ locale: 'en-US' });
     expect(store.t('dialog.close')).toBe('Close');
     expect(store.t('pagination.page', { page: 3 })).toBe('Page 3');
 
-    registerLocale({
-      locale: 'ar-SA',
-      dir: 'rtl',
-      messages: { ...enUSLocale.messages, 'dialog.close': 'إغلاق' },
-    });
+    store.setLocale('ja-JP');
+    expect(store.getState().dir).toBe('ltr');
+    expect(store.t('empty.description')).toBe('データがありません');
+
     store.setLocale('ar-SA');
     expect(store.getState().dir).toBe('rtl');
-    expect(store.t('dialog.close')).toBe('إغلاق');
+    expect(store.t('empty.description')).toBe('لا توجد بيانات');
+
+    registerLocale({
+      locale: 'he-IL',
+      label: 'עברית',
+      dir: 'rtl',
+      messages: { ...enUSLocale.messages, 'dialog.close': 'סגור' },
+    });
+    store.setLocale('he-IL');
+    expect(store.getState().dir).toBe('rtl');
+    expect(store.t('dialog.close')).toBe('סגור');
+
+    const applied = applyDocumentLocale('zh-CN');
+    expect(applied.locale).toBe('zh-CN');
   });
 
   it('P1:作用域栈卸载不误伤兄弟 Provider', () => {

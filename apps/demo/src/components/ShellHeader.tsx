@@ -1,3 +1,4 @@
+import { applyDocumentLocale, listLocalePacks } from '@magic-scope/core';
 import {
   applyCustomTokens,
   applyTheme,
@@ -21,6 +22,7 @@ export interface AetherPrefs {
   fx: 'full' | 'subtle' | 'off';
   radiusScale: RadiusScalePreset;
   surfaceStyle: SurfaceStylePreset;
+  locale: string;
 }
 
 export interface ShellHeaderProps {
@@ -149,6 +151,26 @@ export function ShellHeader({
 
             {popOpen && (
               <div className="ae-pop-panel" role="dialog" aria-label="14 主题家族与自定义外观调节">
+                <div className="ae-pop-row">
+                  <span className="ae-pop-label">界面语言 · i18n（9 种全球语言 + RTL）</span>
+                  <div className="ae-swatch-grid">
+                    {listLocalePacks().map((pack) => (
+                      <button
+                        key={pack.locale}
+                        type="button"
+                        className="ae-swatch-btn"
+                        data-active={prefs.locale === pack.locale ? '' : undefined}
+                        onClick={() => {
+                          applyDocumentLocale(pack.locale);
+                          onUpdatePrefs({ locale: pack.locale });
+                        }}
+                      >
+                        {pack.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
                 <div className="ae-pop-row">
                   <span className="ae-pop-label">OKLCH 主题家族（14 家族 · 28 预设）</span>
                   <div className="ae-swatch-grid ae-swatch-grid--4">

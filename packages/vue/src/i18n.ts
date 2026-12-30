@@ -1,9 +1,19 @@
 import {
+  applyDocumentLocale,
+  detectBrowserLocale,
+  getLocale,
   globalI18n,
+  type I18nState,
+  type LocalePack,
+  listLocalePacks,
+  listLocales,
   type MessageKey,
   type MessageVars,
   type PartialMessages,
+  registerLocale,
   resolveMessage,
+  setActiveLocale,
+  type TextDirection,
 } from '@magic-scope/core';
 import {
   type ComputedRef,
@@ -14,8 +24,21 @@ import {
   onScopeDispose,
   type PropType,
   provide,
+  shallowRef,
   watchEffect,
 } from 'vue';
+
+export {
+  applyDocumentLocale,
+  detectBrowserLocale,
+  getLocale,
+  type LocalePack,
+  listLocalePacks,
+  listLocales,
+  registerLocale,
+  setActiveLocale,
+  type TextDirection,
+};
 
 export type TranslateFn = (key: MessageKey, vars?: MessageVars, fallback?: string) => string;
 
@@ -25,6 +48,12 @@ interface MessagesContextValue {
 }
 
 const MESSAGES_KEY: InjectionKey<MessagesContextValue> = Symbol('ms-messages');
+
+/** 全局响应式 i18n 状态快照，使 Vue 3 组件在全局切换语言时即时重绘。 */
+const globalI18nRef = shallowRef<I18nState>(globalI18n.getState());
+globalI18n.subscribe(() => {
+  globalI18nRef.value = globalI18n.getState();
+});
 
 /** 在 setup 内注入语言包与文案覆盖，并同步给命令式作用域栈。 */
 export function provideMessages(
@@ -51,17 +80,31 @@ export function provideMessages(
   onScopeDispose(() => popScope?.());
 }
 
+/** 响应式读取当前生效 locale 与书写方向 dir（支持 RTL）。 */
+export function useLocale(): ComputedRef<{ locale: string; dir: TextDirection }> {
+  const ctx = inject(MESSAGES_KEY, null);
+  return computed(() => {
+    const loc = ctx?.locale.value;
+    if (loc) {
+      const pack = getLocale(loc);
+      return { locale: pack?.locale ?? loc, dir: pack?.dir ?? 'ltr' };
+    }
+    const g = globalI18nRef.value;
+    return { locale: g.locale, dir: g.dir };
+  });
+}
+
 /** 获取当前响应式 `t(key, vars?, fallback?)` 取词器。 */
 export function useMessages(): TranslateFn {
   const ctx = inject(MESSAGES_KEY, null);
-  return (key, vars, fallback) =>
-    resolveMessage(
-      ctx ? ctx.messages.value : globalI18n.getState().messages,
-      key,
-      vars,
-      fallback,
-      ctx?.locale.value ?? globalI18n.getState().locale,
-    );
+  return (key, vars, fallback) => {
+    const g = globalI18nRef.value;
+    const loc = ctx?.locale.value ?? g.locale;
+    const msgs = ctx?.locale.value
+      ? ctx.messages.value
+      : { ...g.messages, ...(ctx?.messages.value ?? {}) };
+    return resolveMessage(msgs, key, vars, fallback, loc);
+  };
 }
 
 /** Vue 3 文案提供者组件，支持嵌套合并。 */

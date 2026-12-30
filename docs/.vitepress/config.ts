@@ -16,6 +16,7 @@ export default defineConfig({
       { text: '场景引擎', link: '/scenarios' },
       { text: '浏览器与移动端', link: '/browser-capabilities' },
       { text: '主题与动效', link: '/theming-motion' },
+      { text: '国际化 i18n', link: '/i18n' },
       { text: '多端适配', link: '/responsive' },
       { text: '交互展示站', link: 'https://magicood.github.io/magic-scope/' },
     ],

@@ -1,5 +1,5 @@
-import type { CommandWorkbenchItem } from '@magic-scope/core';
-import { AlertDialogHost, Drawer, Toaster, toast } from '@magic-scope/react';
+import { applyDocumentLocale, type CommandWorkbenchItem, listLocalePacks } from '@magic-scope/core';
+import { AlertDialogHost, ConfigProvider, Drawer, Toaster, toast } from '@magic-scope/react';
 import { CommandWorkbench, NotificationCenter } from '@magic-scope/react/scenarios';
 import { setTheme, withViewTransition } from '@magic-scope/tokens';
 import { presetFamilies } from '@magic-scope/tokens/themes';
@@ -35,6 +35,7 @@ function AetherAppInner() {
     fx: 'subtle',
     radiusScale: 'default',
     surfaceStyle: 'aurora',
+    locale: 'zh-CN',
   });
 
   useEffect(() => {
@@ -52,6 +53,9 @@ function AetherAppInner() {
       setPrefs(next);
       if (patch.family !== undefined || patch.scheme !== undefined) {
         setTheme(next.family, next.scheme);
+      }
+      if (patch.locale !== undefined) {
+        applyDocumentLocale(next.locale);
       }
     },
     [prefs],
@@ -111,6 +115,19 @@ function AetherAppInner() {
         onSelect: () => go('#/app/edge'),
       },
       {
+        id: 'switch-locale',
+        label: '切换界面语言 (9 种全球语言 / RTL)…',
+        group: '主题外观',
+        description:
+          '简体中文 · 繁體中文 · English · 日本語 · 한국어 · Español · Français · Deutsch · العربية (RTL)',
+        children: listLocalePacks().map((pack) => ({
+          id: `ae-loc-${pack.locale}`,
+          label: `${pack.label} (${pack.locale}${pack.dir === 'rtl' ? ' · RTL' : ''})`,
+          group: '语言包',
+          onSelect: () => updatePrefs({ locale: pack.locale }),
+        })),
+      },
+      {
         id: 'toggle-scheme',
         label: prefs.scheme === 'dark' ? '切换为亮色模式' : '切换为暗色模式',
         group: '主题外观',
@@ -141,7 +158,7 @@ function AetherAppInner() {
   const inWorkspace = route.startsWith('/app');
 
   return (
-    <div className="ae-shell">
+    <ConfigProvider locale={prefs.locale} className="ae-shell">
       <ShellHeader
         route={route}
         prefs={prefs}
@@ -209,7 +226,7 @@ function AetherAppInner() {
       <CommandWorkbench open={cmdOpen} onOpenChange={setCmdOpen} items={commandItems} />
       <Toaster position="bottom-end" max={4} />
       <AlertDialogHost />
-    </div>
+    </ConfigProvider>
   );
 }
 

@@ -18050,7 +18050,7 @@
       "name": "locale",
       "type": "string",
       "default": "—",
-      "description": "语言标记,写到根元素 lang(便于 hyphens / 字体回退 / 读屏语种)。不做内置文案切换。",
+      "description": "语言标识（如 'zh-CN' / 'en-US' / 'ja-JP' / 'ko-KR' / 'ar-SA'），自动切换对应语言包并设置根 lang 与 dir（RTL）。",
       "required": false,
       "native": false
     },

@@ -14,7 +14,7 @@ import {
   useContext,
   useMemo,
 } from 'react';
-import { MessagesProvider, type PartialMessages } from '../../i18n';
+import { getLocale, MessagesProvider, type PartialMessages } from '../../i18n';
 import { composeRefs, mergeAsChildProps } from '../../utils/compose';
 import {
   type ConfigDensity,
@@ -85,7 +85,7 @@ export interface ConfigProviderOwnProps {
    * 不传则不额外套 Provider(透传父级文案)。
    */
   messages?: PartialMessages | undefined;
-  /** 语言标记,写到根元素 lang(便于 hyphens / 字体回退 / 读屏语种)。不做内置文案切换。 */
+  /** 语言标识（如 'zh-CN' / 'en-US' / 'ja-JP' / 'ko-KR' / 'ar-SA'），自动切换对应语言包并设置根 lang 与 dir（RTL）。 */
   locale?: string | undefined;
   /** 多态根标签(默认 div)。语义场景可换 section / main 等。 */
   as?: ElementType;
@@ -155,12 +155,20 @@ export const ConfigProvider = forwardRef<HTMLElement, ConfigProviderProps>(funct
   );
 
   const classes = cx('ms-config-provider', className);
+  const localePack = locale != null ? getLocale(locale) : undefined;
+  const resolvedDir = rest.dir ?? localePack?.dir;
 
-  // 给 messages 才套 MessagesProvider(否则透传父级文案,不多余包一层)
+  // 给 messages 或 locale 时套 MessagesProvider，自动切换语言包并与父级覆盖合并
   const wrap = (node: ReactNode): ReactNode =>
-    messages != null ? <MessagesProvider messages={messages}>{node}</MessagesProvider> : node;
+    messages != null || locale != null ? (
+      <MessagesProvider locale={locale} messages={messages}>
+        {node}
+      </MessagesProvider>
+    ) : (
+      node
+    );
 
-  // asChild:把 data-ms-* / lang / props 合并到唯一子元素(Slot 模式),不额外包 DOM
+  // asChild:把 data-ms-* / lang / dir / props 合并到唯一子元素(Slot 模式),不额外包 DOM
   if (asChild && isValidElement(children)) {
     const child = children as ReactElement<{
       className?: string;
@@ -173,6 +181,7 @@ export const ConfigProvider = forwardRef<HTMLElement, ConfigProviderProps>(funct
         ...rest,
         ...dataAttrs,
         ...(locale != null ? { lang: locale } : {}),
+        ...(resolvedDir != null ? { dir: resolvedDir } : {}),
         className: classes,
         ...(style != null ? { style } : {}),
       },
@@ -196,6 +205,7 @@ export const ConfigProvider = forwardRef<HTMLElement, ConfigProviderProps>(funct
         ref={ref}
         className={classes}
         lang={locale}
+        dir={resolvedDir}
         {...(style != null ? { style } : {})}
         {...dataAttrs}
         {...rest}

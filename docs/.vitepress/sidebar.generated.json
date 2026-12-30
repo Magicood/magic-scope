@@ -23,6 +23,10 @@
         "link": "/theming-motion"
       },
       {
+        "text": "国际化 i18n（9 语种 + RTL）",
+        "link": "/i18n"
+      },
+      {
         "text": "多端 / 设备适配",
         "link": "/responsive"
       }

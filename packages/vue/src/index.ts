@@ -25,5 +25,20 @@ export * from './components/Reveal';
 export * from './components/scenarios';
 export * from './components/scenariosParity';
 export { useCoreStore } from './composables/useCoreStore';
-export { MessagesProvider, provideMessages, type TranslateFn, useMessages } from './i18n';
+export {
+  applyDocumentLocale,
+  detectBrowserLocale,
+  getLocale,
+  type LocalePack,
+  listLocalePacks,
+  listLocales,
+  MessagesProvider,
+  provideMessages,
+  registerLocale,
+  setActiveLocale,
+  type TextDirection,
+  type TranslateFn,
+  useLocale,
+  useMessages,
+} from './i18n';
 export { MagicScope, type MagicScopeVueOptions } from './plugin';

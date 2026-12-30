@@ -22,7 +22,7 @@
 | `tone` | `"primary" \| "accent" \| "success" \| "warning" \| "danger" \| "info" \| "neutral"` | — | 默认语义色调。落 data-ms-tone(供 CSS 选择器)并进 context 供组件 tone 缺省兜底。<br>注意:不渲染 ms-tone-{tone} 类(那是实例级 tone 槽位激活,应由各组件按自身 tone 决定)。 |
 | `size` | `"sm" \| "md" \| "lg"` | — | 默认控件尺寸档,纯经 context 下发(无对应 CSS data 属性),供组件 size 缺省兜底。 |
 | `messages` | `PartialMessages` | — | 文案覆盖。给出时内部用 i18n 的 MessagesProvider 包裹 children 下发(可与父级文案合并)。<br>不传则不额外套 Provider(透传父级文案)。 |
-| `locale` | `string` | — | 语言标记,写到根元素 lang(便于 hyphens / 字体回退 / 读屏语种)。不做内置文案切换。 |
+| `locale` | `string` | — | 语言标识（如 'zh-CN' / 'en-US' / 'ja-JP' / 'ko-KR' / 'ar-SA'），自动切换对应语言包并设置根 lang 与 dir（RTL）。 |
 | `as` | `ElementType` | — | 多态根标签(默认 div)。语义场景可换 section / main 等。 |
 | `asChild` | `boolean` | `false` | 渲染为唯一子元素并把 data-ms-&#42; 与 props 合并上去(Slot 模式)。<br>用于「不想多包一层 div、直接把全局开关挂到已有根节点(如布局容器 / &lt;html&gt; 镜像)」的场景。 |
 | `...props` | `ComponentPropsWithoutRef<'div'>` | — | 透传原生 div 属性(className / style / aria-&#42; / 事件等)。 |

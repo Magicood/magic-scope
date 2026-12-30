@@ -1,5 +1,7 @@
+import { detectBrowserLocale, listLocalePacks } from '@magic-scope/core';
 import { withViewTransition } from '@magic-scope/tokens';
 import { useEffect, useRef, useState } from 'react';
+import { getShowcaseText, shortLocaleCode } from './core/showcaseI18n';
 import { type Density, type Scheme, setPrefs, type Tri, useThemePrefs } from './core/themeState';
 
 interface SegProps<T extends string> {
@@ -41,7 +43,7 @@ export interface TopbarProps {
   onOpenAi: () => void;
 }
 
-/** 极光工艺极简顶栏:移动端抽屉按钮 + 品牌 + 4 项高频主入口 + 合一搜索/⌘K + 全局AI + 明暗快切与外观浮层（全视口零遮挡不溢出）。 */
+/** 极光工艺极简顶栏:移动端抽屉按钮 + 品牌 + 4 项高频主入口 + 合一搜索/⌘K + 全局AI + 9 语种切换 + 明暗快切与外观浮层（全视口零遮挡不溢出）。 */
 export function Topbar({
   activeId,
   query,
@@ -52,28 +54,41 @@ export function Topbar({
   onOpenAi,
 }: TopbarProps) {
   const prefs = useThemePrefs();
+  const txt = getShowcaseText(prefs.locale);
+  const locales = listLocalePacks();
   const [panelOpen, setPanelOpen] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
   const popRef = useRef<HTMLDivElement | null>(null);
+  const langRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (!panelOpen) return;
+    if (!panelOpen && !langOpen) return;
     const onDown = (e: MouseEvent) => {
-      if (popRef.current && !popRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (panelOpen && popRef.current && !popRef.current.contains(target)) {
         setPanelOpen(false);
+      }
+      if (langOpen && langRef.current && !langRef.current.contains(target)) {
+        setLangOpen(false);
       }
     };
     window.addEventListener('mousedown', onDown);
     return () => window.removeEventListener('mousedown', onDown);
-  }, [panelOpen]);
+  }, [panelOpen, langOpen]);
 
   const nextScheme: Scheme = prefs.scheme === 'dark' ? 'light' : 'dark';
+
+  const pickLocale = (nextLocale: string) => {
+    setPrefs({ locale: nextLocale });
+    setLangOpen(false);
+  };
 
   return (
     <header className="sc-topbar">
       <button
         type="button"
         className="sc-menu-btn"
-        aria-label={menuOpen ? '关闭组件导航菜单' : '打开组件导航菜单'}
+        aria-label={menuOpen ? txt.topbar.closeMenu : txt.topbar.openMenu}
         aria-expanded={menuOpen}
         onClick={onToggleMenu}
       >
@@ -106,34 +121,34 @@ export function Topbar({
         <span className="sc-topbar__tag">React · Vue · WC</span>
       </a>
 
-      <nav className="sc-topbar__nav" aria-label="主导航">
+      <nav className="sc-topbar__nav" aria-label="Main navigation">
         <a
           className="sc-topbar__pill"
           href="#/~studio"
           data-active={activeId === '~studio' ? '' : undefined}
         >
-          工作台
+          {txt.nav.studio}
         </a>
         <a
           className="sc-topbar__pill sc-topbar__pill--ai"
           href="#/~ai"
           data-active={activeId === '~ai' ? '' : undefined}
         >
-          ✦ AI 编排
+          {txt.nav.ai}
         </a>
         <a
           className="sc-topbar__pill"
           href="#/~theme"
           data-active={activeId === '~theme' ? '' : undefined}
         >
-          主题
+          {txt.nav.theme}
         </a>
         <a
           className="sc-topbar__pill"
           href="#/~events"
           data-active={activeId === '~events' ? '' : undefined}
         >
-          事件
+          {txt.nav.events}
         </a>
       </nav>
 
@@ -150,17 +165,12 @@ export function Topbar({
           </svg>
           <input
             type="search"
-            placeholder="筛组件…"
+            placeholder={txt.topbar.searchPlaceholder}
             value={query}
             onChange={(e) => onQuery(e.target.value)}
-            aria-label="搜索组件"
+            aria-label={txt.topbar.searchPlaceholder}
           />
-          <button
-            type="button"
-            className="sc-search__kbd"
-            onClick={onOpenCommand}
-            title="打开全局命令工作台 (⌘K)"
-          >
+          <button type="button" className="sc-search__kbd" onClick={onOpenCommand} title="⌘K">
             <kbd>⌘K</kbd>
           </button>
         </div>
@@ -169,8 +179,8 @@ export function Topbar({
           type="button"
           className="sc-search-icon-btn"
           onClick={onOpenCommand}
-          aria-label="搜索组件或打开命令面板"
-          title="搜索组件与命令 (⌘K)"
+          aria-label={txt.topbar.searchPlaceholder}
+          title="⌘K"
         >
           <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
             <circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" strokeWidth="1.7" />
@@ -183,17 +193,58 @@ export function Topbar({
           </svg>
         </button>
 
-        <button
-          type="button"
-          className="sc-ai-trigger"
-          onClick={onOpenAi}
-          title="在当前任意页面随时唤起全局 AI 副驾驶 (⌘J)"
-        >
+        <button type="button" className="sc-ai-trigger" onClick={onOpenAi} title="AI Copilot (⌘J)">
           <span>
-            ✦ AI<span className="sc-ai-trigger__extra"> 助手</span>
+            {txt.topbar.aiShort}
+            <span className="sc-ai-trigger__extra">{txt.topbar.aiExtra}</span>
           </span>
           <kbd>⌘J</kbd>
         </button>
+
+        <div className="sc-locale" ref={langRef}>
+          <button
+            type="button"
+            className="sc-cmd-trigger sc-locale__trigger"
+            aria-expanded={langOpen}
+            aria-label={txt.topbar.language}
+            title={`${txt.topbar.language} (${prefs.locale})`}
+            onClick={() => {
+              setPanelOpen(false);
+              setLangOpen((o) => !o);
+            }}
+          >
+            <span aria-hidden="true">🌐</span>
+            <span className="sc-locale__code">{shortLocaleCode(prefs.locale)}</span>
+          </button>
+          {langOpen && (
+            <div className="sc-locale__pop" role="dialog" aria-label={txt.topbar.language}>
+              <div className="sc-locale__grid">
+                {locales.map((pack) => (
+                  <button
+                    key={pack.locale}
+                    type="button"
+                    className="sc-locale__opt"
+                    data-active={prefs.locale === pack.locale ? '' : undefined}
+                    onClick={() => pickLocale(pack.locale)}
+                  >
+                    <span className="sc-locale__name">{pack.label}</span>
+                    <span className="sc-locale__meta">
+                      {pack.locale}
+                      {pack.dir === 'rtl' ? ' · RTL' : ''}
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                className="sc-locale__auto"
+                onClick={() => pickLocale(detectBrowserLocale('zh-CN'))}
+              >
+                ↺ {txt.topbar.autoDetect}
+              </button>
+            </div>
+          )}
+        </div>
 
         <button
           type="button"
@@ -204,8 +255,8 @@ export function Topbar({
               y: e.clientY,
             })
           }
-          title={prefs.scheme === 'dark' ? '切换为亮色模式' : '切换为暗色模式'}
-          aria-label={prefs.scheme === 'dark' ? '切换为亮色模式' : '切换为暗色模式'}
+          title={prefs.scheme === 'dark' ? txt.topbar.toLight : txt.topbar.toDark}
+          aria-label={prefs.scheme === 'dark' ? txt.topbar.toLight : txt.topbar.toDark}
         >
           {prefs.scheme === 'dark' ? '☀' : '☾'}
         </button>
@@ -215,48 +266,68 @@ export function Topbar({
             type="button"
             className="sc-cmd-trigger"
             aria-expanded={panelOpen}
-            onClick={() => setPanelOpen((o) => !o)}
+            onClick={() => {
+              setLangOpen(false);
+              setPanelOpen((o) => !o);
+            }}
           >
-            外观 ▾
+            {txt.topbar.appearance} ▾
           </button>
           {panelOpen && (
-            <div className="sc-appearance__pop" role="dialog" aria-label="全局外观调节">
+            <div className="sc-appearance__pop" role="dialog" aria-label={txt.topbar.appearance}>
+              <div className="sc-appearance__lang">
+                <span className="sc-seg__label">🌐 {txt.topbar.language}</span>
+                <div className="sc-appearance__lang-grid">
+                  {locales.map((pack) => (
+                    <button
+                      key={pack.locale}
+                      type="button"
+                      className="sc-lang-chip"
+                      aria-pressed={prefs.locale === pack.locale}
+                      data-active={prefs.locale === pack.locale ? '' : undefined}
+                      onClick={() => setPrefs({ locale: pack.locale })}
+                    >
+                      {pack.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
               <Segmented<Scheme>
-                label="配色"
+                label={txt.topbar.scheme}
                 value={prefs.scheme}
                 options={[
-                  { value: 'dark', label: '暗' },
-                  { value: 'light', label: '亮' },
+                  { value: 'dark', label: txt.topbar.dark },
+                  { value: 'light', label: txt.topbar.light },
                 ]}
                 onChange={(v) => withViewTransition(() => setPrefs({ scheme: v }))}
               />
               <Segmented<Density>
-                label="密度"
+                label={txt.topbar.density}
                 value={prefs.density}
                 options={[
-                  { value: 'compact', label: '紧' },
-                  { value: 'comfortable', label: '中' },
-                  { value: 'spacious', label: '松' },
+                  { value: 'compact', label: txt.topbar.compact },
+                  { value: 'comfortable', label: txt.topbar.comfortable },
+                  { value: 'spacious', label: txt.topbar.spacious },
                 ]}
                 onChange={(v) => setPrefs({ density: v })}
               />
               <Segmented<Tri>
-                label="动效"
+                label={txt.topbar.motion}
                 value={prefs.motion}
                 options={[
-                  { value: 'full', label: '全' },
-                  { value: 'subtle', label: '弱' },
-                  { value: 'off', label: '关' },
+                  { value: 'full', label: txt.topbar.full },
+                  { value: 'subtle', label: txt.topbar.subtle },
+                  { value: 'off', label: txt.topbar.off },
                 ]}
                 onChange={(v) => setPrefs({ motion: v })}
               />
               <Segmented<Tri>
-                label="光影"
+                label={txt.topbar.fx}
                 value={prefs.fx}
                 options={[
-                  { value: 'full', label: '强' },
-                  { value: 'subtle', label: '弱' },
-                  { value: 'off', label: '关' },
+                  { value: 'full', label: txt.topbar.fxHigh },
+                  { value: 'subtle', label: txt.topbar.subtle },
+                  { value: 'off', label: txt.topbar.off },
                 ]}
                 onChange={(v) => setPrefs({ fx: v })}
               />

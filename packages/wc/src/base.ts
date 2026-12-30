@@ -1,6 +1,7 @@
 /**
  * Web Components 基座 —— 零依赖、XSS 安全、SSR 友好、Light DOM 共享 @magic-scope/styles。
  */
+import { globalI18n } from '@magic-scope/core';
 
 const BaseHTMLElement: typeof HTMLElement =
   typeof HTMLElement !== 'undefined' ? HTMLElement : (class {} as unknown as typeof HTMLElement);
@@ -72,16 +73,30 @@ export abstract class MsElement extends BaseHTMLElement {
   protected _slotNodes: Node[] = [];
   protected _captured = false;
   protected _cleanups: Array<() => void> = [];
+  private _unsubI18n: (() => void) | null = null;
+  private _lastLocale = '';
 
   connectedCallback(): void {
     if (!this._captured) {
       this._captured = true;
       this._slotNodes = Array.from(this.childNodes);
     }
+    this._lastLocale = globalI18n.getState().locale;
+    if (!this._unsubI18n && this.tagName !== 'MS-CONFIG-PROVIDER') {
+      this._unsubI18n = globalI18n.subscribe(() => {
+        const nextLocale = globalI18n.getState().locale;
+        if (nextLocale !== this._lastLocale && this.isConnected && this._captured) {
+          this._lastLocale = nextLocale;
+          this.render();
+        }
+      });
+    }
     this.render();
   }
 
   disconnectedCallback(): void {
+    this._unsubI18n?.();
+    this._unsubI18n = null;
     this.runCleanups();
   }
 

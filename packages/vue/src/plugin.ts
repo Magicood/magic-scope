@@ -1,3 +1,4 @@
+import { applyDocumentLocale } from '@magic-scope/core';
 import {
   applyTheme,
   type Density,
@@ -108,6 +109,8 @@ export interface MagicScopeVueOptions {
   density?: Density | undefined;
   motion?: MotionPref | undefined;
   fx?: FxPref | undefined;
+  /** 全局初始语言（如 'zh-CN' / 'en-US' / 'ja-JP' / 'ko-KR' / 'ar-SA'）。 */
+  locale?: string | undefined;
   /** 注册全局组件时的前缀(默认 'Ms',如 `<MsButton>`)。 */
   prefix?: string | undefined;
 }
@@ -221,6 +224,7 @@ export const MagicScope: Plugin<[MagicScopeVueOptions?]> = {
       if (options.density) setDensity(options.density);
       if (options.motion) setMotion(options.motion);
       if (options.fx) setFx(options.fx);
+      if (options.locale) applyDocumentLocale(options.locale);
     }
   },
 };

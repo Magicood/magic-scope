@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { registerAll, toast } from './index';
+import { applyDocumentLocale, registerAll, toast } from './index';
 
 beforeAll(() => {
   registerAll();
@@ -237,6 +237,22 @@ describe('@magic-scope/wc Navigation, Overlays & Providers', () => {
     expect(host.querySelector('ms-reveal [data-ms-reveal]')?.getAttribute('data-ms-reveal')).toBe(
       'blur',
     );
+
+    const rtlHost = mountHtml(
+      '<ms-config-provider locale="ar-SA"><ms-empty></ms-empty></ms-config-provider>',
+    );
+    const rtlCfg = mustQuery(rtlHost, 'ms-config-provider .ms-config-provider');
+    expect(rtlCfg.getAttribute('lang')).toBe('ar-SA');
+    expect(rtlCfg.getAttribute('dir')).toBe('rtl');
+    expect(rtlHost.querySelector('ms-empty')?.textContent).toContain('لا توجد بيانات');
+    rtlHost.remove();
+
+    const liveHost = mountHtml('<ms-empty></ms-empty>');
+    applyDocumentLocale('ja-JP');
+    expect(document.documentElement.lang).toBe('ja-JP');
+    expect(document.documentElement.dir).toBe('ltr');
+    expect(liveHost.querySelector('ms-empty')?.textContent).toContain('データがありません');
+    applyDocumentLocale('zh-CN');
   });
 
   it('<ms-capability-matrix> / <ms-eye-dropper> / <ms-wake-lock> / <ms-share-button> / <ms-tab-sync> / <ms-diff-viewer> / <ms-kanban-board> / <ms-data-grid> / <ms-steps> / <ms-descriptions>', () => {

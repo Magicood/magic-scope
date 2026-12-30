@@ -1,8 +1,9 @@
+import { applyDocumentLocale, getLocale } from '@magic-scope/core';
 import { setDensity, setMotion, setTheme } from '@magic-scope/tokens';
 import { useSyncExternalStore } from 'react';
 
-// 展示站主题偏好的唯一真相源:顶栏与预设画廊共用同一份状态,任一处改动两边同步,
-// 并持久化到 localStorage、启动时无闪烁恢复(配色/明暗 = setTheme,动效/密度/光影各自落地)。
+// 展示站主题与国际化偏好的唯一真相源:顶栏、预设画廊与三框架引擎共用同一份状态,
+// 持久化到 localStorage 并在启动时无闪烁恢复(配色/明暗 = setTheme,动效/密度/光影/语言与 RTL 各自落地)。
 export type Scheme = 'dark' | 'light';
 export type Tri = 'full' | 'subtle' | 'off';
 export type Density = 'comfortable' | 'compact' | 'spacious';
@@ -15,6 +16,8 @@ export interface ThemePrefs {
   /** 装饰光影强度档(驱动 data-ms-fx → --ms-fx-glow)。 */
   fx: Tri;
   density: Density;
+  /** 活跃界面语言(9 种内置语言 + BCP-47 别名,如 zh-CN / en-US / ja-JP / ar-SA RTL)。 */
+  locale: string;
 }
 
 const KEY = 'ms-showcase-theme';
@@ -24,12 +27,19 @@ const DEFAULTS: ThemePrefs = {
   motion: 'full',
   fx: 'subtle',
   density: 'comfortable',
+  locale: 'zh-CN',
 };
 
 function load(): ThemePrefs {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return { ...DEFAULTS, ...(JSON.parse(raw) as Partial<ThemePrefs>) };
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<ThemePrefs>;
+      const resolvedLocale = parsed.locale
+        ? (getLocale(parsed.locale)?.locale ?? 'zh-CN')
+        : 'zh-CN';
+      return { ...DEFAULTS, ...parsed, locale: resolvedLocale };
+    }
   } catch {
     // localStorage 不可用(隐私模式 / SSR)时退回默认。
   }
@@ -44,6 +54,7 @@ function apply(p: ThemePrefs): void {
   setMotion(p.motion);
   setDensity(p.density);
   document.documentElement.dataset.msFx = p.fx;
+  applyDocumentLocale(p.locale);
 }
 
 /** 启动时调用(main.tsx 注册主题后):按持久化偏好落地,避免首屏闪烁。 */

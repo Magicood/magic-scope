@@ -157,6 +157,30 @@ describe('ConfigProvider', () => {
     expect(screen.getByTestId('probe')).toHaveTextContent('加载中');
   });
 
+  it('locale 同步驱动内置文案切换与阿拉伯语 RTL 方向(dir=rtl)', () => {
+    function Probe() {
+      const t = useMessages();
+      return <span data-testid="probe">{t('empty.description')}</span>;
+    }
+    const { rerender } = render(
+      <ConfigProvider data-testid="cfg" locale="ja-JP">
+        <Probe />
+      </ConfigProvider>,
+    );
+    expect(screen.getByTestId('cfg')).toHaveAttribute('lang', 'ja-JP');
+    expect(screen.getByTestId('cfg')).toHaveAttribute('dir', 'ltr');
+    expect(screen.getByTestId('probe')).toHaveTextContent('データがありません');
+
+    rerender(
+      <ConfigProvider data-testid="cfg" locale="ar-SA">
+        <Probe />
+      </ConfigProvider>,
+    );
+    expect(screen.getByTestId('cfg')).toHaveAttribute('lang', 'ar-SA');
+    expect(screen.getByTestId('cfg')).toHaveAttribute('dir', 'rtl');
+    expect(screen.getByTestId('probe')).toHaveTextContent('لا توجد بيانات');
+  });
+
   it('透传原生属性与 style 到根', () => {
     render(
       <ConfigProvider

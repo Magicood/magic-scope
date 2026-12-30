@@ -1,5 +1,5 @@
-import type { CommandWorkbenchItem } from '@magic-scope/core';
-import { Badge, Button, Drawer, Empty, Toaster, toast } from '@magic-scope/react';
+import { applyDocumentLocale, type CommandWorkbenchItem, listLocalePacks } from '@magic-scope/core';
+import { Badge, Button, ConfigProvider, Drawer, Empty, Toaster, toast } from '@magic-scope/react';
 import { CommandWorkbench, NotificationCenter } from '@magic-scope/react/scenarios';
 import { setTheme, withViewTransition } from '@magic-scope/tokens';
 import { presetFamilies } from '@magic-scope/tokens/themes';
@@ -21,6 +21,7 @@ function LuminaAppInner() {
   const [route, setRoute] = useState<string>(readHash);
   const [family, setFamily] = useState<string>('solar');
   const [scheme, setScheme] = useState<'light' | 'dark'>('light');
+  const [locale, setLocale] = useState<string>('zh-CN');
   const [cartOpen, setCartOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
@@ -86,6 +87,20 @@ function LuminaAppInner() {
         onSelect: () => switchTheme(family, scheme === 'dark' ? 'light' : 'dark'),
       },
       {
+        id: 'switch-locale',
+        label: '切换界面语言 (9 种全球语言 / RTL)…',
+        group: '主题外观',
+        children: listLocalePacks().map((pack) => ({
+          id: `shop-loc-${pack.locale}`,
+          label: `${pack.label} (${pack.locale}${pack.dir === 'rtl' ? ' · RTL' : ''})`,
+          group: '语言包',
+          onSelect: () => {
+            setLocale(pack.locale);
+            applyDocumentLocale(pack.locale);
+          },
+        })),
+      },
+      {
         id: 'switch-family',
         label: '切换 OKLCH 主题配色家族（14 家族）…',
         group: '主题外观',
@@ -100,7 +115,7 @@ function LuminaAppInner() {
   }, [family, scheme, switchTheme]);
 
   return (
-    <div className="lm-shell">
+    <ConfigProvider locale={locale} className="lm-shell">
       <header className="lm-header">
         <a className="lm-brand" href="#/">
           <span className="lm-brand__dot" aria-hidden="true">
@@ -315,7 +330,7 @@ function LuminaAppInner() {
 
       <CommandWorkbench open={cmdOpen} onOpenChange={setCmdOpen} items={commandItems} />
       <Toaster position="bottom-end" max={4} />
-    </div>
+    </ConfigProvider>
   );
 }
 

@@ -24,6 +24,7 @@ import * as MsVue from '@magic-scope/vue';
 import { toast as wcToast } from '@magic-scope/wc';
 import { useEffect, useRef, useState } from 'react';
 import { createApp, defineComponent, h, ref } from 'vue';
+import { getShowcaseText } from '../core/showcaseI18n';
 import { setPrefs, useThemePrefs } from '../core/themeState';
 import { CodeBlock } from '../ui/CodeBlock';
 
@@ -379,6 +380,7 @@ registerAll(); // 注册全部 <ms-*> 原生标签`,
 /** 多框架极光工作台：同屏实景对比 React 19 / Vue 3 / Web Components。 */
 export function FrameworkStudio() {
   const prefs = useThemePrefs();
+  const txt = getShowcaseText(prefs.locale);
   const [mode, setMode] = useState<ViewMode>('compare');
 
   return (
@@ -386,24 +388,16 @@ export function FrameworkStudio() {
       <header className="sc-studio-hero">
         <div className="sc-studio-hero__badge">
           <span className="sc-studio-hero__dot" aria-hidden="true" />
-          Aurora Craft · 多框架同源重构
+          {txt.studio.eyebrow}
         </div>
         <h1 className="sc-studio-hero__title">
-          一套极光设计语言，
-          <span className="sc-studio-hero__accent">跨框架原生呈现</span>
+          {txt.studio.titleStart}
+          <span className="sc-studio-hero__accent">{txt.studio.titleAccent}</span>
         </h1>
-        <p className="sc-studio-hero__desc">
-          底层由 <code>@magic-scope/tokens</code>（28 套 OKLCH 主题）、
-          <code>@magic-scope/styles</code>（共享级联层与极光材质）、
-          <code>@magic-scope/core</code>（22 大无头场景引擎）、
-          <code>@magic-scope/browser</code>（34 项全端/移动前沿 Web API）、
-          <code>@magic-scope/server</code>（配套全栈后端）与 <code>@magic-scope/mcp</code>（独立 AI
-          协议服务）统一驱动，上层原生对齐 <strong>React</strong>、<strong>Vue 3</strong> 与{' '}
-          <strong>Web Components</strong>。
-        </p>
+        <p className="sc-studio-hero__desc">{txt.studio.desc}</p>
 
         <div className="sc-studio-bar">
-          <fieldset className="sc-studio-themes" aria-label="快速切换配色家族">
+          <fieldset className="sc-studio-themes" aria-label="Theme families">
             {presetFamilies.map((f) => {
               const t = getTheme(f.name, prefs.scheme);
               return (
@@ -424,10 +418,10 @@ export function FrameworkStudio() {
             })}
           </fieldset>
 
-          <fieldset className="sc-studio-modes" aria-label="框架展示模式">
+          <fieldset className="sc-studio-modes" aria-label="Framework mode">
             {(
               [
-                ['compare', '三框架并排对比'],
+                ['compare', txt.studio.compare],
                 ['react', 'React 19'],
                 ['vue', 'Vue 3'],
                 ['wc', 'Web Components'],

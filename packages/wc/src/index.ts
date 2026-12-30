@@ -144,6 +144,15 @@ import {
 
 export const version = '0.1.0';
 
+export {
+  applyDocumentLocale,
+  detectBrowserLocale,
+  getLocale,
+  listLocalePacks,
+  listLocales,
+  registerLocale,
+  setActiveLocale,
+} from '@magic-scope/core';
 export { defineElement, hEl, hSvg, MsElement } from './base';
 export type { WcRadioOption } from './components/inputs';
 export type {

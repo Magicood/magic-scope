@@ -4,6 +4,7 @@ import {
   type ConfigMotion,
   type ConfigSize,
   type ConfigTone,
+  getLocale,
   type PartialMessages,
   resolveDataAttrs,
 } from '@magic-scope/core';
@@ -70,7 +71,17 @@ export const ConfigProvider = defineComponent({
         fx: props.fx,
         tone: props.tone,
       });
-      return h(props.as, { class: 'ms-config-provider', ...attrs }, slots.default?.());
+      const pack = props.locale ? getLocale(props.locale) : undefined;
+      return h(
+        props.as,
+        {
+          class: 'ms-config-provider',
+          lang: props.locale,
+          dir: pack?.dir,
+          ...attrs,
+        },
+        slots.default?.(),
+      );
     };
   },
 });

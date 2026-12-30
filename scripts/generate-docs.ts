@@ -343,7 +343,7 @@ function overviewPage(
   );
   out.push('');
   out.push(
-    '专题指南：[快速上手](/getting-started) · [复合场景与手势 (22)](/scenarios) · [浏览器与手机端能力 (34)](/browser-capabilities) · [主题与物理动效](/theming-motion) · [多端与移动端适配](/responsive) · [交互展示站](https://magicood.github.io/magic-scope/)。',
+    '专题指南：[快速上手](/getting-started) · [复合场景与手势 (22)](/scenarios) · [浏览器与手机端能力 (34)](/browser-capabilities) · [主题与物理动效](/theming-motion) · [国际化 9 语种与 RTL](/i18n) · [多端与移动端适配](/responsive) · [交互展示站](https://magicood.github.io/magic-scope/)。',
   );
   out.push('');
   out.push(
@@ -463,6 +463,7 @@ const sidebar = [
       { text: '复合场景与手势（22）', link: '/scenarios' },
       { text: '浏览器与手机端能力（34）', link: '/browser-capabilities' },
       { text: '主题与物理动效（28）', link: '/theming-motion' },
+      { text: '国际化 i18n（9 语种 + RTL）', link: '/i18n' },
       { text: '多端 / 设备适配', link: '/responsive' },
     ],
   },

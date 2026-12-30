@@ -7,6 +7,8 @@ import {
   mountWcDemo,
 } from '../core/multiFramework';
 import { getProps } from '../core/props';
+import { getShowcaseText } from '../core/showcaseI18n';
+import { useThemePrefs } from '../core/themeState';
 import { buildExampleSources } from '../core/transpileDemo';
 import type { ComponentDoc } from '../core/types';
 import type { Control, ControlValues } from '../types';
@@ -147,6 +149,8 @@ export function ComponentDocV2({
   categoryLabel: string;
 }) {
   const { meta, react } = doc;
+  const prefs = useThemePrefs();
+  const txt = getShowcaseText(prefs.locale);
   const { values, set, reset } = useControls(meta.controls);
   const [vp, setVp] = useState<string>('full');
   const multi = hasMultiFramework(meta.id);
@@ -245,9 +249,9 @@ export function ComponentDocV2({
           {meta.controls.length > 0 && (
             <aside className="sc-demo__controls">
               <div className="sc-controls__head">
-                <span>参数</span>
+                <span>{txt.doc.controls}</span>
                 <button type="button" className="sc-reset" onClick={reset}>
-                  重置
+                  {txt.doc.reset}
                 </button>
               </div>
               <div className="sc-controls__body">
@@ -282,8 +286,7 @@ export function ComponentDocV2({
         <section className="sc-section">
           <div className="sc-section__head">
             <h2 className="sc-h2">
-              示例 Examples（
-              {multi ? 'React · Vue 3 · Web Components 同步覆盖 ✓' : '代码即运行物 ✓'}）
+              {txt.doc.examples}（{multi ? 'React · Vue 3 · Web Components ✓' : 'Live ✓'}）
             </h2>
             {multi && (
               <fieldset className="sc-seg2" aria-label="示例源码框架">
@@ -336,7 +339,7 @@ export function ComponentDocV2({
 
       {propRows.length > 0 && (
         <section className="sc-section">
-          <h2 className="sc-h2">参数 Props（自动抽取自 TS）</h2>
+          <h2 className="sc-h2">{txt.doc.props}</h2>
           <div className="sc-table-wrap">
             <table className="sc-proptable">
               <thead>

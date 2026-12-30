@@ -1,10 +1,11 @@
-import type { CommandWorkbenchItem } from '@magic-scope/core';
-import { AlertDialogHost, Toaster } from '@magic-scope/react';
+import { type CommandWorkbenchItem, listLocalePacks } from '@magic-scope/core';
+import { AlertDialogHost, ConfigProvider, Toaster } from '@magic-scope/react';
 import { CommandWorkbench } from '@magic-scope/react/scenarios';
 import { presetFamilies, withViewTransition } from '@magic-scope/tokens';
 import { Component, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { CATALOG, categoryLabel, findCatalog } from './core/catalog';
 import { getV2 } from './core/registry2';
+import { getShowcaseText } from './core/showcaseI18n';
 import { setPrefs, useThemePrefs } from './core/themeState';
 import { AiStudioPage } from './pages/AiStudioPage';
 import { BrowserLab } from './pages/BrowserLab';
@@ -206,6 +207,19 @@ export function App() {
           ),
       },
       {
+        id: 'action-locale',
+        label: '切换界面语言 / Switch Language (9 Locales · RTL)…',
+        group: '外观与主题',
+        description:
+          '简体中文 · 繁體中文 · English · 日本語 · 한국어 · Español · Français · Deutsch · العربية (RTL)',
+        children: listLocalePacks().map((pack) => ({
+          id: `loc-${pack.locale}`,
+          label: `${pack.label} (${pack.locale}${pack.dir === 'rtl' ? ' · RTL' : ''})`,
+          group: '国际语言包 (i18n)',
+          onSelect: () => setPrefs({ locale: pack.locale }),
+        })),
+      },
+      {
         id: 'action-theme-family',
         label: '切换主题配色家族…',
         group: '外观与主题',
@@ -231,9 +245,10 @@ export function App() {
   const special = SPECIAL_ROUTES.has(activeId) ? activeId : undefined;
   const id = special ? special : findCatalog(activeId) ? activeId : (CATALOG[0]?.id ?? '');
   const doc = special ? undefined : getV2(id);
+  const txt = getShowcaseText(prefs.locale);
 
   return (
-    <div className="sc-app">
+    <ConfigProvider locale={prefs.locale} className="sc-app">
       <Topbar
         activeId={id}
         query={query}
@@ -246,16 +261,16 @@ export function App() {
         }}
         onOpenAi={() => openAiDrawer('compose')}
       />
-      <nav className="sc-mobile-tabs" aria-label="移动端快捷入口">
+      <nav className="sc-mobile-tabs" aria-label="Quick routes">
         {[
-          { route: STUDIO_ROUTE, label: '工作台' },
-          { route: AI_ROUTE, label: '✦ AI 编排' },
-          { route: GALLERY_ROUTE, label: '主题' },
-          { route: SCENARIOS_ROUTE, label: '场景' },
-          { route: BROWSER_ROUTE, label: '浏览器' },
-          { route: MOTION_ROUTE, label: '动效' },
-          { route: FULLSTACK_ROUTE, label: '全栈' },
-          { route: EVENTS_ROUTE, label: '事件' },
+          { route: STUDIO_ROUTE, label: txt.nav.studio },
+          { route: AI_ROUTE, label: txt.nav.ai },
+          { route: GALLERY_ROUTE, label: txt.nav.theme },
+          { route: SCENARIOS_ROUTE, label: txt.nav.scenarios },
+          { route: BROWSER_ROUTE, label: txt.nav.browser },
+          { route: MOTION_ROUTE, label: txt.nav.motion },
+          { route: FULLSTACK_ROUTE, label: txt.nav.fullstack },
+          { route: EVENTS_ROUTE, label: txt.nav.events },
         ].map((item) => (
           <a
             key={item.route}
@@ -271,7 +286,7 @@ export function App() {
         <button
           type="button"
           className="sc-drawer-backdrop"
-          aria-label="关闭组件导航"
+          aria-label={txt.topbar.closeMenu}
           data-open={menuOpen ? '' : undefined}
           tabIndex={menuOpen ? 0 : -1}
           onClick={() => setMenuOpen(false)}
@@ -324,7 +339,7 @@ export function App() {
               <ComponentDocV2 doc={doc} categoryLabel={categoryLabel(doc.meta.category)} />
             </PageBoundary>
           ) : (
-            <p className="sc-empty">没有可展示的组件。</p>
+            <p className="sc-empty">{txt.sidebar.noMatch}</p>
           )}
         </main>
       </div>
@@ -338,6 +353,6 @@ export function App() {
       <Toaster position="bottom-end" />
       <CoreToasterMount />
       <AlertDialogHost />
-    </div>
+    </ConfigProvider>
   );
 }

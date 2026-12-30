@@ -4,6 +4,7 @@ import {
   type ConfigFx,
   type ConfigMotion,
   type ConfigTone,
+  getLocale,
   globalI18n,
   observeReveal,
   type RevealTrigger,
@@ -23,13 +24,25 @@ export class MsConfigProviderElement extends MsElement {
     const tone = (this.getAttribute('tone') ?? undefined) as ConfigTone | undefined;
     const locale = this.getAttribute('locale') ?? undefined;
 
+    const pack = locale ? getLocale(locale) : undefined;
+    const attrs = resolveDataAttrs({ density, motion, fx, tone });
+    this.runCleanups();
     if (locale) {
       const pop = globalI18n.pushScope({ locale });
       this.onCleanup(pop);
     }
-
-    const attrs = resolveDataAttrs({ density, motion, fx, tone });
-    this.setContent(hEl('div', { className: 'ms-config-provider', ...attrs }, this.slotContent()));
+    this.replaceChildren(
+      hEl(
+        'div',
+        {
+          className: 'ms-config-provider',
+          lang: locale,
+          dir: pack?.dir,
+          ...attrs,
+        },
+        this.slotContent(),
+      ),
+    );
   }
 }
 

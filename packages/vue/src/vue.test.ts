@@ -340,6 +340,14 @@ describe('@magic-scope/vue Navigation, Overlays, ConfigProvider, i18n, Reveal & 
     });
     expect(custom.text()).toContain('自定义空态');
 
+    const rtl = mount(ConfigProvider, {
+      props: { locale: 'ar-SA' },
+      slots: { default: () => h(Empty) },
+    });
+    expect(rtl.attributes('lang')).toBe('ar-SA');
+    expect(rtl.attributes('dir')).toBe('rtl');
+    expect(rtl.text()).toContain('لا توجد بيانات');
+
     const plugged = mount(
       { template: '<MsButton>插件注册</MsButton>' },
       { global: { plugins: [[MagicScope, { prefix: 'Ms' }]] } },

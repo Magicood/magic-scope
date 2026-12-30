@@ -125,6 +125,7 @@ export const enUSMessages: Messages = {
 
 export const enUSLocale: LocalePack = {
   locale: 'en-US',
+  label: 'English',
   dir: 'ltr',
   messages: enUSMessages,
 };

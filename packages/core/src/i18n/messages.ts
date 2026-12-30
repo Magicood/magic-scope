@@ -142,6 +142,7 @@ export type PartialMessages = { readonly [K in MessageKey]?: Message | undefined
 /** 语言包元数据(含书写方向 dir,支持 RTL)。 */
 export interface LocalePack {
   readonly locale: string;
+  readonly label?: string | undefined;
   readonly dir: TextDirection;
   readonly messages: Messages;
 }
@@ -271,6 +272,7 @@ export const defaultMessages: Messages = {
 
 export const zhCNLocale: LocalePack = {
   locale: 'zh-CN',
+  label: '简体中文',
   dir: 'ltr',
   messages: defaultMessages,
 };

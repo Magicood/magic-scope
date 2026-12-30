@@ -14,3 +14,11 @@
 @import "./effects.css" layer(ms.motion);
 @import "./reveal.css" layer(ms.motion);
 @import "./typography.css";
+
+/* RTL 双向文本隔离：避免阿拉伯语环境下包名（@magic-scope/react）、代码与快捷键（⌘K）前缀符号反转。 */
+@layer ms.reset {
+  [dir="rtl"] :where(code, kbd, .ms-code, .ms-kbd) {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+}
