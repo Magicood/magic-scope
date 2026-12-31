@@ -1,3 +1,4 @@
+import type { GridColumnDef } from '@magic-scope/core';
 import {
   BarChart,
   CandlestickChart,
@@ -17,23 +18,37 @@ import {
 import * as MsVue from '@magic-scope/vue';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createApp, h } from 'vue';
+import { getVizCodeSources, VIZ_PROPS_SPEC, type VizId } from '../core/labSnippets';
 import { useShowcaseTranslator } from '../core/localeCatalog';
 import { useThemePrefs } from '../core/themeState';
 import { CodeBlock } from '../ui/CodeBlock';
 
-type VizId =
-  | 'line'
-  | 'bar'
-  | 'pie'
-  | 'radar'
-  | 'scatter'
-  | 'funnel'
-  | 'gauge'
-  | 'heatmap'
-  | 'candlestick'
-  | 'sparkline'
-  | 'enterprise-table'
-  | 'data-grid';
+interface GridDemoRow extends Record<string, unknown> {
+  id: string;
+  name: string;
+  region: string;
+  qps: number;
+  latency: string;
+  status: string;
+}
+
+const GRID_COLUMNS: ReadonlyArray<GridColumnDef<GridDemoRow>> = [
+  { key: 'id', title: '节点 ID', width: 120, pinned: 'left' },
+  { key: 'name', title: '服务实例', width: 200 },
+  { key: 'region', title: '可用区', width: 140 },
+  { key: 'qps', title: '实时 QPS', width: 120, sortable: true },
+  { key: 'latency', title: 'P99 延迟', width: 110 },
+  { key: 'status', title: '状态', width: 100 },
+];
+
+const GRID_ROWS: ReadonlyArray<GridDemoRow> = Array.from({ length: 1200 }, (_, i) => ({
+  id: `ROW-${1000 + i}`,
+  name: `边缘支付节点 #${i + 1}`,
+  region: i % 3 === 0 ? '华东-上海' : i % 3 === 1 ? '华南-深圳' : '亚太-新加坡',
+  qps: 1200 + ((i * 137) % 8500),
+  latency: `${8 + (i % 24)}ms`,
+  status: i % 9 === 0 ? '降级' : '健康',
+}));
 
 const VIZ_ITEMS: ReadonlyArray<{
   id: VizId;
@@ -153,7 +168,11 @@ function VueVizStage({ id }: { id: VizId }) {
       'data-grid': MsVue.DataGrid,
     };
     const comp = map[id] as Parameters<typeof h>[0];
-    const app = createApp({ render: () => h(comp) });
+    const props =
+      id === 'data-grid'
+        ? { columns: GRID_COLUMNS, rows: GRID_ROWS, rowKeyField: 'id', height: 320 }
+        : undefined;
+    const app = createApp({ render: () => h(comp, props) });
     app.mount(el);
     return () => {
       app.unmount();
@@ -163,17 +182,25 @@ function VueVizStage({ id }: { id: VizId }) {
   return <div ref={hostRef} style={{ inlineSize: '100%' }} />;
 }
 
-function WcVizStage({ tag }: { tag: string }) {
+function WcVizStage({ tag, id }: { tag: string; id: VizId }) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     const el = hostRef.current;
     if (!el) return;
-    const node = document.createElement(tag);
+    const node = document.createElement(tag) as HTMLElement & {
+      gridColumns?: ReadonlyArray<GridColumnDef<GridDemoRow>>;
+      gridRows?: ReadonlyArray<GridDemoRow>;
+    };
     el.replaceChildren(node);
+    if (id === 'data-grid') {
+      node.setAttribute('height', '320');
+      node.gridColumns = GRID_COLUMNS;
+      node.gridRows = GRID_ROWS;
+    }
     return () => {
       el.innerHTML = '';
     };
-  }, [tag]);
+  }, [tag, id]);
   return <div ref={hostRef} style={{ inlineSize: '100%' }} />;
 }
 
@@ -194,39 +221,19 @@ export function DataVizLab() {
   const curMeta = useMemo(() => VIZ_ITEMS.find((i) => i.id === active) ?? VIZ_ITEMS[0], [active]);
 
   const codeSources = useMemo(
-    () => ({
-      react: `import { ${curMeta.vueName} } from '@magic-scope/react/scenarios';
-
-// 100% 纯自研极光可视化引擎（零 ECharts / D3 / Chart.js，自动跟随 28 套 OKLCH 主题）
-export function Demo() {
-  return <${curMeta.vueName} ${
-    active === 'line'
-      ? `title="月度营收趋势" labels={['1月','2月','3月','4月','5月']} series={[{ name: 'GMV', data: [42,58,66,81,95] }]} smooth={${smooth}} area={${area}}`
-      : active === 'bar'
-        ? `title="渠道成交对比" labels={['1月','2月','3月','4月']} series={[{ name: '线上', data: [42,58,66,81] }, { name: '门店', data: [24,31,39,46] }]} stacked={${stacked}} horizontal={${horizontal}}`
-        : active === 'pie'
-          ? `title="支付渠道占比" donut={${donut}} rose={${rose}} data={[{ label: '支付宝', value: 42 }, { label: '微信支付', value: 38 }, { label: '银联', value: 20 }]}`
-          : active === 'gauge'
-            ? `title="核心网关 SLA 健康度" value={${gaugeVal}} unit="%"`
-            : `title="${curMeta.label}"`
-  } />;
-}`,
-      vue: `<script setup lang="ts">
-import { ${curMeta.vueName} } from '@magic-scope/vue';
-</script>
-
-<template>
-  <${curMeta.vueName} />
-</template>`,
-      wc: `<script type="module">
-  import { registerAll } from '@magic-scope/wc';
-  registerAll();
-</script>
-
-<${curMeta.wcTag}></${curMeta.wcTag}>`,
-    }),
-    [active, curMeta, smooth, area, stacked, horizontal, donut, rose, gaugeVal],
+    () =>
+      getVizCodeSources(active, {
+        smooth,
+        area,
+        stacked,
+        horizontal,
+        donut,
+        rose,
+        gaugeVal,
+      }),
+    [active, smooth, area, stacked, horizontal, donut, rose, gaugeVal],
   );
+  const propRows = VIZ_PROPS_SPEC[active];
 
   return (
     <article className="sc-view sc-lab">
@@ -489,36 +496,55 @@ import { ${curMeta.vueName} } from '@magic-scope/vue';
 
           {active === 'enterprise-table' ? <EnterpriseTable /> : null}
           {active === 'data-grid' ? (
-            <DataGrid
-              rows={Array.from({ length: 1200 }, (_, i) => ({
-                id: `ROW-${1000 + i}`,
-                name: `边缘支付节点 #${i + 1}`,
-                region: i % 3 === 0 ? '华东-上海' : i % 3 === 1 ? '华南-深圳' : '亚太-新加坡',
-                qps: 1200 + ((i * 137) % 8500),
-                latency: `${8 + (i % 24)}ms`,
-                status: i % 9 === 0 ? '降级' : '健康',
-              }))}
-              columns={[
-                { key: 'id', title: '节点 ID', width: 120 },
-                { key: 'name', title: '服务实例', width: 200 },
-                { key: 'region', title: '可用区', width: 140 },
-                { key: 'qps', title: '实时 QPS', width: 120, sortable: true },
-                { key: 'latency', title: 'P99 延迟', width: 110 },
-                { key: 'status', title: '状态', width: 100 },
-              ]}
-              height={320}
-            />
+            <DataGrid rows={GRID_ROWS} columns={GRID_COLUMNS} rowKey={(r) => r.id} height={320} />
           ) : null}
         </section>
       ) : fw === 'vue' ? (
         <VueVizStage id={active} />
       ) : (
-        <WcVizStage tag={curMeta.wcTag} />
+        <WcVizStage tag={curMeta.wcTag} id={active} />
       )}
 
       <div className="sc-icon-inspector__code">
-        <CodeBlock sources={codeSources} defaultOpen />
+        <CodeBlock sources={codeSources} preferredFramework={fw} defaultOpen />
       </div>
+
+      <section className="ms-biz-card sc-api-spec" aria-label={tr('配置项说明')}>
+        <div className="ms-biz-head">
+          <h3 className="ms-biz-title">
+            {curMeta.vueName} · {tr('核心配置项（Props / Attributes）')}
+          </h3>
+          <span className="ms-biz-muted">React / Vue 3 / Web Components 通用参数速查</span>
+        </div>
+        <div className="sc-api-table-wrap">
+          <table className="sc-api-table">
+            <thead>
+              <tr>
+                <th>属性名</th>
+                <th>类型</th>
+                <th>默认值</th>
+                <th>配置说明</th>
+              </tr>
+            </thead>
+            <tbody>
+              {propRows.map((row) => (
+                <tr key={row.prop}>
+                  <td>
+                    <code>{row.prop}</code>
+                  </td>
+                  <td>
+                    <code>{row.type}</code>
+                  </td>
+                  <td>
+                    <code>{row.defaultVal}</code>
+                  </td>
+                  <td>{row.desc}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </article>
   );
 }

@@ -11,7 +11,8 @@ import { Checkbox } from '../components/Checkbox';
 export interface DataGridProps<T extends Record<string, unknown>> {
   columns: ReadonlyArray<GridColumnDef<T>>;
   rows: ReadonlyArray<T>;
-  rowKey: (row: T) => string;
+  /** 行唯一键提取函数；未传时自动按 row.id / row.key / 行索引兜底，防止缺参报错。 */
+  rowKey?: (row: T, index: number) => string;
   rowHeight?: number;
   height?: number;
   selectable?: boolean;
@@ -37,6 +38,8 @@ export function DataGrid<T extends Record<string, unknown>>({
   csvFilename = 'magic-scope-grid.csv',
   className,
 }: DataGridProps<T>) {
+  const resolveRowKey = (row: T, index: number): string =>
+    typeof rowKey === 'function' ? rowKey(row, index) : String(row.id ?? row.key ?? index);
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<GridSortSpec | null>(null);
   const [scrollTop, setScrollTop] = useState(0);
@@ -86,15 +89,20 @@ export function DataGrid<T extends Record<string, unknown>>({
   };
 
   const allVisibleSelected =
-    visibleRows.length > 0 && visibleRows.every((r) => selected.has(rowKey(r)));
+    visibleRows.length > 0 &&
+    visibleRows.every((r, idx) => selected.has(resolveRowKey(r, win.startIndex + idx)));
 
   const toggleAllVisible = () => {
     setSelected((prev) => {
       const next = new Set(prev);
       if (allVisibleSelected) {
-        for (const r of visibleRows) next.delete(rowKey(r));
+        visibleRows.forEach((r, idx) => {
+          next.delete(resolveRowKey(r, win.startIndex + idx));
+        });
       } else {
-        for (const r of visibleRows) next.add(rowKey(r));
+        visibleRows.forEach((r, idx) => {
+          next.add(resolveRowKey(r, win.startIndex + idx));
+        });
       }
       return next;
     });
@@ -224,8 +232,8 @@ export function DataGrid<T extends Record<string, unknown>>({
             paddingBlockStart: `${win.offsetTop}px`,
           }}
         >
-          {visibleRows.map((row) => {
-            const id = rowKey(row);
+          {visibleRows.map((row, idx) => {
+            const id = resolveRowKey(row, win.startIndex + idx);
             const isSel = selected.has(id);
             return (
               <div
@@ -321,7 +329,7 @@ export function DataGrid<T extends Record<string, unknown>>({
                 if (onBatchAction) {
                   onBatchAction(ids);
                 } else {
-                  const picked = processed.filter((r) => selected.has(rowKey(r)));
+                  const picked = processed.filter((r, idx) => selected.has(resolveRowKey(r, idx)));
                   triggerCsvExport(picked);
                 }
               }}

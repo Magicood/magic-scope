@@ -19,11 +19,38 @@ import {
 } from '@magic-scope/core';
 import { computed, defineComponent, h, onBeforeUnmount, type PropType, ref } from 'vue';
 
+const DEFAULT_VUE_GRID_COLUMNS: ReadonlyArray<GridColumnDef> = [
+  { key: 'id', title: '节点 ID', width: 110, pinned: 'left' },
+  { key: 'name', title: '服务实例', width: 190 },
+  { key: 'region', title: '可用区', width: 130 },
+  { key: 'qps', title: '实时 QPS', width: 110, sortable: true },
+  { key: 'latency', title: 'P99 延迟', width: 100 },
+  { key: 'status', title: '状态', width: 90 },
+];
+
+const DEFAULT_VUE_GRID_ROWS: ReadonlyArray<Record<string, unknown>> = Array.from(
+  { length: 240 },
+  (_, i) => ({
+    id: `NODE-${1001 + i}`,
+    name: `边缘支付网关 #${i + 1}`,
+    region: i % 3 === 0 ? '华东-上海' : i % 3 === 1 ? '华南-深圳' : '亚太-新加坡',
+    qps: 1400 + ((i * 173) % 8200),
+    latency: `${9 + (i % 22)}ms`,
+    status: i % 11 === 0 ? '降级' : '健康',
+  }),
+);
+
 export const DataGrid = defineComponent({
   name: 'MsDataGrid',
   props: {
-    columns: { type: Array as PropType<ReadonlyArray<GridColumnDef>>, required: true },
-    rows: { type: Array as PropType<ReadonlyArray<Record<string, unknown>>>, required: true },
+    columns: {
+      type: Array as PropType<ReadonlyArray<GridColumnDef>>,
+      default: () => DEFAULT_VUE_GRID_COLUMNS,
+    },
+    rows: {
+      type: Array as PropType<ReadonlyArray<Record<string, unknown>>>,
+      default: () => DEFAULT_VUE_GRID_ROWS,
+    },
     rowKeyField: { type: String, default: 'id' },
     rowHeight: { type: Number, default: 38 },
     height: { type: Number, default: 380 },

@@ -8,6 +8,8 @@ import {
   computeGaugeArc,
   computePieArcs,
   computeRadarVertices,
+  computeTickStep,
+  estimateChartTextWidth,
   type FunnelStage,
   formatChartNumber,
   niceAxisScale,
@@ -15,6 +17,7 @@ import {
   pickChartColor,
   type RadarAxis,
   serializeChartSvg,
+  truncateChartLabel,
 } from '@magic-scope/core';
 import { useId, useMemo, useRef, useState } from 'react';
 
@@ -84,9 +87,14 @@ export function LineChart({
 
   const W = 640;
   const H = height;
-  const pad = { l: 48, r: 20, t: 18, b: 32 };
+  const maxYTickW = Math.max(
+    36,
+    ...scale.ticks.map((t) => estimateChartTextWidth(formatChartNumber(t), 11)),
+  );
+  const pad = { l: maxYTickW + 14, r: 22, t: 18, b: 34 };
   const plotW = W - pad.l - pad.r;
   const plotH = H - pad.t - pad.b;
+  const xStep = computeTickStep(labels, plotW, 11, 14);
   const mapX = (i: number) =>
     labels.length <= 1 ? pad.l + plotW / 2 : pad.l + (i / (labels.length - 1)) * plotW;
   const mapY = (v: number) =>
@@ -159,11 +167,17 @@ export function LineChart({
             );
           })}
 
-          {labels.map((lbl, i) => (
-            <text key={lbl} className="ms-chart__tick" x={mapX(i)} y={H - 8} textAnchor="middle">
-              {lbl}
-            </text>
-          ))}
+          {labels.map((lbl, i) => {
+            if (i % xStep !== 0 && i !== labels.length - 1) return null;
+            if (xStep > 1 && i !== labels.length - 1 && labels.length - 1 - i < xStep * 0.6) {
+              return null;
+            }
+            return (
+              <text key={lbl} className="ms-chart__tick" x={mapX(i)} y={H - 8} textAnchor="middle">
+                {lbl}
+              </text>
+            );
+          })}
 
           {series.map((s, si) => {
             if (hidden[s.name]) return null;
@@ -303,9 +317,15 @@ export function BarChart({
   const scale = useMemo(() => niceAxisScale(0, maxVal, 5), [maxVal]);
   const W = 640;
   const H = height;
-  const pad = horizontal ? { l: 74, r: 24, t: 14, b: 28 } : { l: 48, r: 20, t: 18, b: 32 };
+  const maxLeftW = horizontal
+    ? Math.max(54, Math.min(132, ...labels.map((l) => estimateChartTextWidth(l, 11))))
+    : Math.max(36, ...scale.ticks.map((t) => estimateChartTextWidth(formatChartNumber(t), 11)));
+  const pad = horizontal
+    ? { l: maxLeftW + 14, r: 24, t: 14, b: 30 }
+    : { l: maxLeftW + 14, r: 20, t: 18, b: 34 };
   const plotW = W - pad.l - pad.r;
   const plotH = H - pad.t - pad.b;
+  const xStep = horizontal ? 1 : computeTickStep(labels, plotW, 11, 12);
 
   return (
     <section className={['ms-chart', className].filter(Boolean).join(' ')}>
@@ -386,18 +406,18 @@ export function BarChart({
                     y={pad.t + catSpan * (i + 0.5) + 4}
                     textAnchor="end"
                   >
-                    {lbl}
+                    {truncateChartLabel(lbl, maxLeftW, 11)}
                   </text>
-                ) : (
+                ) : i % xStep === 0 || i === labels.length - 1 ? (
                   <text
                     className="ms-chart__tick"
                     x={pad.l + catSpan * (i + 0.5)}
                     y={H - 8}
                     textAnchor="middle"
                   >
-                    {lbl}
+                    {truncateChartLabel(lbl, Math.max(44, catSpan * xStep - 6), 11)}
                   </text>
-                )}
+                ) : null}
                 {visible.map((s, vi) => {
                   const val = Math.max(0, s.data[i] ?? 0);
                   const ratio = val / Math.max(1e-6, scale.max - scale.min);
@@ -505,11 +525,16 @@ export function PieChart({
 
   const visible = useMemo(() => data.filter((d) => !hidden[d.label]), [data, hidden]);
   const total = useMemo(() => visible.reduce((s, d) => s + Math.max(0, d.value), 0), [visible]);
+  const rowStep = 32;
+  const svgH = Math.max(248, 48 + visible.length * rowStep);
+  const cx = 128;
+  const cy = Math.round(svgH / 2);
   const slices = useMemo(
-    () => computePieArcs(visible, 130, 120, 96, donut ? 54 : 0, rose),
-    [visible, donut, rose],
+    () => computePieArcs(visible, cx, cy, 92, donut ? 52 : 0, rose),
+    [visible, cy, donut, rose],
   );
   const active = hoverIdx !== null ? slices[hoverIdx] : undefined;
+  const legendStartY = Math.max(30, (svgH - Math.max(0, slices.length - 1) * rowStep) / 2);
 
   return (
     <section className={['ms-chart', className].filter(Boolean).join(' ')}>
@@ -546,8 +571,8 @@ export function PieChart({
         <svg
           ref={svgRef}
           className="ms-chart__svg"
-          viewBox="0 0 380 240"
-          style={{ maxBlockSize: height }}
+          viewBox={`0 0 580 ${svgH}`}
+          style={{ maxBlockSize: Math.max(height, svgH) }}
           role="img"
           aria-label={title ?? 'Pie chart'}
         >
@@ -572,17 +597,17 @@ export function PieChart({
           {donut ? (
             <g>
               <text
-                x={130}
-                y={114}
+                x={cx}
+                y={cy - 6}
                 textAnchor="middle"
                 fill="var(--ms-color-fg-muted)"
                 fontSize="11"
               >
-                {active ? active.label : centerLabel}
+                {truncateChartLabel(active ? active.label : centerLabel, 82, 11)}
               </text>
               <text
-                x={130}
-                y={136}
+                x={cx}
+                y={cy + 16}
                 textAnchor="middle"
                 fill="var(--ms-color-fg)"
                 fontSize="18"
@@ -593,27 +618,30 @@ export function PieChart({
             </g>
           ) : null}
 
-          {slices.map((s, idx) => (
-            <g
-              key={`lbl-${s.label}`}
-              onMouseEnter={() => setHoverIdx(s.index)}
-              style={{ cursor: 'pointer' }}
-            >
-              <circle cx={252} cy={36 + idx * 30} r={5} fill={s.color} />
-              <text x={264} y={40 + idx * 30} fill="var(--ms-color-fg)" fontSize="12">
-                {s.label}
-              </text>
-              <text
-                x={372}
-                y={40 + idx * 30}
-                textAnchor="end"
-                fill="var(--ms-color-fg-muted)"
-                fontSize="11.5"
+          {slices.map((s, idx) => {
+            const ry = legendStartY + idx * rowStep;
+            return (
+              <g
+                key={`lbl-${s.label}`}
+                onMouseEnter={() => setHoverIdx(s.index)}
+                style={{ cursor: 'pointer' }}
               >
-                {formatChartNumber(s.value)} ({s.percent}%)
-              </text>
-            </g>
-          ))}
+                <circle cx={256} cy={ry} r={5} fill={s.color} />
+                <text x={270} y={ry + 4} fill="var(--ms-color-fg)" fontSize="12.5">
+                  {truncateChartLabel(s.label, 148, 12.5)}
+                </text>
+                <text
+                  x={566}
+                  y={ry + 4}
+                  textAnchor="end"
+                  fill="var(--ms-color-fg-muted)"
+                  fontSize="12"
+                >
+                  {formatChartNumber(s.value)} ({s.percent}%)
+                </text>
+              </g>
+            );
+          })}
         </svg>
       </div>
     </section>
@@ -637,8 +665,8 @@ export function RadarChart({
 }: RadarChartProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const [hidden, setHidden] = useState<Record<string, boolean>>({});
-  const cx = 180;
-  const cy = 135;
+  const cx = 240;
+  const cy = 152;
   const R = 92;
 
   return (
@@ -676,8 +704,8 @@ export function RadarChart({
       <svg
         ref={svgRef}
         className="ms-chart__svg"
-        viewBox="0 0 360 270"
-        style={{ maxBlockSize: height }}
+        viewBox="0 0 480 304"
+        style={{ maxBlockSize: Math.max(height, 290) }}
         role="img"
         aria-label={title ?? 'Radar chart'}
       >
@@ -714,10 +742,15 @@ export function RadarChart({
             R + 18,
           )[i];
           if (!edge || !lblPt) return null;
+          const angle = -Math.PI / 2 + (i * 2 * Math.PI) / Math.max(1, axes.length);
+          const cos = Math.cos(angle);
+          const sin = Math.sin(angle);
+          const anchor = cos > 0.2 ? 'start' : cos < -0.2 ? 'end' : 'middle';
+          const dy = sin > 0.6 ? 12 : sin < -0.6 ? -4 : 4;
           return (
             <g key={a.label}>
               <line x1={cx} y1={cy} x2={edge.x} y2={edge.y} stroke="var(--ms-color-border)" />
-              <text className="ms-chart__tick" x={lblPt.x} y={lblPt.y + 4} textAnchor="middle">
+              <text className="ms-chart__tick" x={lblPt.x} y={lblPt.y + dy} textAnchor={anchor}>
                 {a.label}
               </text>
             </g>
@@ -794,9 +827,19 @@ export function ScatterChart({
 
   const W = 600;
   const H = height;
-  const pad = { l: 48, r: 22, t: 18, b: 36 };
+  const maxYTickW = Math.max(
+    36,
+    ...ys.ticks.map((t) => estimateChartTextWidth(formatChartNumber(t), 11)),
+  );
+  const pad = { l: maxYTickW + 14, r: 22, t: 22, b: 36 };
   const plotW = W - pad.l - pad.r;
   const plotH = H - pad.t - pad.b;
+  const xStep = computeTickStep(
+    xs.ticks.map((t) => formatChartNumber(t)),
+    plotW,
+    11,
+    16,
+  );
   const mapX = (x: number) => pad.l + ((x - xs.min) / Math.max(1e-6, xs.max - xs.min)) * plotW;
   const mapY = (y: number) => pad.t + plotH * (1 - (y - ys.min) / Math.max(1e-6, ys.max - ys.min));
   const hovered = hoverIdx !== null ? data[hoverIdx] : undefined;
@@ -848,7 +891,7 @@ export function ScatterChart({
               </text>
             </g>
           ))}
-          {xs.ticks.map((t) => (
+          {xs.ticks.map((t, ti) => (
             <g key={`x-${t}`}>
               <line
                 className="ms-chart__grid"
@@ -857,9 +900,11 @@ export function ScatterChart({
                 x2={mapX(t)}
                 y2={H - pad.b}
               />
-              <text className="ms-chart__tick" x={mapX(t)} y={H - 12} textAnchor="middle">
-                {formatChartNumber(t)}
-              </text>
+              {ti % xStep === 0 || ti === xs.ticks.length - 1 ? (
+                <text className="ms-chart__tick" x={mapX(t)} y={H - 12} textAnchor="middle">
+                  {formatChartNumber(t)}
+                </text>
+              ) : null}
             </g>
           ))}
           {data.map((pt, i) => {
@@ -917,9 +962,11 @@ export function FunnelChart({
 }: FunnelChartProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+  const svgH = Math.max(height, stages.length * 46 + 24);
+  const funnelW = 320;
   const computed = useMemo(
-    () => computeFunnelTrapezoids(stages, 320, height - 20, 6),
-    [stages, height],
+    () => computeFunnelTrapezoids(stages, funnelW, svgH - 24, 6),
+    [stages, svgH],
   );
 
   return (
@@ -943,11 +990,11 @@ export function FunnelChart({
       <svg
         ref={svgRef}
         className="ms-chart__svg"
-        viewBox={`0 0 520 ${height}`}
+        viewBox={`0 0 600 ${svgH}`}
         role="img"
         aria-label={title ?? 'Funnel chart'}
       >
-        <g transform="translate(16, 10)" onMouseLeave={() => setHoverIdx(null)}>
+        <g transform="translate(16, 12)" onMouseLeave={() => setHoverIdx(null)}>
           {computed.map((s) => (
             <g
               key={s.label}
@@ -957,19 +1004,24 @@ export function FunnelChart({
               <polygon
                 points={s.points}
                 fill={s.color}
-                opacity={hoverIdx === null || hoverIdx === s.index ? 0.9 : 0.45}
+                opacity={hoverIdx === null || hoverIdx === s.index ? 0.92 : 0.45}
               />
               <text
-                x={160}
+                x={funnelW / 2}
                 y={s.centerY + 4}
                 textAnchor="middle"
                 fill="#fff"
-                fontSize="12"
+                fontSize="11.5"
                 fontWeight="600"
               >
-                {s.label} · {formatChartNumber(s.value)}
+                {truncateChartLabel(`${s.label} · ${formatChartNumber(s.value)}`, 112, 11.5)}
               </text>
-              <text x={338} y={s.centerY + 4} fill="var(--ms-color-fg-muted)" fontSize="11.5">
+              <text
+                x={funnelW + 20}
+                y={s.centerY + 4}
+                fill="var(--ms-color-fg-muted)"
+                fontSize="12"
+              >
                 环比 {s.conversionFromPrev}% · 总转化 {s.conversionFromTop}%
               </text>
             </g>
@@ -1002,7 +1054,7 @@ export function GaugeChart({
   className,
 }: GaugeChartProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
-  const g = useMemo(() => computeGaugeArc(value, min, max, 150, 128, 86), [value, min, max]);
+  const g = useMemo(() => computeGaugeArc(value, min, max, 160, 126, 84), [value, min, max]);
   const color =
     g.ratio >= 0.8
       ? 'var(--ms-color-success, #10b981)'
@@ -1032,8 +1084,8 @@ export function GaugeChart({
       <svg
         ref={svgRef}
         className="ms-chart__svg"
-        viewBox="0 0 300 205"
-        style={{ maxBlockSize: height }}
+        viewBox="0 0 320 220"
+        style={{ maxBlockSize: Math.max(height, 220) }}
         role="img"
         aria-label={title ?? label}
       >
@@ -1048,17 +1100,23 @@ export function GaugeChart({
           <path d={g.valuePath} fill="none" stroke={color} strokeWidth={16} strokeLinecap="round" />
         ) : null}
         <line
-          x1={150}
-          y1={128}
+          x1={160}
+          y1={126}
           x2={g.pointerX}
           y2={g.pointerY}
           stroke={color}
           strokeWidth={3}
           strokeLinecap="round"
         />
-        <circle cx={150} cy={128} r={6} fill={color} />
+        <circle cx={160} cy={126} r={6} fill={color} />
+        <text className="ms-chart__tick" x={78} y={182} textAnchor="middle">
+          {formatChartNumber(min)}
+        </text>
+        <text className="ms-chart__tick" x={242} y={182} textAnchor="middle">
+          {formatChartNumber(max)}
+        </text>
         <text
-          x={150}
+          x={160}
           y={168}
           textAnchor="middle"
           fill="var(--ms-color-fg)"
@@ -1068,7 +1126,7 @@ export function GaugeChart({
           {formatChartNumber(value)}
           {unit}
         </text>
-        <text x={150} y={188} textAnchor="middle" fill="var(--ms-color-fg-muted)" fontSize="11.5">
+        <text x={160} y={204} textAnchor="middle" fill="var(--ms-color-fg-muted)" fontSize="11.5">
           {label}
         </text>
       </svg>
@@ -1096,9 +1154,10 @@ export function HeatmapChart({
   const svgRef = useRef<SVGSVGElement | null>(null);
   const [hover, setHover] = useState<{ r: number; c: number; val: number } | null>(null);
   const maxVal = useMemo(() => Math.max(1, ...matrix.flat()), [matrix]);
-  const W = 560;
+  const W = 580;
   const H = height;
-  const pad = { l: 58, r: 16, t: 16, b: 28 };
+  const maxYLabelW = Math.max(48, ...yLabels.map((l) => estimateChartTextWidth(l, 11)));
+  const pad = { l: maxYLabelW + 14, r: 16, t: 16, b: 30 };
   const cellW = (W - pad.l - pad.r) / Math.max(1, xLabels.length);
   const cellH = (H - pad.t - pad.b) / Math.max(1, yLabels.length);
 
@@ -1217,6 +1276,12 @@ export function CandlestickChart({
     () => computeCandlestickLayout(data, pad.l, pad.t, plotW, priceH, volH),
     [data, pad.l, pad.t, plotW, priceH, volH],
   );
+  const xStep = computeTickStep(
+    data.map((d) => d.label),
+    plotW,
+    11,
+    12,
+  );
   const active = hoverIdx !== null ? layout.items[hoverIdx] : undefined;
 
   return (
@@ -1314,9 +1379,11 @@ export function CandlestickChart({
                     fillOpacity={0.35}
                   />
                 ) : null}
-                <text className="ms-chart__tick" x={item.x} y={H - 8} textAnchor="middle">
-                  {item.datum.label}
-                </text>
+                {item.index % xStep === 0 || item.index === layout.items.length - 1 ? (
+                  <text className="ms-chart__tick" x={item.x} y={H - 8} textAnchor="middle">
+                    {item.datum.label}
+                  </text>
+                ) : null}
               </g>
             );
           })}

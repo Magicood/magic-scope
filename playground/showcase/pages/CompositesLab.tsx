@@ -13,21 +13,10 @@ import {
 import * as MsVue from '@magic-scope/vue';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createApp, h } from 'vue';
+import { COMPOSITE_PROPS_SPEC, type CompId, getCompositeCodeSources } from '../core/labSnippets';
 import { useShowcaseTranslator } from '../core/localeCatalog';
 import { useThemePrefs } from '../core/themeState';
 import { CodeBlock } from '../ui/CodeBlock';
-
-type CompId =
-  | 'product-zoom'
-  | 'shopping-cart'
-  | 'checkout-cashier'
-  | 'pricing-table'
-  | 'auth-card'
-  | 'comment-reviews'
-  | 'address-picker'
-  | 'media-lightbox'
-  | 'before-after'
-  | 'kpi-grid';
 
 const COMP_ITEMS: ReadonlyArray<{
   id: CompId;
@@ -157,31 +146,8 @@ export function CompositesLab() {
   const [active, setActive] = useState<CompId>('product-zoom');
 
   const meta = useMemo(() => COMP_ITEMS.find((i) => i.id === active) ?? COMP_ITEMS[0], [active]);
-
-  const codeSources = useMemo(
-    () => ({
-      react: `import { ${meta.compName} } from '@magic-scope/react/scenarios';
-
-// 100% 纯自研高频业务复合组件（零第三方依赖，内置状态联动与主题令牌）
-export function Demo() {
-  return <${meta.compName} />;
-}`,
-      vue: `<script setup lang="ts">
-import { ${meta.compName} } from '@magic-scope/vue';
-</script>
-
-<template>
-  <${meta.compName} />
-</template>`,
-      wc: `<script type="module">
-  import { registerAll } from '@magic-scope/wc';
-  registerAll();
-</script>
-
-<${meta.wcTag}></${meta.wcTag}>`,
-    }),
-    [meta],
-  );
+  const codeSources = useMemo(() => getCompositeCodeSources(active), [active]);
+  const propRows = COMPOSITE_PROPS_SPEC[active];
 
   return (
     <article className="sc-view sc-lab">
@@ -256,8 +222,45 @@ import { ${meta.compName} } from '@magic-scope/vue';
       )}
 
       <div className="sc-icon-inspector__code">
-        <CodeBlock sources={codeSources} defaultOpen />
+        <CodeBlock sources={codeSources} preferredFramework={fw} defaultOpen />
       </div>
+
+      <section className="ms-biz-card sc-api-spec" aria-label={tr('配置项说明')}>
+        <div className="ms-biz-head">
+          <h3 className="ms-biz-title">
+            {meta.compName} · {tr('核心配置项（Props / Events）')}
+          </h3>
+          <span className="ms-biz-muted">{meta.domain} · 开箱即用并支持按业务字段定制</span>
+        </div>
+        <div className="sc-api-table-wrap">
+          <table className="sc-api-table">
+            <thead>
+              <tr>
+                <th>属性名</th>
+                <th>类型</th>
+                <th>默认值</th>
+                <th>配置说明</th>
+              </tr>
+            </thead>
+            <tbody>
+              {propRows.map((row) => (
+                <tr key={row.prop}>
+                  <td>
+                    <code>{row.prop}</code>
+                  </td>
+                  <td>
+                    <code>{row.type}</code>
+                  </td>
+                  <td>
+                    <code>{row.defaultVal}</code>
+                  </td>
+                  <td>{row.desc}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </article>
   );
 }

@@ -7,7 +7,10 @@ import {
   computeGaugeArc,
   computePieArcs,
   computeRadarVertices,
+  computeTickStep,
+  estimateChartTextWidth,
   niceAxisScale,
+  truncateChartLabel,
 } from './charts';
 
 describe('纯自研极光图表数学引擎 (@magic-scope/core/charts)', () => {
@@ -98,5 +101,22 @@ describe('纯自研极光图表数学引擎 (@magic-scope/core/charts)', () => {
     expect(kline.items[0]?.bullish).toBe(true);
     expect(kline.items[1]?.bullish).toBe(false);
     expect(kline.ma5Points.length).toBe(1);
+  });
+
+  it('文本宽估算、防重叠截断与刻度步进算法能正确应对中英文混排', () => {
+    expect(estimateChartTextWidth('支付宝支付', 12)).toBeGreaterThan(
+      estimateChartTextWidth('Alipay', 12),
+    );
+    const short = truncateChartLabel('支付宝超长支付渠道名称演示文案', 90, 12);
+    expect(short.endsWith('…')).toBe(true);
+    expect(estimateChartTextWidth(short, 12)).toBeLessThanOrEqual(96);
+
+    const step = computeTickStep(
+      Array.from({ length: 24 }, (_, i) => `2026-12-${String(i + 1).padStart(2, '0')}`),
+      400,
+      11,
+      14,
+    );
+    expect(step).toBeGreaterThan(1);
   });
 });

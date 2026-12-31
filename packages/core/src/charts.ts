@@ -59,6 +59,44 @@ export function formatChartNumber(n: number): string {
   return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/\.?0+$/, '');
 }
 
+/** 估算中英文混排 SVG 标签渲染宽度（px），用于动态留白与刻度防重叠抽稀。 */
+export function estimateChartTextWidth(text: string, fontSize = 11): number {
+  let units = 0;
+  for (const ch of text) {
+    units += /[\u2E80-\u9FFF\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFFEF]/.test(ch) ? 1.04 : 0.62;
+  }
+  return Math.ceil(units * fontSize);
+}
+
+/** 按视觉宽度安全截断中英文混排标签，避免在窄图例或环形中心溢出重叠。 */
+export function truncateChartLabel(text: string, maxPx: number, fontSize = 12): string {
+  if (estimateChartTextWidth(text, fontSize) <= maxPx) return text;
+  const ellipsisW = fontSize * 0.9;
+  let acc = 0;
+  let out = '';
+  for (const ch of text) {
+    const w =
+      (/[\u2E80-\u9FFF\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFFEF]/.test(ch) ? 1.04 : 0.62) * fontSize;
+    if (acc + w + ellipsisW > maxPx) break;
+    out += ch;
+    acc += w;
+  }
+  return out ? `${out}…` : text.slice(0, 1);
+}
+
+/** 根据可用绘图区宽度与最长标签宽自动计算 X 轴刻度步进，确保刻度零重叠。 */
+export function computeTickStep(
+  labels: ReadonlyArray<string>,
+  plotWidth: number,
+  fontSize = 11,
+  minGap = 14,
+): number {
+  if (labels.length <= 2) return 1;
+  const maxW = Math.max(24, ...labels.map((l) => estimateChartTextWidth(l, fontSize)));
+  const maxVisible = Math.max(2, Math.floor(plotWidth / (maxW + minGap)));
+  return Math.max(1, Math.ceil(labels.length / maxVisible));
+}
+
 export interface ChartPoint {
   readonly x: number;
   readonly y: number;
@@ -246,10 +284,10 @@ export function computeFunnelTrapezoids(
 
   return stages.map((stage, i) => {
     const nextStage = stages[i + 1];
-    const wTop = Math.max(width * 0.16, (stage.value / maxVal) * width);
+    const wTop = Math.max(width * 0.36, (stage.value / maxVal) * width);
     const wBot = nextStage
-      ? Math.max(width * 0.14, (nextStage.value / maxVal) * width)
-      : Math.max(width * 0.12, wTop * 0.72);
+      ? Math.max(width * 0.32, (nextStage.value / maxVal) * width)
+      : Math.max(width * 0.28, wTop * 0.78);
     const y0 = i * (rowH + gap);
     const y1 = y0 + rowH;
     const xTopL = (width - wTop) / 2;

@@ -12,6 +12,7 @@ import {
   CandlestickChart,
   CheckoutCashier,
   CommentReviews,
+  DataGrid,
   FunnelChart,
   GaugeChart,
   HeatmapChart,
@@ -122,5 +123,35 @@ describe('纯自研 10 大图表 + 10 大业务复合组件 + 弹窗蒙层参数
     const drw = container.querySelector('.ms-drawer');
     expect(dlg).toHaveAttribute('data-ms-backdrop', 'dim');
     expect(drw).toHaveAttribute('data-ms-backdrop', 'none');
+  });
+
+  it('DataGrid 即使未传 rowKey 也不再抛 n is not a function 且正常勾选渲染', () => {
+    const rows = [
+      { id: 'R1', name: '节点 1', qps: 2400 },
+      { id: 'R2', name: '节点 2', qps: 5100 },
+    ];
+    const columns = [
+      { key: 'id', title: 'ID', width: 100 },
+      { key: 'name', title: '名称', width: 140 },
+      { key: 'qps', title: 'QPS', width: 100, sortable: true },
+    ];
+    render(<DataGrid rows={rows} columns={columns} height={260} />);
+    expect(screen.getByText('节点 1')).toBeInTheDocument();
+    expect(screen.getByText('节点 2')).toBeInTheDocument();
+  });
+
+  it('PieChart 右侧图例预留宽幅画布防止中文标签与数值重叠', () => {
+    const { container } = render(
+      <PieChart
+        title="收银台支付渠道占比分布"
+        data={[
+          { label: '支付宝支付', value: 4280 },
+          { label: '微信支付', value: 3820 },
+          { label: '银联云闪付', value: 1460 },
+        ]}
+      />,
+    );
+    const svg = container.querySelector('svg');
+    expect(svg?.getAttribute('viewBox')).toMatch(/^0 0 580 /);
   });
 });
