@@ -1,5 +1,7 @@
 import { Input, Switch } from '@magic-scope/react';
 import { useMemo, useState } from 'react';
+import { useShowcaseTranslator } from '../core/localeCatalog';
+import { useThemePrefs } from '../core/themeState';
 
 export interface OptionTreeNode {
   /** 节点名（如 `xAxis`、`axisLabel`、`formatter`）。 */
@@ -38,16 +40,18 @@ function filterTree(
   nodes: ReadonlyArray<OptionTreeNode>,
   query: string,
   fnOnly: boolean,
+  tr: (raw: string | undefined) => string,
 ): OptionTreeNode[] {
   const q = query.trim().toLowerCase();
   const out: OptionTreeNode[] = [];
   for (const n of nodes) {
-    const filteredChildren = n.children ? filterTree(n.children, q, fnOnly) : [];
+    const filteredChildren = n.children ? filterTree(n.children, q, fnOnly, tr) : [];
     const textHit =
       !q ||
       n.path.toLowerCase().includes(q) ||
       n.type.toLowerCase().includes(q) ||
       n.desc.toLowerCase().includes(q) ||
+      tr(n.desc).toLowerCase().includes(q) ||
       (n.example?.toLowerCase().includes(q) ?? false);
     const fnHit = !fnOnly || Boolean(n.supportsFn);
     if ((textHit && fnHit) || filteredChildren.length > 0) {
@@ -86,6 +90,8 @@ export function OptionTreePanel({
   subtitle?: string;
   nodes: ReadonlyArray<OptionTreeNode>;
 }) {
+  const prefs = useThemePrefs();
+  const tr = useShowcaseTranslator(prefs.locale);
   const allParentPaths = useMemo(() => collectAllPaths(nodes), [nodes]);
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set(allParentPaths));
   const [query, setQuery] = useState('');
@@ -100,7 +106,7 @@ export function OptionTreePanel({
     setFnOnly(false);
   }
 
-  const visible = useMemo(() => filterTree(nodes, query, fnOnly), [nodes, query, fnOnly]);
+  const visible = useMemo(() => filterTree(nodes, query, fnOnly, tr), [nodes, query, fnOnly, tr]);
   const stats = useMemo(() => countAllNodes(nodes), [nodes]);
 
   const toggleNode = (path: string) => {
@@ -144,7 +150,9 @@ export function OptionTreePanel({
                 </span>
               )}
               <span className="sc-opttree__path">{node.path}</span>
-              {node.supportsFn ? <span className="sc-opttree__fn-badge">ƒ 支持函数</span> : null}
+              {node.supportsFn ? (
+                <span className="sc-opttree__fn-badge">{tr('ƒ 支持函数')}</span>
+              ) : null}
             </div>
 
             <div className="sc-opttree__meta-col">
@@ -152,11 +160,12 @@ export function OptionTreePanel({
                 <code className="sc-opttree__type">{node.type}</code>
                 {node.defaultVal ? (
                   <span className="sc-opttree__def">
-                    默认：<code>{node.defaultVal}</code>
+                    {tr('默认：')}
+                    <code>{tr(node.defaultVal)}</code>
                   </span>
                 ) : null}
               </div>
-              <p className="sc-opttree__desc">{node.desc}</p>
+              <p className="sc-opttree__desc">{tr(node.desc)}</p>
               {node.example ? (
                 <pre className="sc-opttree__example">
                   <code>{node.example}</code>
@@ -170,15 +179,16 @@ export function OptionTreePanel({
       );
     });
 
+  const defaultSubtitle = tr(
+    `共 ${stats.total} 项细粒度配置（其中 ${stats.fnCount} 项支持直接传入回调函数），参考 ECharts 树形手册逐层展开。`,
+  );
+
   return (
-    <section className="ms-biz-card sc-opttree" aria-label={title}>
+    <section className="ms-biz-card sc-opttree" aria-label={tr(title)}>
       <div className="ms-biz-head">
         <div>
-          <h3 className="ms-biz-title">{title}</h3>
-          <p className="ms-biz-muted">
-            {subtitle ??
-              `共 ${stats.total} 项细粒度配置（其中 ${stats.fnCount} 项支持直接传入回调函数），参考 ECharts 树形手册逐层展开。`}
-          </p>
+          <h3 className="ms-biz-title">{tr(title)}</h3>
+          <p className="ms-biz-muted">{subtitle ? tr(subtitle) : defaultSubtitle}</p>
         </div>
         <div className="sc-opttree__tools">
           <button
@@ -186,10 +196,10 @@ export function OptionTreePanel({
             className="sc-codebtn"
             onClick={() => setExpanded(new Set(allParentPaths))}
           >
-            全部展开
+            {tr('全部展开')}
           </button>
           <button type="button" className="sc-codebtn" onClick={() => setExpanded(new Set())}>
-            全部折叠
+            {tr('全部折叠')}
           </button>
         </div>
       </div>
@@ -200,12 +210,12 @@ export function OptionTreePanel({
             size="sm"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="搜索配置项路径或说明（如 formatter / yAxis / markLine / render）…"
-            aria-label="筛选配置项"
+            placeholder={tr('搜索配置项路径或说明（如 formatter / yAxis / markLine / render）…')}
+            aria-label={tr('筛选配置项')}
           />
         </div>
         <Switch size="sm" checked={fnOnly} onChange={(e) => setFnOnly(e.target.checked)}>
-          仅看支持函数回调（ƒ {stats.fnCount}）
+          {tr(`仅看支持函数回调（ƒ ${stats.fnCount}）`)}
         </Switch>
       </div>
 
@@ -214,7 +224,7 @@ export function OptionTreePanel({
           renderRows(visible, 0)
         ) : (
           <p className="ms-biz-muted" style={{ padding: '1rem', textAlign: 'center' }}>
-            未找到匹配 “{query}” 的配置项
+            {tr('未找到匹配配置项')} “{query}”
           </p>
         )}
       </div>

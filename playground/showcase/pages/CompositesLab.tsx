@@ -328,9 +328,9 @@ export function CompositesLab() {
                   aria-label="放大倍率"
                   value={String(zoomScale)}
                   options={[
-                    { value: '1.8', label: '1.8× 轻度' },
-                    { value: '2.4', label: '2.4× 标准' },
-                    { value: '3.2', label: '3.2× 超清' },
+                    { value: '1.8', label: tr('1.8× 轻度') },
+                    { value: '2.4', label: tr('2.4× 标准') },
+                    { value: '3.2', label: tr('3.2× 超清') },
                   ]}
                   onChange={(v) => setZoomScale(Number(v))}
                 />
@@ -404,9 +404,9 @@ export function CompositesLab() {
                   aria-label="货币符号"
                   value={currency}
                   options={[
-                    { value: '¥', label: '¥ 人民币' },
-                    { value: '$', label: '$ 美元' },
-                    { value: '€', label: '€ 欧元' },
+                    { value: '¥', label: tr('¥ 人民币') },
+                    { value: '$', label: tr('$ 美元') },
+                    { value: '€', label: tr('€ 欧元') },
                   ]}
                   onChange={(v) => setCurrency(String(v))}
                 />
@@ -421,9 +421,9 @@ export function CompositesLab() {
                 aria-label="默认登录模式"
                 value={authMode}
                 options={[
-                  { value: 'login', label: 'login 密码登录' },
-                  { value: 'otp', label: 'otp 短信验证码' },
-                  { value: 'register', label: 'register 快速注册' },
+                  { value: 'login', label: tr('login 密码登录') },
+                  { value: 'otp', label: tr('otp 短信验证码') },
+                  { value: 'register', label: tr('register 快速注册') },
                 ]}
                 onChange={(v) => setAuthMode(v as 'login' | 'otp' | 'register')}
               />
@@ -457,9 +457,9 @@ export function CompositesLab() {
                 aria-label="初始缩放倍率"
                 value={String(lightboxScale)}
                 options={[
-                  { value: '1', label: '100% 原始' },
-                  { value: '1.25', label: '125% 轻放大' },
-                  { value: '1.5', label: '150% 特写' },
+                  { value: '1', label: tr('100% 原始') },
+                  { value: '1.25', label: tr('125% 轻放大') },
+                  { value: '1.5', label: tr('150% 特写') },
                 ]}
                 onChange={(v) => setLightboxScale(Number(v))}
               />
@@ -506,9 +506,9 @@ export function CompositesLab() {
                 aria-label="微图形态"
                 value={kpiVariant}
                 options={[
-                  { value: 'area', label: 'area 面积微图' },
-                  { value: 'line', label: 'line 折线微图' },
-                  { value: 'bar', label: 'bar 柱状微图' },
+                  { value: 'area', label: tr('area 面积微图') },
+                  { value: 'line', label: tr('line 折线微图') },
+                  { value: 'bar', label: tr('bar 柱状微图') },
                 ]}
                 onChange={(v) => setKpiVariant(v as 'area' | 'line' | 'bar')}
               />
@@ -535,15 +535,15 @@ export function CompositesLab() {
           ) : null}
           {active === 'auth-card' ? <AuthCard key={authMode} defaultMode={authMode} /> : null}
           {active === 'comment-reviews' ? <CommentReviews allowPost={allowPostReview} /> : null}
-          {active === 'address-picker' ? <AddressPicker title={addressTitle} /> : null}
+          {active === 'address-picker' ? <AddressPicker title={tr(addressTitle)} /> : null}
           {active === 'media-lightbox' ? (
             <MediaLightbox key={lightboxScale} defaultScale={lightboxScale} />
           ) : null}
           {active === 'before-after' ? (
             <BeforeAfterSlider
               key={initialPercent}
-              beforeLabel={beforeLabel}
-              afterLabel={afterLabel}
+              beforeLabel={tr(beforeLabel)}
+              afterLabel={tr(afterLabel)}
               initialPercent={initialPercent}
             />
           ) : null}
@@ -586,9 +586,9 @@ export function CompositesLab() {
                     <code>{row.type}</code>
                   </td>
                   <td>
-                    <code>{row.defaultVal}</code>
+                    <code>{tr(row.defaultVal)}</code>
                   </td>
-                  <td>{row.desc}</td>
+                  <td>{tr(row.desc)}</td>
                 </tr>
               ))}
             </tbody>

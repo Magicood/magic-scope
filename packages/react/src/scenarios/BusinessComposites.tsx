@@ -142,8 +142,7 @@ export function ProductZoomGallery({
               <h3 className="ms-biz-title">{title}</h3>
               <div className="ms-pzoom__price">¥{price.toLocaleString()}</div>
               <p className="ms-biz-muted">
-                鼠标悬停（或点击）左侧主图即可实时触发 {zoomScale}× 高清局部放大镜，切换下方 SKU
-                同步联动商品视角。
+                {`鼠标悬停（或点击）左侧主图即可实时触发 ${zoomScale}× 高清局部放大镜，切换下方 SKU 同步联动商品视角。`}
               </p>
               <div className="ms-pzoom__chips">
                 {skus.map((sku, idx) => (
@@ -262,7 +261,7 @@ export function ShoppingCart({
   return (
     <section className="ms-biz-card">
       <div className="ms-biz-head">
-        <h3 className="ms-biz-title">购物车清单（{items.length} 件商品）</h3>
+        <h3 className="ms-biz-title">{`购物车清单（${items.length} 件商品）`}</h3>
         <Checkbox
           size="sm"
           checked={allChecked}
@@ -370,8 +369,7 @@ export function ShoppingCart({
       <div className="ms-cart__summary">
         <div>
           <span className="ms-biz-muted">
-            已选 {selected.reduce((s, i) => s + i.qty, 0)} 件
-            {discount > 0 ? ` · 已省 ¥${discount}` : ''} · 实付：
+            {`已选 ${selected.reduce((s, i) => s + i.qty, 0)} 件${discount > 0 ? ` · 已省 ¥${discount}` : ''} · 实付：`}
           </span>
           <strong style={{ fontSize: '1.25rem', color: 'var(--ms-color-primary)' }}>
             ¥{total.toLocaleString()}
@@ -485,7 +483,7 @@ export function CheckoutCashier({
             setReceipt(`支付指令已提交（渠道：${channel} · 实付 ¥${finalAmount}）`);
           }}
         >
-          确认支付 ¥{finalAmount.toLocaleString()}
+          {`确认支付 ¥${finalAmount.toLocaleString()}`}
         </Button>
       </div>
       {receipt ? <p className="ms-biz-muted">{receipt}</p> : null}
@@ -814,7 +812,7 @@ export function CommentReviews({
       <div className="ms-reviews__overview">
         <div>
           <div className="ms-reviews__score">{avg}</div>
-          <div className="ms-biz-muted">共 {reviews.length} 条已购评价</div>
+          <div className="ms-biz-muted">{`共 ${reviews.length} 条已购评价`}</div>
         </div>
         <div className="ms-reviews__bars">
           {[5, 4, 3].map((star) => {
@@ -822,7 +820,7 @@ export function CommentReviews({
             const pct = reviews.length ? Math.round((cnt / reviews.length) * 100) : 0;
             return (
               <div key={star} className="ms-reviews__bar-row">
-                <span>{star} 星</span>
+                <span>{`${star} 星`}</span>
                 <div className="ms-cart__progress">
                   <span style={{ inlineSize: `${pct}%` }} />
                 </div>
@@ -1125,7 +1123,7 @@ export function MediaLightbox({
     <section className="ms-biz-card">
       <div className="ms-biz-head">
         <h3 className="ms-biz-title">{title}</h3>
-        <span className="ms-biz-muted">{images.length} 张高分素材</span>
+        <span className="ms-biz-muted">{`${images.length} 张高分素材`}</span>
       </div>
       <div className="ms-lightbox__grid">
         {images.map((img, i) => (
@@ -1231,7 +1229,7 @@ export function BeforeAfterSlider({
     <section className="ms-biz-card">
       <div className="ms-biz-head">
         <h3 className="ms-biz-title">{title}</h3>
-        <span className="ms-biz-muted">当前分割：{pct}%（支持拖拽与方向键）</span>
+        <span className="ms-biz-muted">{`当前分割：${pct}%（支持拖拽与方向键）`}</span>
       </div>
       <div
         ref={boxRef}
@@ -1346,7 +1344,7 @@ export function KpiMetricGrid({ items = DEFAULT_KPIS, trendVariant = 'area' }: K
             <div className="ms-kpi-card__val">{item.value}</div>
             <div className="ms-kpi-card__foot">
               <span style={{ fontSize: '0.78rem', fontWeight: 650, color: toneColor }}>
-                {item.delta} 较上周
+                {`${item.delta} 较上周`}
               </span>
               <Sparkline
                 data={item.trend}

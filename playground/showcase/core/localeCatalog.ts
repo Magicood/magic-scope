@@ -81,14 +81,54 @@ export function useLocaleCatalog(locale: string): LocaleDict | undefined {
 }
 
 const WRAP_RE =
-  /^([\s·•—–:：（）()「」【】✦◈⬡✧⚡◎✓✕→←▾▲▼+\-*]+)?([\s\S]*?)([\s·•—–:：（）()「」【】✓→←▾▲▼…]+)?$/;
+  /^([\s·•—–:：（）()「」【】✦◈⬡✧⚡◎✓✕→←▾▲▼⚙❖◇▦📊🧩👑+\-*]+)?([\s\S]*?)([\s·•—–:：（）()「」【】✓→←▾▲▼…]+)?$/u;
 
 const SPREAD_RE = /^透传原生\s+([\w-]+)\s+属性（className \/ style \/ aria-\* \/ 事件等）。$/;
 const COUNT_SUFFIX_RE = /^([\s\S]+?)(\s*[（(]\d+[^)）]*[)）])$/;
 const DASH_NUM_RE = /^([\u4e00-\u9fff][\u4e00-\u9fff\s]{1,12})([-–#]\d+[\w-]*)$/;
-const SPACE_CODE_RE = /^(选择行|当前颜色|切换到)\s+([#\w-]+)$/;
+const SPACE_CODE_RE = /^(选择行|当前颜色|切换到|选择|删除|已复制|已下载|负责人)\s+([#\w./-]+)$/;
 const QUOTA_RE =
   /^原生引擎\s*·\s*已用\s*([\d.]+\s*[A-Za-z]+)\s*\/\s*配额\s*([\d.]+\s*[A-Za-z]+)(.*)$/;
+const YEAR_MONTH_RE = /^(\d{2})年(\d{1,2}月)$/;
+const WAN_CURRENCY_RE = /^¥([\d,.]+)万$/;
+const WAN_NUM_RE = /^([\d,.]+)万$/;
+const MARKLINE_RE = /^(月度目标线|达标线|目标|阈值)\s+(.+)$/;
+const FUNNEL_CONV_RE = /^(上步留存|环比)\s+([\d.]+%)\s*·\s*(累计|总转化)\s+([\d.]+%)$/;
+const HASH_ITEM_RE =
+  /^(边缘支付节点|极光边缘服务|历史归档记录|历史记录|处理节点|菜单项|面板|新建排程|Vue 3 历史归档)\s*#(\d+)$/;
+const CORE_CFG_COUNT_RE = /^(\d+)\s*项核心配置$/;
+const LINE_COUNT_RE = /^·\s*(\d+)\s*行$/;
+const TOTAL_COUNT_RE = /^共\s*(\d+)\s*(个实例|条记录|项|枚|张|位|件)$/;
+const OPTTREE_SUMMARY_RE =
+  /^共\s*(\d+)\s*项细粒度配置（其中\s*(\d+)\s*项支持直接传入回调函数），参考 ECharts 树形手册逐层展开。$/;
+const FN_ONLY_RE = /^仅看支持函数回调（ƒ\s*(\d+)）$/;
+const PARAM_BAR_RE = /^⚙\s*([\w-]+)\s+实时参数配置$/;
+const RESEND_RE = /^(\d+)s 后重发$/;
+const PWD_STRENGTH_RE = /^密码强度\s+(\d+)\/4$/;
+const SAVED_RE = /^·\s*已省\s*¥([\d,.]+)$/;
+const FREE_SHIP_RE = /^再凑\s*¥([\d,.]+)\s*即可享顺丰包邮（满\s*¥([\d,.]+)）$/;
+const FREE_SHIP_SHORT_RE = /^再凑\s*¥([\d,.]+)\s*享包邮$/;
+const ZOOM_BTN_RE = /^(开启|关闭)\s*([\d.]+)×\s*放大$/;
+const CHECKOUT_DONE_RE = /^已发起结算：共\s*(\d+)\s*项，实付\s*¥([\d,.]+)$/;
+const COUPON_APPLIED_RE = /^已核销\s*(\d+)\s*折优惠券\s*(\S+)$/;
+const PAY_SUBMITTED_RE = /^支付指令已提交（渠道：(.+?)\s*·\s*实付\s*¥([\d,.]+)）$/;
+const ADDED_CART_RE = /^(已加入购物车|已选支付渠道|演示优惠码请输入)：?\s*(.+)$/;
+const PROBE_TRIGGERED_RE = /^已对\s*(.+?)（([^）]+)）触发健康探针检测$/;
+const INLINE_EDIT_RE = /^已提交行内编辑：(.+?)\s*=\s*"(.*)"$/;
+const FUNNEL_CLICK_RE = /^点击漏斗层：(.+?)（([^）]+)）$/;
+const EDIT_HINT_RE = /^(.+?)（(双击编辑|点击查看详情)）$/;
+const CART_HEADER_RE = /^购物车清单（(\d+)\s*件商品）$/;
+const CART_SEL_PAY_RE = /^已选\s*(\d+)\s*件(?:\s*·\s*已省\s*¥([\d,.]+))?\s*·\s*实付：$/;
+const CONFIRM_PAY_RE = /^确认支付\s*¥([\d,.]+)$/;
+const VERIFIED_REVIEWS_RE = /^共\s*(\d+)\s*条已购评价$/;
+const STAR_NUM_RE = /^(\d+)\s*星$/;
+const SPLIT_PCT_RE = /^当前分割：(\d+)%（支持拖拽与方向键）$/;
+const DELTA_WEEK_RE = /^([+-]?[\d.]+%)\s*较上周$/;
+const GROUP_QPS_RE = /^(\d+)\s*个实例\s*·\s*合计\s*QPS\s*([\d,]+)$/;
+const SLA_DETAIL_RE =
+  /^SLA\s*可用率：([\d.]+%)\s*·\s*当前吞吐：([\d,]+)\s*req\/s\s*·\s*月度资源成本：¥([\d,]+)$/;
+const ZOOM_DESC_RE =
+  /^鼠标悬停（或点击）左侧主图即可实时触发\s*([\d.]+)×\s*高清局部放大镜，切换下方\s*SKU\s*同步联动商品视角。$/;
 
 function translateDynamicPattern(dict: LocaleDict, trimmed: string): string | undefined {
   const sp = trimmed.match(SPREAD_RE);
@@ -103,6 +143,200 @@ function translateDynamicPattern(dict: LocaleDict, trimmed: string): string | un
     const tail = qt[3] ? lookupPiece(dict, qt[3]) : '';
     return `${used} ${qt[1]} / ${quota} ${qt[2]}${tail}`;
   }
+  const ym = trimmed.match(YEAR_MONTH_RE);
+  if (ym?.[1] && ym[2]) {
+    const mon = dict[ym[2]];
+    if (mon) {
+      const tpl = dict['{yy}年{m}'];
+      return tpl ? tpl.replace('{yy}', ym[1]).replace('{m}', mon) : `'${ym[1]} ${mon}`;
+    }
+  }
+  const wc = trimmed.match(WAN_CURRENCY_RE);
+  if (wc?.[1]) {
+    const tpl = dict['¥{v}万'];
+    if (tpl) return tpl.replace('{v}', wc[1]);
+  }
+  const wn = trimmed.match(WAN_NUM_RE);
+  if (wn?.[1]) {
+    const tpl = dict['{v}万'];
+    if (tpl) return tpl.replace('{v}', wn[1]);
+  }
+  const ml = trimmed.match(MARKLINE_RE);
+  if (ml?.[1] && ml[2]) {
+    const head = dict[ml[1]];
+    if (head) return `${head} ${lookupPiece(dict, ml[2])}`;
+  }
+  const fc = trimmed.match(FUNNEL_CONV_RE);
+  if (fc?.[1] && fc[2] && fc[3] && fc[4]) {
+    const a = dict[fc[1]];
+    const b = dict[fc[3]];
+    if (a && b) return `${a} ${fc[2]} · ${b} ${fc[4]}`;
+  }
+  const hi = trimmed.match(HASH_ITEM_RE);
+  if (hi?.[1] && hi[2]) {
+    const head = dict[hi[1]];
+    if (head) return `${head} #${hi[2]}`;
+  }
+  const cc = trimmed.match(CORE_CFG_COUNT_RE);
+  if (cc?.[1]) {
+    const tpl = dict['{n} 项核心配置'];
+    if (tpl) return tpl.replace('{n}', cc[1]);
+  }
+  const lc = trimmed.match(LINE_COUNT_RE);
+  if (lc?.[1]) {
+    const tpl = dict['· {n} 行'];
+    if (tpl) return tpl.replace('{n}', lc[1]);
+  }
+  const tc = trimmed.match(TOTAL_COUNT_RE);
+  if (tc?.[1] && tc[2]) {
+    const tpl = dict[`共 {n} ${tc[2]}`];
+    if (tpl) return tpl.replace('{n}', tc[1]);
+  }
+  const os = trimmed.match(OPTTREE_SUMMARY_RE);
+  if (os?.[1] && os[2]) {
+    const tpl =
+      dict[
+        '共 {total} 项细粒度配置（其中 {fn} 项支持直接传入回调函数），参考 ECharts 树形手册逐层展开。'
+      ];
+    if (tpl) return tpl.replace('{total}', os[1]).replace('{fn}', os[2]);
+  }
+  const fo = trimmed.match(FN_ONLY_RE);
+  if (fo?.[1]) {
+    const tpl = dict['仅看支持函数回调（ƒ {n}）'];
+    if (tpl) return tpl.replace('{n}', fo[1]);
+  }
+  const pb = trimmed.match(PARAM_BAR_RE);
+  if (pb?.[1]) {
+    const tail = dict.实时参数配置;
+    if (tail) return `⚙ ${pb[1]} ${tail}`;
+  }
+  const rs = trimmed.match(RESEND_RE);
+  if (rs?.[1]) {
+    const tpl = dict['{n}s 后重发'];
+    if (tpl) return tpl.replace('{n}', rs[1]);
+  }
+  const ps = trimmed.match(PWD_STRENGTH_RE);
+  if (ps?.[1]) {
+    const head = dict.密码强度;
+    if (head) return `${head} ${ps[1]}/4`;
+  }
+  const sv = trimmed.match(SAVED_RE);
+  if (sv?.[1]) {
+    const tpl = dict['· 已省 ¥{n}'];
+    if (tpl) return tpl.replace('{n}', sv[1]);
+  }
+  const fs = trimmed.match(FREE_SHIP_RE);
+  if (fs?.[1] && fs[2]) {
+    const tpl = dict['再凑 ¥{a} 即可享顺丰包邮（满 ¥{b}）'];
+    if (tpl) return tpl.replace('{a}', fs[1]).replace('{b}', fs[2]);
+  }
+  const fss = trimmed.match(FREE_SHIP_SHORT_RE);
+  if (fss?.[1]) {
+    const tpl = dict['再凑 ¥{a} 享包邮'];
+    if (tpl) return tpl.replace('{a}', fss[1]);
+  }
+  const zb = trimmed.match(ZOOM_BTN_RE);
+  if (zb?.[1] && zb[2]) {
+    const tpl = dict[`${zb[1]} {s}× 放大`];
+    if (tpl) return tpl.replace('{s}', zb[2]);
+  }
+  const cd = trimmed.match(CHECKOUT_DONE_RE);
+  if (cd?.[1] && cd[2]) {
+    const tpl = dict['已发起结算：共 {n} 项，实付 ¥{total}'];
+    if (tpl) return tpl.replace('{n}', cd[1]).replace('{total}', cd[2]);
+  }
+  const ca = trimmed.match(COUPON_APPLIED_RE);
+  if (ca?.[1] && ca[2]) {
+    const tpl = dict['已核销 {d} 折优惠券 {code}'];
+    if (tpl) return tpl.replace('{d}', ca[1]).replace('{code}', ca[2]);
+  }
+  const py = trimmed.match(PAY_SUBMITTED_RE);
+  if (py?.[1] && py[2]) {
+    const tpl = dict['支付指令已提交（渠道：{ch} · 实付 ¥{amt}）'];
+    if (tpl) return tpl.replace('{ch}', lookupPiece(dict, py[1])).replace('{amt}', py[2]);
+  }
+  const ac = trimmed.match(ADDED_CART_RE);
+  if (ac?.[1] && ac[2]) {
+    const head = dict[ac[1]];
+    if (head) return `${head}: ${lookupPiece(dict, ac[2])}`;
+  }
+  const pt = trimmed.match(PROBE_TRIGGERED_RE);
+  if (pt?.[1] && pt[2]) {
+    const tpl = dict['已对 {name}（{id}）触发健康探针检测'];
+    if (tpl) return tpl.replace('{name}', lookupPiece(dict, pt[1])).replace('{id}', pt[2]);
+  }
+  const ie = trimmed.match(INLINE_EDIT_RE);
+  if (ie?.[1]) {
+    const tpl = dict['已提交行内编辑：{field} = "{val}"'];
+    if (tpl) return tpl.replace('{field}', ie[1]).replace('{val}', ie[2] ?? '');
+  }
+  const fl = trimmed.match(FUNNEL_CLICK_RE);
+  if (fl?.[1] && fl[2]) {
+    const head = dict.点击漏斗层;
+    if (head) return `${head}: ${lookupPiece(dict, fl[1])} (${fl[2]})`;
+  }
+  const eh = trimmed.match(EDIT_HINT_RE);
+  if (eh?.[1] && eh[2]) {
+    const hint = dict[eh[2]];
+    if (hint) return `${lookupPiece(dict, eh[1])} (${hint})`;
+  }
+  const ch = trimmed.match(CART_HEADER_RE);
+  if (ch?.[1]) {
+    const tpl = dict['购物车清单（{n} 件商品）'];
+    if (tpl) return tpl.replace('{n}', ch[1]);
+  }
+  const csp = trimmed.match(CART_SEL_PAY_RE);
+  if (csp?.[1]) {
+    const base = (dict['已选 {n} 件'] ?? 'Selected {n}').replace('{n}', csp[1]);
+    const saved = csp[2]
+      ? ` ${(dict['· 已省 ¥{n}'] ?? '· Saved ¥{n}').replace('{n}', csp[2])}`
+      : '';
+    const due = dict['实付：'] ?? 'Total:';
+    return `${base}${saved} · ${due}`;
+  }
+  const cp = trimmed.match(CONFIRM_PAY_RE);
+  if (cp?.[1]) {
+    const tpl = dict['确认支付 ¥{amt}'];
+    if (tpl) return tpl.replace('{amt}', cp[1]);
+  }
+  const vr = trimmed.match(VERIFIED_REVIEWS_RE);
+  if (vr?.[1]) {
+    const tpl = dict['共 {n} 条已购评价'];
+    if (tpl) return tpl.replace('{n}', vr[1]);
+  }
+  const sn = trimmed.match(STAR_NUM_RE);
+  if (sn?.[1]) {
+    const tpl = dict['{n} 星'];
+    if (tpl) return tpl.replace('{n}', sn[1]);
+  }
+  const spct = trimmed.match(SPLIT_PCT_RE);
+  if (spct?.[1]) {
+    const tpl = dict['当前分割：{n}%（支持拖拽与方向键）'];
+    if (tpl) return tpl.replace('{n}', spct[1]);
+  }
+  const dw = trimmed.match(DELTA_WEEK_RE);
+  if (dw?.[1]) {
+    const tpl = dict['{pct} 较上周'];
+    if (tpl) return tpl.replace('{pct}', dw[1]);
+  }
+  const gq = trimmed.match(GROUP_QPS_RE);
+  if (gq?.[1] && gq[2]) {
+    const tpl = dict['{n} 个实例 · 合计 QPS {qps}'];
+    if (tpl) return tpl.replace('{n}', gq[1]).replace('{qps}', gq[2]);
+  }
+  const sd = trimmed.match(SLA_DETAIL_RE);
+  if (sd?.[1] && sd[2] && sd[3]) {
+    const tpl = dict['SLA 可用率：{sla} · 当前吞吐：{qps} req/s · 月度资源成本：¥{cost}'];
+    if (tpl) return tpl.replace('{sla}', sd[1]).replace('{qps}', sd[2]).replace('{cost}', sd[3]);
+  }
+  const zd = trimmed.match(ZOOM_DESC_RE);
+  if (zd?.[1]) {
+    const tpl =
+      dict[
+        '鼠标悬停（或点击）左侧主图即可实时触发 {s}× 高清局部放大镜，切换下方 SKU 同步联动商品视角。'
+      ];
+    if (tpl) return tpl.replace('{s}', zd[1]);
+  }
   const sc = trimmed.match(SPACE_CODE_RE);
   if (sc?.[1] && sc[2]) {
     const head = dict[sc[1]];
@@ -116,7 +350,7 @@ function translateDynamicPattern(dict: LocaleDict, trimmed: string): string | un
   const cs = trimmed.match(COUNT_SUFFIX_RE);
   if (cs?.[1] && cs[2]) {
     const head = dict[cs[1].trim()];
-    if (head) return `${head}${cs[2]}`;
+    if (head) return `${head}${lookupPiece(dict, cs[2])}`;
   }
   return undefined;
 }
@@ -201,7 +435,7 @@ export function useShowcaseTranslator(locale: string): (raw: string | undefined)
 // 注意跳过 React 原生已翻译区域（顶栏/侧栏/移动导航/带 data-ms-i18n-native 标记区块）与代码块，
 // 避免在日文/繁中等含汉字语种切向英文时误把日文汉字当作中文源文覆写。
 const SKIP_SELECTOR =
-  'code, pre, script, style, noscript, svg, .sc-topbar, .sc-mobile-tabs, .sc-sidebar, .sc-code, .sc-codeblock pre, .sc-locale__pop, .sc-appearance__lang, .sc-sidebar__locale, [data-no-translate], [data-ms-i18n-native]';
+  'code, pre, script, style, noscript, svg:not(.ms-chart__svg), .sc-topbar, .sc-mobile-tabs, .sc-sidebar, .sc-code, .sc-codeblock pre, .sc-locale__pop, .sc-appearance__lang, .sc-sidebar__locale, [data-no-translate], [data-ms-i18n-native]';
 const TRANSLATABLE_ATTRS = ['placeholder', 'title', 'aria-label'] as const;
 
 const origTextMap = new WeakMap<Text, string>();

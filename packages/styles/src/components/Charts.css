@@ -105,6 +105,7 @@
 
 .ms-chart__svg {
   display: block;
+  direction: ltr;
   inline-size: 100%;
   max-block-size: 320px;
   block-size: auto;

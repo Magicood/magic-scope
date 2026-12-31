@@ -3,7 +3,6 @@ import { GlobeIcon, SearchIcon } from '@magic-scope/icons/react';
 import { Input, Select } from '@magic-scope/react';
 import { useEffect, useRef } from 'react';
 import { CATALOG, CATEGORIES } from './core/catalog';
-import { useShowcaseTranslator } from './core/localeCatalog';
 import { getShowcaseText } from './core/showcaseI18n';
 import { setPrefs, useThemePrefs } from './core/themeState';
 
@@ -20,7 +19,6 @@ export function Sidebar({ activeId, query, onQuery, open, onClose }: SidebarProp
   const navRef = useRef<HTMLElement | null>(null);
   const prefs = useThemePrefs();
   const txt = getShowcaseText(prefs.locale);
-  const tr = useShowcaseTranslator(prefs.locale);
   const locales = listLocalePacks();
   const q = query.trim().toLowerCase();
   const match = (text: string) => text.toLowerCase().includes(q);
@@ -28,14 +26,14 @@ export function Sidebar({ activeId, query, onQuery, open, onClose }: SidebarProp
   const ecosystemItems = [
     {
       id: '~charts',
-      label: tr('◈ 表格与图表'),
+      label: txt.sidebar.charts,
       count: '13',
       keywords:
         'charts table datagrid 表格 图表 折线 柱状 饼图 环形 玫瑰 雷达 散点 气泡 漏斗 仪表盘 热力 K线 sparkline echarts 可视化',
     },
     {
       id: '~composites',
-      label: tr('❖ 常用复合组件'),
+      label: txt.sidebar.composites,
       count: '10',
       keywords:
         'composites 复合组件 购物车 cart 商品放大镜 zoom 收银台 checkout 定价 pricing 登录 auth 评价 comments 地址 address 灯箱 lightbox 对比卷帘 kpi',
@@ -62,7 +60,7 @@ export function Sidebar({ activeId, query, onQuery, open, onClose }: SidebarProp
     },
     {
       id: '~icons',
-      label: tr('◇ 自研图标库'),
+      label: txt.sidebar.icons,
       count: '152',
       keywords:
         'icons 图标 svg duotone outline solid 实心 空心 sprite 几何 图标库 金融 支付 支付宝 微信 银联 钱包 银行 货币',

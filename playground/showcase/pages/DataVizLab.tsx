@@ -448,6 +448,15 @@ export function DynamicColorBarDemo() {
   ]);
 
   const optionNodes = VIZ_OPTION_TREES[active];
+  const localizedMonths = MONTHS.map((m) => tr(m));
+  const localizedLineSeries = LINE_SERIES.map((s) => ({ ...s, name: tr(s.name) }));
+  const fmtWan = (v: number | string) => (Number(v) === 0 ? '0' : tr(`${v}万`));
+  const fmtYuanWan = (v: number | string) => (Number(v) === 0 ? '¥0' : tr(`¥${v}万`));
+  const fmtYearMonth = (val: string) => {
+    const idx = localizedMonths.indexOf(val);
+    const origMonth = idx >= 0 ? (MONTHS[idx] ?? val) : val;
+    return tr(`26年${origMonth}`);
+  };
 
   return (
     <article className="sc-view sc-lab">
@@ -541,9 +550,9 @@ export function DynamicColorBarDemo() {
                   aria-label="X轴标签旋转角度"
                   value={String(xRotate)}
                   options={[
-                    { value: '0', label: '0° 水平' },
-                    { value: '-25', label: '-25° 倾斜' },
-                    { value: '-40', label: '-40° 防拥挤' },
+                    { value: '0', label: tr('0° 水平') },
+                    { value: '-25', label: tr('-25° 倾斜') },
+                    { value: '-40', label: tr('-40° 防拥挤') },
                   ]}
                   onChange={(v) => setXRotate(Number(v))}
                 />
@@ -555,8 +564,8 @@ export function DynamicColorBarDemo() {
                   aria-label="图例位置"
                   value={legendPos}
                   options={[
-                    { value: 'top', label: 'top 顶部' },
-                    { value: 'bottom', label: 'bottom 底部' },
+                    { value: 'top', label: tr('top 顶部') },
+                    { value: 'bottom', label: tr('bottom 底部') },
                   ]}
                   onChange={(v) => setLegendPos(v as 'top' | 'bottom')}
                 />
@@ -621,9 +630,9 @@ export function DynamicColorBarDemo() {
                   aria-label="单位"
                   value={gaugeUnit}
                   options={[
-                    { value: '%', label: '% 百分比' },
-                    { value: 'ms', label: 'ms 延迟' },
-                    { value: '分', label: '分 评分' },
+                    { value: '%', label: tr('% 百分比') },
+                    { value: 'ms', label: tr('ms 延迟') },
+                    { value: '分', label: tr('分 评分') },
                   ]}
                   onChange={(v) => setGaugeUnit(String(v))}
                 />
@@ -639,9 +648,9 @@ export function DynamicColorBarDemo() {
                   aria-label="微图形态"
                   value={sparkVariant}
                   options={[
-                    { value: 'area', label: 'area 面积' },
-                    { value: 'line', label: 'line 折线' },
-                    { value: 'bar', label: 'bar 柱状' },
+                    { value: 'area', label: tr('area 面积') },
+                    { value: 'line', label: tr('line 折线') },
+                    { value: 'bar', label: tr('bar 柱状') },
                   ]}
                   onChange={(v) => setSparkVariant(v as 'area' | 'line' | 'bar')}
                 />
@@ -728,27 +737,27 @@ export function DynamicColorBarDemo() {
             <LineChart
               title={
                 advancedMode
-                  ? '月度营收趋势与目标警戒线（xAxis / yAxis / markLine / 函数回调）'
-                  : '多渠道月度营收与复购趋势'
+                  ? tr('月度营收趋势与目标警戒线（xAxis / yAxis / markLine / 函数回调）')
+                  : tr('多渠道月度营收与复购趋势')
               }
-              subtitle="悬停显示自定义格式化 Tooltip，点击任意数据列触发 onDatumClick 事件"
-              labels={MONTHS}
+              subtitle={tr('悬停显示自定义格式化 Tooltip，点击任意数据列触发 onDatumClick 事件')}
+              labels={localizedMonths}
               xAxis={
                 advancedMode
                   ? {
-                      name: '月份',
-                      axisLabel: { rotate: xRotate, formatter: (val) => `26年${val}` },
+                      name: tr('月份'),
+                      axisLabel: { rotate: xRotate, formatter: (val) => fmtYearMonth(String(val)) },
                     }
                   : { axisLabel: { rotate: xRotate } }
               }
               yAxis={
                 advancedMode
                   ? {
-                      name: '成交额 (万元)',
+                      name: tr('成交额 (万元)'),
                       min: 0,
                       max: ({ max }) => Math.ceil(max * 1.15),
                       splitNumber: 5,
-                      axisLabel: { formatter: (v) => `¥${v}万` },
+                      axisLabel: { formatter: (v) => fmtYuanWan(v) },
                     }
                   : undefined
               }
@@ -761,7 +770,7 @@ export function DynamicColorBarDemo() {
                 advancedMode
                   ? {
                       formatter: ({ label, items }) =>
-                        `${label}\n${items?.map((i) => `${i.name}: ¥${i.value}万`).join('\n') ?? ''}`,
+                        `${label}\n${items?.map((i) => `${i.name}: ${fmtYuanWan(i.value)}`).join('\n') ?? ''}`,
                     }
                   : undefined
               }
@@ -771,7 +780,7 @@ export function DynamicColorBarDemo() {
                       {
                         value: 100,
                         color: 'var(--ms-color-warning)',
-                        label: (v) => `月度目标线 ¥${v}万`,
+                        label: (v) => `${tr('月度目标线')} ${fmtYuanWan(v)}`,
                       },
                     ]
                   : undefined
@@ -780,18 +789,18 @@ export function DynamicColorBarDemo() {
                 advancedMode
                   ? [
                       {
-                        name: 'GMV 成交额',
+                        name: tr('GMV 成交额'),
                         data: [42, 58, 66, 81, 95, 118, 134],
-                        label: { show: true, formatter: ({ value }) => `${value}万` },
+                        label: { show: true, formatter: ({ value }) => fmtWan(value) },
                       },
                       {
-                        name: '预算基准线',
+                        name: tr('预算基准线'),
                         data: [50, 60, 72, 85, 96, 110, 125],
                         area: false,
                         lineStyle: { width: 2, dashed: true },
                       },
                     ]
-                  : LINE_SERIES
+                  : localizedLineSeries
               }
               smooth={smooth}
               area={area}
@@ -810,16 +819,18 @@ export function DynamicColorBarDemo() {
             <BarChart
               title={
                 advancedMode
-                  ? '月度达标柱状图（color(ctx) 函数动态变色 + 柱顶数值 + markLine）'
-                  : '各月成交渠道柱状对比'
+                  ? tr('月度达标柱状图（color(ctx) 函数动态变色 + 柱顶数值 + markLine）')
+                  : tr('各月成交渠道柱状对比')
               }
-              subtitle="点击任意柱体触发 onDatumClick；进阶模式自动按阈值 ≥90 绿 / ≥60 主色 / <60 告警红"
-              labels={MONTHS}
+              subtitle={tr(
+                '点击任意柱体触发 onDatumClick；进阶模式自动按阈值 ≥90 绿 / ≥60 主色 / <60 告警红',
+              )}
+              labels={localizedMonths}
               yAxis={
                 advancedMode
                   ? {
-                      name: '成交额 (万元)',
-                      axisLabel: { formatter: (v) => `¥${v}万` },
+                      name: tr('成交额 (万元)'),
+                      axisLabel: { formatter: (v) => fmtYuanWan(v) },
                     }
                   : undefined
               }
@@ -829,7 +840,7 @@ export function DynamicColorBarDemo() {
                       {
                         value: 90,
                         color: 'var(--ms-color-warning)',
-                        label: (v) => `达标线 ¥${v}万`,
+                        label: (v) => `${tr('达标线')} ${fmtYuanWan(v)}`,
                       },
                     ]
                   : undefined
@@ -838,7 +849,7 @@ export function DynamicColorBarDemo() {
                 advancedMode && !stacked
                   ? [
                       {
-                        name: '实际成交',
+                        name: tr('实际成交'),
                         data: [42, 58, 66, 81, 95, 118, 134],
                         color: ({ value }) =>
                           value >= 90
@@ -846,10 +857,10 @@ export function DynamicColorBarDemo() {
                             : value >= 60
                               ? 'var(--ms-color-primary)'
                               : 'var(--ms-color-danger)',
-                        label: { show: true, formatter: ({ value }) => `${value}万` },
+                        label: { show: true, formatter: ({ value }) => fmtWan(value) },
                       },
                     ]
-                  : LINE_SERIES.slice(0, 2)
+                  : localizedLineSeries.slice(0, 2)
               }
               stacked={stacked}
               horizontal={horizontal}
@@ -863,11 +874,11 @@ export function DynamicColorBarDemo() {
 
           {active === 'pie' ? (
             <PieChart
-              title="收银台支付渠道占比分布"
-              subtitle="悬停扇区外扩高亮，点击任意扇区或右侧图例触发 onSliceClick 下钻回调"
+              title={tr('收银台支付渠道占比分布')}
+              subtitle={tr('悬停扇区外扩高亮，点击任意扇区或右侧图例触发 onSliceClick 下钻回调')}
               donut={donut}
               rose={rose}
-              centerLabel={centerLabel}
+              centerLabel={tr(centerLabel)}
               height={chartHeight}
               exportable={exportable}
               valueFormatter={
@@ -879,19 +890,19 @@ export function DynamicColorBarDemo() {
                 )
               }
               data={[
-                { label: '支付宝支付', value: 4280 },
-                { label: '微信支付', value: 3820 },
-                { label: '银联云闪付', value: 1460 },
-                { label: '信用卡分期', value: 890 },
-                { label: '对公转账', value: 540 },
+                { label: tr('支付宝支付'), value: 4280 },
+                { label: tr('微信支付'), value: 3820 },
+                { label: tr('银联云闪付'), value: 1460 },
+                { label: tr('信用卡分期'), value: 890 },
+                { label: tr('对公转账'), value: 540 },
               ]}
             />
           ) : null}
 
           {active === 'candlestick' ? (
             <CandlestickChart
-              title="数字资产 / 股票 OHLC K 线 + MA5 均线 + 成交量"
-              subtitle="纯自研金融行情几何引擎，悬停查看开高低收与 MA5"
+              title={tr('数字资产 / 股票 OHLC K 线 + MA5 均线 + 成交量')}
+              subtitle={tr('纯自研金融行情几何引擎，悬停查看开高低收与 MA5')}
               data={CANDLES}
               showMa5={showMa5}
               height={chartHeight}
@@ -901,82 +912,84 @@ export function DynamicColorBarDemo() {
 
           {active === 'radar' ? (
             <RadarChart
-              title="组件库工程维度雷达评估"
+              title={tr('组件库工程维度雷达评估')}
               height={chartHeight}
               exportable={exportable}
               axes={[
-                { label: '运行时性能', max: 100 },
-                { label: '无障碍 A11y', max: 100 },
-                { label: 'OKLCH 主题', max: 100 },
-                { label: '多端适配', max: 100 },
-                { label: '包体积控制', max: 100 },
-                { label: '自研可控度', max: 100 },
+                { label: tr('运行时性能'), max: 100 },
+                { label: tr('无障碍 A11y'), max: 100 },
+                { label: tr('OKLCH 主题'), max: 100 },
+                { label: tr('多端适配'), max: 100 },
+                { label: tr('包体积控制'), max: 100 },
+                { label: tr('自研可控度'), max: 100 },
               ]}
               series={[
                 { name: 'magic-scope v1', data: [96, 95, 99, 96, 94, 100] },
-                { name: '传统方案基线', data: [78, 72, 65, 70, 62, 55] },
+                { name: tr('传统方案基线'), data: [78, 72, 65, 70, 62, 55] },
               ]}
             />
           ) : null}
 
           {active === 'scatter' ? (
             <ScatterChart
-              title="商品客单价 × 转化率 × 销量气泡图"
-              xLabel="客单价 (¥)"
-              yLabel="转化率 (%)"
+              title={tr('商品客单价 × 转化率 × 销量气泡图')}
+              xLabel={tr('客单价 (¥)')}
+              yLabel={tr('转化率 (%)')}
               height={chartHeight}
               exportable={exportable}
               data={[
-                { x: 120, y: 8.4, size: 11, label: '数据线配件', group: '高转化标品' },
-                { x: 299, y: 6.2, size: 14, label: '磁吸底座', group: '高转化标品' },
-                { x: 680, y: 4.5, size: 10, label: '降噪耳机', group: '主力爆款' },
-                { x: 1299, y: 3.8, size: 15, label: '极光平板', group: '主力爆款' },
-                { x: 2699, y: 2.6, size: 16, label: '钛金属腕表', group: '旗舰高客单' },
+                { x: 120, y: 8.4, size: 11, label: tr('数据线配件'), group: tr('高转化标品') },
+                { x: 299, y: 6.2, size: 14, label: tr('磁吸底座'), group: tr('高转化标品') },
+                { x: 680, y: 4.5, size: 10, label: tr('降噪耳机'), group: tr('主力爆款') },
+                { x: 1299, y: 3.8, size: 15, label: tr('极光平板'), group: tr('主力爆款') },
+                { x: 2699, y: 2.6, size: 16, label: tr('钛金属腕表'), group: tr('旗舰高客单') },
               ]}
             />
           ) : null}
 
           {active === 'funnel' ? (
             <FunnelChart
-              title="电商全链路转化漏斗"
-              subtitle="支持 labelFormatter 函数自定义右侧转化说明，点击任意漏斗层触发回调"
+              title={tr('电商全链路转化漏斗')}
+              subtitle={tr('支持 labelFormatter 函数自定义右侧转化说明，点击任意漏斗层触发回调')}
               height={chartHeight}
               exportable={exportable}
               labelFormatter={(s) =>
-                `上步留存 ${s.conversionFromPrev}% · 累计 ${s.conversionFromTop}%`
+                `${tr('上步留存')} ${s.conversionFromPrev}% · ${tr('累计')} ${s.conversionFromTop}%`
               }
               onDatumClick={(ctx) =>
-                setClickEventLog(`点击漏斗层：${ctx.label}（${ctx.value?.toLocaleString()}）`)
+                setClickEventLog(
+                  `${tr('点击漏斗层')}：${ctx.label}（${ctx.value?.toLocaleString()}）`,
+                )
               }
               stages={[
-                { label: '商品曝光', value: 120000 },
-                { label: '详情浏览', value: 48600 },
-                { label: '加入购物车', value: 18400 },
-                { label: '发起支付', value: 9200 },
-                { label: '成交完成', value: 7360 },
+                { label: tr('商品曝光'), value: 120000 },
+                { label: tr('详情浏览'), value: 48600 },
+                { label: tr('加入购物车'), value: 18400 },
+                { label: tr('发起支付'), value: 9200 },
+                { label: tr('成交完成'), value: 7360 },
               ]}
             />
           ) : null}
 
           {active === 'gauge' ? (
             <GaugeChart
-              title="核心支付网关实时可用率"
+              title={tr('核心支付网关实时可用率')}
               value={gaugeVal}
-              unit={gaugeUnit}
+              unit={tr(gaugeUnit)}
               height={chartHeight}
               exportable={exportable}
-              valueFormatter={(v) => `${v}${gaugeUnit}`}
-              label="支持 colorResolver(value, ratio) 自定义分段告警色"
+              valueFormatter={(v) => `${v}${tr(gaugeUnit)}`}
+              label={tr('支持 colorResolver(value, ratio) 自定义分段告警色')}
             />
           ) : null}
 
           {active === 'heatmap' ? (
             <HeatmapChart
-              title="一周各时段订单热力分布"
+              title={tr('一周各时段订单热力分布')}
               height={chartHeight}
               exportable={exportable}
               xLabels={['00h', '04h', '08h', '12h', '16h', '20h']}
-              yLabels={['周一', '周二', '周三', '周四', '周五', '周末']}
+              yLabels={['周一', '周二', '周三', '周四', '周五', '周末'].map((d) => tr(d))}
               matrix={[
                 [12, 8, 34, 72, 65, 84],
                 [14, 9, 38, 76, 70, 88],
@@ -990,7 +1003,9 @@ export function DynamicColorBarDemo() {
 
           {active === 'sparkline' ? (
             <section className="ms-biz-card">
-              <h3 className="ms-biz-title">内嵌微趋势图（Sparkline · 当前形态：{sparkVariant}）</h3>
+              <h3 className="ms-biz-title">
+                {tr('内嵌微趋势图')}（Sparkline · {tr('当前形态')}：{sparkVariant}）
+              </h3>
               <div
                 style={{ display: 'flex', flexWrap: 'wrap', gap: '1.5rem', alignItems: 'center' }}
               >

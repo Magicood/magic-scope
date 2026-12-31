@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import { useShowcaseTranslator } from '../core/localeCatalog';
 import {
   type ImplSourceTab,
   type ScenarioImplBundle,
   sliceSourceFile,
 } from '../core/scenarioSourceRegistry';
+import { useThemePrefs } from '../core/themeState';
 import type { FrameworkId } from '../core/types';
 import { CodeBlock, type CodeTabId } from './CodeBlock';
 
@@ -46,6 +48,8 @@ function ImplementationSourceViewer({
   bundle: ScenarioImplBundle;
   preferredFramework?: FrameworkId;
 }) {
+  const prefs = useThemePrefs();
+  const tr = useShowcaseTranslator(prefs.locale);
   const availableTabs = IMPL_TABS.filter((t) => Boolean(bundle.files[t.id]));
   const initialTab: ImplSourceTab =
     preferredFramework && bundle.files[preferredFramework]
@@ -125,13 +129,13 @@ function ImplementationSourceViewer({
               data-active={tab === t.id ? '' : undefined}
               onClick={() => setTab(t.id)}
             >
-              {t.label}
+              {tr(t.label)}
             </button>
           ))}
         </div>
         <div className="sc-codeblock__actions">
           <button type="button" className="sc-codebtn" onClick={copyCode} disabled={!code}>
-            {copied ? '已复制 ✓' : '复制实现源码'}
+            {copied ? tr('已复制 ✓') : tr('复制实现源码')}
           </button>
         </div>
       </div>
@@ -139,11 +143,13 @@ function ImplementationSourceViewer({
       {entry && (
         <div className="sc-impl-meta">
           <span className="sc-impl-path">
-            源文件：<code>{entry.path}</code>
-            {lineCount > 0 ? ` · ${lineCount} 行` : ''}
+            {tr('源文件：')}
+            <code>{entry.path}</code>
+            {lineCount > 0 ? ` ${tr(`· ${lineCount} 行`)}` : ''}
           </span>
           <span className="sc-impl-eject">
-            本地弹出定制：<code>{ejectCmd}</code>
+            {tr('本地弹出定制：')}
+            <code>{ejectCmd}</code>
           </span>
         </div>
       )}

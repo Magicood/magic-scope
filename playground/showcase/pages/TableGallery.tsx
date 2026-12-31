@@ -538,8 +538,7 @@ import { Table } from '@magic-scope/vue';
                   <strong>{r.name}</strong>（{r.id}） · 部署区域：{r.region} · 负责人：{r.owner}
                 </div>
                 <div className="ms-biz-muted">
-                  SLA 可用率：{r.sla}% · 当前吞吐：{r.qps.toLocaleString()} req/s · 月度资源成本：¥
-                  {r.cost.toLocaleString()}
+                  {`SLA 可用率：${r.sla}% · 当前吞吐：${r.qps.toLocaleString()} req/s · 月度资源成本：¥${r.cost.toLocaleString()}`}
                 </div>
               </div>
             ),
@@ -721,8 +720,7 @@ import { Table } from '@magic-scope/vue';
                     {isClosed ? '▸' : '▾'} <strong>{gName}</strong>
                   </span>
                   <span className="ms-biz-muted">
-                    {gRows.length} 个实例 · 合计 QPS{' '}
-                    {gRows.reduce((s, r) => s + r.qps, 0).toLocaleString()}
+                    {`${gRows.length} 个实例 · 合计 QPS ${gRows.reduce((s, r) => s + r.qps, 0).toLocaleString()}`}
                   </span>
                 </button>
                 {!isClosed ? (
