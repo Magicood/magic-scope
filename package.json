@@ -25,7 +25,7 @@
     "docs:build": "pnpm gen:docs-tokens && pnpm gen:docs && vitepress build docs",
     "changeset": "changeset",
     "version": "changeset version",
-    "release": "pnpm build && changeset publish",
+    "release": "pnpm build && tsx scripts/publish-packages.ts",
     "play": "vite playground",
     "play:showcase": "vite playground/showcase",
     "build:showcase": "vite build playground/showcase",
