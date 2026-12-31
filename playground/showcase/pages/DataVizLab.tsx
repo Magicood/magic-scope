@@ -7,10 +7,12 @@ import {
   FunnelChart,
   GaugeChart,
   HeatmapChart,
+  Input,
   LineChart,
   PieChart,
   RadarChart,
   ScatterChart,
+  Select,
   Slider,
   Sparkline,
   Switch,
@@ -18,7 +20,12 @@ import {
 import * as MsVue from '@magic-scope/vue';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createApp, h } from 'vue';
-import { getVizCodeSources, VIZ_PROPS_SPEC, type VizId } from '../core/labSnippets';
+import {
+  getVizCodeSources,
+  VIZ_PROPS_SPEC,
+  type VizCodeOptions,
+  type VizId,
+} from '../core/labSnippets';
 import { useShowcaseTranslator } from '../core/localeCatalog';
 import { useThemePrefs } from '../core/themeState';
 import { CodeBlock } from '../ui/CodeBlock';
@@ -148,11 +155,13 @@ const CANDLES = [
   { label: '12/29', open: 136, high: 142, low: 131, close: 139, volume: 2490 },
 ];
 
-function VueVizStage({ id }: { id: VizId }) {
+function VueVizStage({ id, opts }: { id: VizId; opts: VizCodeOptions }) {
   const hostRef = useRef<HTMLDivElement | null>(null);
+  const serialized = JSON.stringify(opts);
   useEffect(() => {
     const el = hostRef.current;
     if (!el) return;
+    const o = JSON.parse(serialized) as VizCodeOptions;
     const map: Record<VizId, unknown> = {
       line: MsVue.LineChart,
       bar: MsVue.BarChart,
@@ -168,43 +177,69 @@ function VueVizStage({ id }: { id: VizId }) {
       'data-grid': MsVue.DataGrid,
     };
     const comp = map[id] as Parameters<typeof h>[0];
-    const props =
-      id === 'data-grid'
-        ? { columns: GRID_COLUMNS, rows: GRID_ROWS, rowKeyField: 'id', height: 320 }
-        : undefined;
-    const app = createApp({ render: () => h(comp, props) });
+    const propsMap: Partial<Record<VizId, Record<string, unknown>>> = {
+      line: { smooth: o.smooth, area: o.area, height: o.chartHeight },
+      bar: { stacked: o.stacked, horizontal: o.horizontal, height: o.chartHeight },
+      pie: { donut: o.donut, rose: o.rose, centerLabel: o.centerLabel },
+      candlestick: { showMa5: o.showMa5 },
+      gauge: { value: o.gaugeVal, unit: o.gaugeUnit },
+      sparkline: { variant: o.sparkVariant, width: 160, height: 42 },
+      'data-grid': {
+        columns: GRID_COLUMNS,
+        rows: GRID_ROWS,
+        rowKeyField: 'id',
+        rowHeight: o.gridRowHeight,
+        height: o.chartHeight,
+      },
+    };
+    const app = createApp({ render: () => h(comp, propsMap[id]) });
     app.mount(el);
     return () => {
       app.unmount();
       el.innerHTML = '';
     };
-  }, [id]);
+  }, [id, serialized]);
   return <div ref={hostRef} style={{ inlineSize: '100%' }} />;
 }
 
-function WcVizStage({ tag, id }: { tag: string; id: VizId }) {
+function WcVizStage({ tag, id, opts }: { tag: string; id: VizId; opts: VizCodeOptions }) {
   const hostRef = useRef<HTMLDivElement | null>(null);
+  const serialized = JSON.stringify(opts);
   useEffect(() => {
     const el = hostRef.current;
     if (!el) return;
+    const o = JSON.parse(serialized) as VizCodeOptions;
     const node = document.createElement(tag) as HTMLElement & {
       gridColumns?: ReadonlyArray<GridColumnDef<GridDemoRow>>;
       gridRows?: ReadonlyArray<GridDemoRow>;
     };
-    el.replaceChildren(node);
-    if (id === 'data-grid') {
-      node.setAttribute('height', '320');
+    if (id === 'line') {
+      node.setAttribute('smooth', String(o.smooth));
+      node.setAttribute('area', String(o.area));
+    } else if (id === 'pie') {
+      node.setAttribute('donut', String(o.donut));
+      node.setAttribute('rose', String(o.rose));
+    } else if (id === 'gauge') {
+      node.setAttribute('value', String(o.gaugeVal));
+      node.setAttribute('unit', o.gaugeUnit);
+    } else if (id === 'sparkline') {
+      node.setAttribute('variant', o.sparkVariant);
+      node.setAttribute('width', '160');
+      node.setAttribute('height', '42');
+    } else if (id === 'data-grid') {
+      node.setAttribute('height', String(o.chartHeight));
       node.gridColumns = GRID_COLUMNS;
       node.gridRows = GRID_ROWS;
     }
+    el.replaceChildren(node);
     return () => {
       el.innerHTML = '';
     };
-  }, [tag, id]);
+  }, [tag, id, serialized]);
   return <div ref={hostRef} style={{ inlineSize: '100%' }} />;
 }
 
-/** 表格与数据可视化独立实验室（100% 纯自研零 ECharts / D3）。 */
+/** 表格与数据可视化独立实验室（100% 纯自研零 ECharts / D3，全量支持三框架实时参数配置）。 */
 export function DataVizLab() {
   const prefs = useThemePrefs();
   const tr = useShowcaseTranslator(prefs.locale);
@@ -212,27 +247,62 @@ export function DataVizLab() {
   const [active, setActive] = useState<VizId>('line');
   const [smooth, setSmooth] = useState(true);
   const [area, setArea] = useState(true);
+  const [showPoints, setShowPoints] = useState(true);
   const [stacked, setStacked] = useState(false);
   const [horizontal, setHorizontal] = useState(false);
   const [donut, setDonut] = useState(true);
   const [rose, setRose] = useState(false);
+  const [centerLabel, setCenterLabel] = useState('总计');
+  const [showMa5, setShowMa5] = useState(true);
   const [gaugeVal, setGaugeVal] = useState(86);
+  const [gaugeUnit, setGaugeUnit] = useState('%');
+  const [chartHeight, setChartHeight] = useState(280);
+  const [exportable, setExportable] = useState(true);
+  const [sparkVariant, setSparkVariant] = useState<'area' | 'line' | 'bar'>('area');
+  const [gridSelectable, setGridSelectable] = useState(true);
+  const [gridRowHeight, setGridRowHeight] = useState(38);
+
+  const opts: VizCodeOptions = useMemo(
+    () => ({
+      smooth,
+      area,
+      showPoints,
+      stacked,
+      horizontal,
+      donut,
+      rose,
+      centerLabel,
+      showMa5,
+      gaugeVal,
+      gaugeUnit,
+      chartHeight,
+      exportable,
+      sparkVariant,
+      gridSelectable,
+      gridRowHeight,
+    }),
+    [
+      smooth,
+      area,
+      showPoints,
+      stacked,
+      horizontal,
+      donut,
+      rose,
+      centerLabel,
+      showMa5,
+      gaugeVal,
+      gaugeUnit,
+      chartHeight,
+      exportable,
+      sparkVariant,
+      gridSelectable,
+      gridRowHeight,
+    ],
+  );
 
   const curMeta = useMemo(() => VIZ_ITEMS.find((i) => i.id === active) ?? VIZ_ITEMS[0], [active]);
-
-  const codeSources = useMemo(
-    () =>
-      getVizCodeSources(active, {
-        smooth,
-        area,
-        stacked,
-        horizontal,
-        donut,
-        rose,
-        gaugeVal,
-      }),
-    [active, smooth, area, stacked, horizontal, donut, rose, gaugeVal],
-  );
+  const codeSources = useMemo(() => getVizCodeSources(active, opts), [active, opts]);
   const propRows = VIZ_PROPS_SPEC[active];
 
   return (
@@ -247,7 +317,7 @@ export function DataVizLab() {
         </h1>
         <p className="sc-studio-hero__desc">
           {tr(
-            '所有坐标漂亮刻度算法、Catmull-Rom 贝塞尔曲线、饼/环/玫瑰扇区、K 线与 MA5 均线、漏斗转化率、十字准星提示与独立 SVG 导出全部从零手写，直接消费 OKLCH 主题令牌并在 React / Vue 3 / Web Components 三端运行。',
+            '所有坐标漂亮刻度算法、Catmull-Rom 贝塞尔曲线、饼/环/玫瑰扇区、K 线与 MA5 均线、漏斗转化率、十字准星提示与独立 SVG 导出全部从零手写，支持实时参数配置并同步生成 React / Vue 3 / Web Components 可运行源码。',
           )}
         </p>
 
@@ -289,78 +359,219 @@ export function DataVizLab() {
         </div>
       </header>
 
+      {/* 全 12 项统一实时参数配置面板（React / Vue 3 / WC 同步生效 + 实时回写下方源码） */}
+      <section className="ms-biz-card sc-param-bar" aria-label={tr('实时参数配置')}>
+        <div className="sc-param-bar__title">⚙ {curMeta.vueName} 实时参数配置</div>
+        <div className="sc-param-bar__controls">
+          {active === 'line' && (
+            <>
+              <Switch size="sm" checked={smooth} onChange={(e) => setSmooth(e.target.checked)}>
+                smooth 平滑曲线
+              </Switch>
+              <Switch size="sm" checked={area} onChange={(e) => setArea(e.target.checked)}>
+                area 面积填充
+              </Switch>
+              <Switch
+                size="sm"
+                checked={showPoints}
+                onChange={(e) => setShowPoints(e.target.checked)}
+              >
+                showPoints 数据点
+              </Switch>
+            </>
+          )}
+          {active === 'bar' && (
+            <>
+              <Switch size="sm" checked={stacked} onChange={(e) => setStacked(e.target.checked)}>
+                stacked 堆叠模式
+              </Switch>
+              <Switch
+                size="sm"
+                checked={horizontal}
+                onChange={(e) => setHorizontal(e.target.checked)}
+              >
+                horizontal 水平条形
+              </Switch>
+            </>
+          )}
+          {active === 'pie' && (
+            <>
+              <Switch size="sm" checked={donut} onChange={(e) => setDonut(e.target.checked)}>
+                donut 环形中心总计
+              </Switch>
+              <Switch size="sm" checked={rose} onChange={(e) => setRose(e.target.checked)}>
+                rose 南丁格尔玫瑰
+              </Switch>
+              <div className="sc-param-inline">
+                <span>centerLabel</span>
+                <Input
+                  size="sm"
+                  aria-label="环形中心标题"
+                  value={centerLabel}
+                  onChange={(e) => setCenterLabel(e.target.value)}
+                />
+              </div>
+            </>
+          )}
+          {active === 'candlestick' && (
+            <Switch size="sm" checked={showMa5} onChange={(e) => setShowMa5(e.target.checked)}>
+              showMa5 叠加 5 日均线
+            </Switch>
+          )}
+          {active === 'gauge' && (
+            <>
+              <div className="sc-param-inline" style={{ minInlineSize: '11rem' }}>
+                <span>value: {gaugeVal}</span>
+                <Slider
+                  size="sm"
+                  min={0}
+                  max={100}
+                  value={gaugeVal}
+                  onValueChange={setGaugeVal}
+                  aria-label="调整仪表盘数值"
+                />
+              </div>
+              <div className="sc-param-inline">
+                <span>unit</span>
+                <Select
+                  size="sm"
+                  aria-label="单位"
+                  value={gaugeUnit}
+                  options={[
+                    { value: '%', label: '% 百分比' },
+                    { value: 'ms', label: 'ms 延迟' },
+                    { value: '分', label: '分 评分' },
+                  ]}
+                  onChange={(v) => setGaugeUnit(String(v))}
+                />
+              </div>
+            </>
+          )}
+          {active === 'sparkline' && (
+            <>
+              <div className="sc-param-inline">
+                <span>variant</span>
+                <Select
+                  size="sm"
+                  aria-label="微图形态"
+                  value={sparkVariant}
+                  options={[
+                    { value: 'area', label: 'area 面积微图' },
+                    { value: 'line', label: 'line 纯折线' },
+                    { value: 'bar', label: 'bar 微柱状图' },
+                  ]}
+                  onChange={(v) => setSparkVariant(v as 'area' | 'line' | 'bar')}
+                />
+              </div>
+              <Switch size="sm" checked={smooth} onChange={(e) => setSmooth(e.target.checked)}>
+                smooth 平滑
+              </Switch>
+            </>
+          )}
+          {active === 'data-grid' && (
+            <>
+              <Switch
+                size="sm"
+                checked={gridSelectable}
+                onChange={(e) => setGridSelectable(e.target.checked)}
+              >
+                selectable 批量勾选
+              </Switch>
+              <div className="sc-param-inline">
+                <span>rowHeight</span>
+                <Select
+                  size="sm"
+                  aria-label="单行高度"
+                  value={String(gridRowHeight)}
+                  options={[
+                    { value: '32', label: '32px 紧凑' },
+                    { value: '38', label: '38px 标准' },
+                    { value: '46', label: '46px 宽松' },
+                  ]}
+                  onChange={(v) => setGridRowHeight(Number(v))}
+                />
+              </div>
+            </>
+          )}
+          {active !== 'sparkline' && active !== 'enterprise-table' && (
+            <div className="sc-param-inline">
+              <span>height</span>
+              <Select
+                size="sm"
+                aria-label="图表高度"
+                value={String(chartHeight)}
+                options={[
+                  { value: '240', label: '240px 紧凑' },
+                  { value: '280', label: '280px 默认' },
+                  { value: '340', label: '340px 宽松' },
+                ]}
+                onChange={(v) => setChartHeight(Number(v))}
+              />
+            </div>
+          )}
+          {curMeta.group === 'chart' && active !== 'sparkline' && (
+            <Switch
+              size="sm"
+              checked={exportable}
+              onChange={(e) => setExportable(e.target.checked)}
+            >
+              exportable 导出 SVG
+            </Switch>
+          )}
+          {active === 'enterprise-table' && (
+            <span className="ms-biz-muted">
+              支持列头拖拽宽、左右固定、树形展开与底部汇总（详见下方完整配置表）
+            </span>
+          )}
+        </div>
+      </section>
+
       {fw === 'react' ? (
         <section style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
           {active === 'line' ? (
-            <>
-              <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
-                <Switch size="sm" checked={smooth} onChange={(e) => setSmooth(e.target.checked)}>
-                  平滑贝塞尔曲线
-                </Switch>
-                <Switch size="sm" checked={area} onChange={(e) => setArea(e.target.checked)}>
-                  面积渐变填充
-                </Switch>
-              </div>
-              <LineChart
-                title="多渠道月度营收与复购趋势"
-                subtitle="悬停触发十字准星与多系列数据卡，点击顶部图例可动态显隐任意系列"
-                labels={MONTHS}
-                series={LINE_SERIES}
-                smooth={smooth}
-                area={area}
-              />
-            </>
+            <LineChart
+              title="多渠道月度营收与复购趋势"
+              subtitle="悬停触发十字准星与多系列数据卡，点击顶部图例可动态显隐任意系列"
+              labels={MONTHS}
+              series={LINE_SERIES}
+              smooth={smooth}
+              area={area}
+              showPoints={showPoints}
+              height={chartHeight}
+              exportable={exportable}
+            />
           ) : null}
 
           {active === 'bar' ? (
-            <>
-              <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
-                <Switch size="sm" checked={stacked} onChange={(e) => setStacked(e.target.checked)}>
-                  堆叠模式
-                </Switch>
-                <Switch
-                  size="sm"
-                  checked={horizontal}
-                  onChange={(e) => setHorizontal(e.target.checked)}
-                >
-                  水平条形图
-                </Switch>
-              </div>
-              <BarChart
-                title="各月成交渠道柱状对比"
-                subtitle="支持分组柱状 / 堆叠柱状 / 水平条形即时切换"
-                labels={MONTHS}
-                series={LINE_SERIES.slice(0, 2)}
-                stacked={stacked}
-                horizontal={horizontal}
-              />
-            </>
+            <BarChart
+              title="各月成交渠道柱状对比"
+              subtitle="支持分组柱状 / 堆叠柱状 / 水平条形即时切换"
+              labels={MONTHS}
+              series={LINE_SERIES.slice(0, 2)}
+              stacked={stacked}
+              horizontal={horizontal}
+              height={chartHeight}
+              exportable={exportable}
+            />
           ) : null}
 
           {active === 'pie' ? (
-            <>
-              <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
-                <Switch size="sm" checked={donut} onChange={(e) => setDonut(e.target.checked)}>
-                  环形中心总计 (Donut)
-                </Switch>
-                <Switch size="sm" checked={rose} onChange={(e) => setRose(e.target.checked)}>
-                  南丁格尔玫瑰图 (Rose)
-                </Switch>
-              </div>
-              <PieChart
-                title="收银台支付渠道占比分布"
-                subtitle="悬停扇区外扩高亮并实时更新中心指标"
-                donut={donut}
-                rose={rose}
-                data={[
-                  { label: '支付宝支付', value: 4280 },
-                  { label: '微信支付', value: 3820 },
-                  { label: '银联云闪付', value: 1460 },
-                  { label: '信用卡分期', value: 890 },
-                  { label: '对公转账', value: 540 },
-                ]}
-              />
-            </>
+            <PieChart
+              title="收银台支付渠道占比分布"
+              subtitle="悬停扇区外扩高亮并实时更新中心指标"
+              donut={donut}
+              rose={rose}
+              centerLabel={centerLabel}
+              height={chartHeight}
+              exportable={exportable}
+              data={[
+                { label: '支付宝支付', value: 4280 },
+                { label: '微信支付', value: 3820 },
+                { label: '银联云闪付', value: 1460 },
+                { label: '信用卡分期', value: 890 },
+                { label: '对公转账', value: 540 },
+              ]}
+            />
           ) : null}
 
           {active === 'candlestick' ? (
@@ -368,12 +579,17 @@ export function DataVizLab() {
               title="数字资产 / 股票 OHLC K 线 + MA5 均线 + 成交量"
               subtitle="纯自研金融行情几何引擎，悬停查看开高低收与 MA5"
               data={CANDLES}
+              showMa5={showMa5}
+              height={chartHeight}
+              exportable={exportable}
             />
           ) : null}
 
           {active === 'radar' ? (
             <RadarChart
               title="组件库工程维度雷达评估"
+              height={chartHeight}
+              exportable={exportable}
               axes={[
                 { label: '运行时性能', max: 100 },
                 { label: '无障碍 A11y', max: 100 },
@@ -394,6 +610,8 @@ export function DataVizLab() {
               title="商品客单价 × 转化率 × 销量气泡图"
               xLabel="客单价 (¥)"
               yLabel="转化率 (%)"
+              height={chartHeight}
+              exportable={exportable}
               data={[
                 { x: 120, y: 8.4, size: 11, label: '数据线配件', group: '高转化标品' },
                 { x: 299, y: 6.2, size: 14, label: '磁吸底座', group: '高转化标品' },
@@ -408,6 +626,8 @@ export function DataVizLab() {
             <FunnelChart
               title="电商全链路转化漏斗"
               subtitle="自动计算每层环比转化率与顶层累计转化率"
+              height={chartHeight}
+              exportable={exportable}
               stages={[
                 { label: '商品曝光', value: 120000 },
                 { label: '详情浏览', value: 48600 },
@@ -419,29 +639,21 @@ export function DataVizLab() {
           ) : null}
 
           {active === 'gauge' ? (
-            <>
-              <div style={{ maxInlineSize: '18rem' }}>
-                <Slider
-                  size="sm"
-                  min={0}
-                  max={100}
-                  value={gaugeVal}
-                  onValueChange={setGaugeVal}
-                  aria-label="调整仪表盘数值"
-                />
-              </div>
-              <GaugeChart
-                title="核心支付网关实时可用率"
-                value={gaugeVal}
-                unit="%"
-                label="低于 50% 自动切换告警色"
-              />
-            </>
+            <GaugeChart
+              title="核心支付网关实时可用率"
+              value={gaugeVal}
+              unit={gaugeUnit}
+              height={chartHeight}
+              exportable={exportable}
+              label="低于 50% 自动切换告警色"
+            />
           ) : null}
 
           {active === 'heatmap' ? (
             <HeatmapChart
               title="一周各时段订单热力分布"
+              height={chartHeight}
+              exportable={exportable}
               xLabels={['00h', '04h', '08h', '12h', '16h', '20h']}
               yLabels={['周一', '周二', '周三', '周四', '周五', '周末']}
               matrix={[
@@ -457,36 +669,39 @@ export function DataVizLab() {
 
           {active === 'sparkline' ? (
             <section className="ms-biz-card">
-              <h3 className="ms-biz-title">内嵌微趋势图（Sparkline：折线 / 面积 / 柱状）</h3>
+              <h3 className="ms-biz-title">内嵌微趋势图（Sparkline · 当前形态：{sparkVariant}）</h3>
               <div
                 style={{ display: 'flex', flexWrap: 'wrap', gap: '1.5rem', alignItems: 'center' }}
               >
                 <div>
-                  <div className="ms-biz-muted">面积微图</div>
+                  <div className="ms-biz-muted">主色趋势</div>
                   <Sparkline
                     data={[14, 22, 18, 31, 29, 44, 52]}
-                    variant="area"
-                    width={150}
-                    height={40}
+                    variant={sparkVariant}
+                    smooth={smooth}
+                    width={160}
+                    height={42}
                   />
                 </div>
                 <div>
-                  <div className="ms-biz-muted">纯折线微图</div>
+                  <div className="ms-biz-muted">信息蓝趋势</div>
                   <Sparkline
                     data={[40, 38, 45, 36, 42, 51, 58]}
-                    variant="line"
-                    width={150}
-                    height={40}
+                    variant={sparkVariant}
+                    smooth={smooth}
+                    width={160}
+                    height={42}
                     color="var(--ms-color-info)"
                   />
                 </div>
                 <div>
-                  <div className="ms-biz-muted">微柱状图</div>
+                  <div className="ms-biz-muted">正向增长</div>
                   <Sparkline
                     data={[18, 28, 22, 39, 34, 48, 42, 55]}
-                    variant="bar"
-                    width={150}
-                    height={40}
+                    variant={sparkVariant}
+                    smooth={smooth}
+                    width={160}
+                    height={42}
                     color="var(--ms-color-success)"
                   />
                 </div>
@@ -496,13 +711,20 @@ export function DataVizLab() {
 
           {active === 'enterprise-table' ? <EnterpriseTable /> : null}
           {active === 'data-grid' ? (
-            <DataGrid rows={GRID_ROWS} columns={GRID_COLUMNS} rowKey={(r) => r.id} height={320} />
+            <DataGrid
+              rows={GRID_ROWS}
+              columns={GRID_COLUMNS}
+              rowKey={(r) => r.id}
+              rowHeight={gridRowHeight}
+              selectable={gridSelectable}
+              height={chartHeight}
+            />
           ) : null}
         </section>
       ) : fw === 'vue' ? (
-        <VueVizStage id={active} />
+        <VueVizStage id={active} opts={opts} />
       ) : (
-        <WcVizStage tag={curMeta.wcTag} id={active} />
+        <WcVizStage tag={curMeta.wcTag} id={active} opts={opts} />
       )}
 
       <div className="sc-icon-inspector__code">

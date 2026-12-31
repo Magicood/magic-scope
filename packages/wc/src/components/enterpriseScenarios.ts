@@ -12,6 +12,7 @@ import { defineElement, hEl, MsElement } from '../base';
 
 /** `<ms-enterprise-form>` —— 原生企业级多步联动与子表表单。 */
 export class MsEnterpriseFormElement extends MsElement {
+  static observedAttributes = ['title', 'storage-key'];
   private _engine = createEnterpriseFormEngine({
     steps: [
       { id: 'basic', title: '1. 基础信息' },
@@ -115,6 +116,7 @@ export class MsEnterpriseFormElement extends MsElement {
 
 /** `<ms-enterprise-table>` —— 原生多级表头、树形懒加载与汇总表格。 */
 export class MsEnterpriseTableElement extends MsElement {
+  static observedAttributes = ['title', 'storage-key'];
   private _engine = createEnterpriseTableEngine({
     columns: [
       { key: 'unit', title: '组织单元', width: 180, pinned: 'left' },
@@ -228,6 +230,7 @@ export class MsEnterpriseTableElement extends MsElement {
 
 /** `<ms-approval-workflow>` —— 原生企业条件审批流与路径仿真。 */
 export class MsApprovalWorkflowElement extends MsElement {
+  static observedAttributes = ['title', 'current-user'];
   private _engine = createApprovalWorkflowEngine(
     [
       {
@@ -323,6 +326,7 @@ export class MsApprovalWorkflowElement extends MsElement {
 
 /** `<ms-permission-matrix>` —— 原生 RBAC 权限矩阵与脱敏台。 */
 export class MsPermissionMatrixElement extends MsElement {
+  static observedAttributes = ['title', 'readonly'];
   private _engine = createPermissionMatrixEngine(
     [
       {
@@ -392,6 +396,7 @@ export class MsPermissionMatrixElement extends MsElement {
 
 /** `<ms-import-wizard>` —— 原生 CSV 清洗导入向导。 */
 export class MsImportWizardElement extends MsElement {
+  static observedAttributes = ['title'];
   private _engine = createImportWizardEngine(
     [
       { key: 'name', label: '姓名', required: true },
@@ -435,6 +440,7 @@ export class MsImportWizardElement extends MsElement {
 
 /** `<ms-audit-trail>` —— 原生合规审计追踪与快照回滚。 */
 export class MsAuditTrailElement extends MsElement {
+  static observedAttributes = ['title'];
   private _engine = createAuditTrailEngine([
     {
       id: 'AUD-W01',

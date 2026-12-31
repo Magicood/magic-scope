@@ -1042,6 +1042,111 @@ import { ScrollArea, List } from '@magic-scope/vue';
           <CodeBlock sources={scrollSwipeCode} preferredFramework={physicsFw} defaultOpen />
         </div>
       </section>
+
+      <section className="ms-biz-card sc-api-spec" aria-label="动效与物理手势核心参数配置表">
+        <div className="ms-biz-head">
+          <h3 className="ms-biz-title">动效、3D 光学与物理手势 · 核心参数与全局令牌速查</h3>
+          <span className="ms-biz-muted">React / Vue 3 / Web Components / CSS Tokens 全覆盖</span>
+        </div>
+        <div className="sc-api-table-wrap">
+          <table className="sc-api-table">
+            <thead>
+              <tr>
+                <th>组件 / 属性 / CSS 变量</th>
+                <th>可选值 / 类型</th>
+                <th>默认值</th>
+                <th>配置说明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <code>&lt;Reveal variant /&gt;</code>
+                </td>
+                <td>
+                  <code>'fade' | 'slide-up' | 'scale' | 'blur' | 'flip' | 'clip'</code>
+                </td>
+                <td>
+                  <code>'slide-up'</code>
+                </td>
+                <td>入场动效预设，配合 IntersectionObserver 滚入视口自动触发</td>
+              </tr>
+              <tr>
+                <td>
+                  <code>&lt;Reveal delay / duration / once /&gt;</code>
+                </td>
+                <td>
+                  <code>number / number / boolean</code>
+                </td>
+                <td>
+                  <code>0 / 480 / true</code>
+                </td>
+                <td>错峰延迟（ms）、动画时长（ms）及是否仅播放一次</td>
+              </tr>
+              <tr>
+                <td>
+                  <code>&lt;Card tilt / spotlight /&gt;</code>
+                </td>
+                <td>
+                  <code>boolean</code>
+                </td>
+                <td>
+                  <code>false</code>
+                </td>
+                <td>开启 GPU 合成层 3D 光学倾斜与鼠标径向聚光灯棱线折射</td>
+              </tr>
+              <tr>
+                <td>
+                  <code>&lt;ScrollArea onRefresh / onLoadMore /&gt;</code>
+                </td>
+                <td>
+                  <code>() =&gt; Promise&lt;void&gt;</code>
+                </td>
+                <td>
+                  <code>可选</code>
+                </td>
+                <td>内置橡皮筋阻尼下拉刷新与触底自动分页加载（零外包依赖）</td>
+              </tr>
+              <tr>
+                <td>
+                  <code>&lt;List.Item leftActions / rightActions /&gt;</code>
+                </td>
+                <td>
+                  <code>SwipeActionItem[]</code>
+                </td>
+                <td>
+                  <code>[]</code>
+                </td>
+                <td>为列表条目注入左右滑出操作槽与 onSwipeAction 动作回调</td>
+              </tr>
+              <tr>
+                <td>
+                  <code>data-ms-motion / data-ms-fx</code>
+                </td>
+                <td>
+                  <code>'full' | 'subtle' | 'off'</code>
+                </td>
+                <td>
+                  <code>'full'</code>
+                </td>
+                <td>挂在 html 根节点或 ConfigProvider，全局降级/关闭动效与光效</td>
+              </tr>
+              <tr>
+                <td>
+                  <code>--ms-dur-fast / --ms-dur-base / --ms-ease-spring</code>
+                </td>
+                <td>
+                  <code>CSS Custom Properties</code>
+                </td>
+                <td>
+                  <code>140ms / 240ms</code>
+                </td>
+                <td>可在项目 CSS 中直接覆盖，统一调节全站动效节奏与弹性曲线</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
     </article>
   );
 }

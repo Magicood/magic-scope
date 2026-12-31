@@ -135,16 +135,21 @@ export const SplitWorkbench = defineComponent({
 /* —— ImageCropper (Vue 3) —— */
 export const ImageCropper = defineComponent({
   name: 'MsImageCropper',
+  props: {
+    initialImageUrl: { type: String, default: '' },
+    defaultAspect: { type: String as PropType<CropAspectPreset>, default: '16:9' },
+  },
   emits: ['export'],
-  setup(_, { emit }) {
-    const srcUrl = ref('');
-    const aspect = ref<CropAspectPreset>('16:9');
+  setup(props, { emit }) {
+    const srcUrl = ref(props.initialImageUrl);
+    const aspect = ref<CropAspectPreset>(props.defaultAspect);
     const rect = ref<CropRect>({ x: 0.12, y: 0.12, width: 0.76, height: 0.72 });
     const rotation = ref<0 | 90 | 180 | 270>(0);
     const filter = ref<CropFilterPreset>('none');
     const status = ref('内置 1200×720 合成样图，支持比例裁切、旋转与滤镜实时预览');
 
     onMounted(async () => {
+      if (props.initialImageUrl) return;
       try {
         const blob = await createSyntheticSampleImageBlob(1200, 720);
         srcUrl.value = URL.createObjectURL(blob);

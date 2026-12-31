@@ -11,7 +11,7 @@ import {
 import { getProps } from '../core/props';
 import { getShowcaseText } from '../core/showcaseI18n';
 import { useThemePrefs } from '../core/themeState';
-import { buildExampleSources } from '../core/transpileDemo';
+import { buildExampleSources, buildInteractiveSnippet } from '../core/transpileDemo';
 import type { ComponentDoc } from '../core/types';
 import type { Control, ControlValues } from '../types';
 import { CodeBlock } from '../ui/CodeBlock';
@@ -281,19 +281,22 @@ export function ComponentDocV2({
             </aside>
           )}
         </div>
-        {fw !== 'react' && (
-          <div className="sc-fw-snippet">
-            <CodeBlock
-              key={`${meta.id}-${fw}`}
-              defaultOpen
-              preferredFramework={fw}
-              sources={{
-                vue: getFrameworkSnippet(meta.id, 'vue', localizedValues),
-                wc: getFrameworkSnippet(meta.id, 'wc', localizedValues),
-              }}
-            />
-          </div>
-        )}
+        <div className="sc-fw-snippet">
+          <CodeBlock
+            key={`${meta.id}-playground`}
+            defaultOpen
+            preferredFramework={fw}
+            sources={{
+              react: buildInteractiveSnippet(meta.id, 'react', localizedValues),
+              ...(multi
+                ? {
+                    vue: getFrameworkSnippet(meta.id, 'vue', localizedValues),
+                    wc: getFrameworkSnippet(meta.id, 'wc', localizedValues),
+                  }
+                : {}),
+            }}
+          />
+        </div>
       </section>
 
       {react.demos.length > 0 && (

@@ -175,8 +175,11 @@ export function UsageGuidePanel({
     <section className="sc-guide" data-open={open ? '' : undefined}>
       <div className="sc-guide__head">
         <div className="sc-guide__meta">
-          <span className="sc-guide__badge">{hasImpl ? '源码与说明' : '使用说明'}</span>
+          <span className="sc-guide__badge">{hasImpl ? '源码与参数' : '代码与参数'}</span>
           <strong className="sc-guide__title">{guide.title}</strong>
+          {guide.apis.length > 0 && (
+            <span className="sc-guide__pill">{guide.apis.length} 项核心配置</span>
+          )}
           {guide.requirement && <span className="sc-guide__pill">{guide.requirement}</span>}
         </div>
         <div className="sc-guide__head-actions">
@@ -190,7 +193,7 @@ export function UsageGuidePanel({
                 data-active={view === 'demo' ? '' : undefined}
                 onClick={() => setView('demo')}
               >
-                示例源码
+                代码与参数表
               </button>
               {hasImpl && (
                 <button
@@ -204,16 +207,6 @@ export function UsageGuidePanel({
                   组件实现源码
                 </button>
               )}
-              <button
-                type="button"
-                role="tab"
-                aria-selected={view === 'api'}
-                className="sc-codetab"
-                data-active={view === 'api' ? '' : undefined}
-                onClick={() => setView('api')}
-              >
-                API 与使用说明
-              </button>
             </div>
           )}
           <button
@@ -222,7 +215,7 @@ export function UsageGuidePanel({
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
           >
-            {open ? '收起 ▲' : '查看示例与源码 ▼'}
+            {open ? '收起 ▲' : '展开代码与参数配置 ▼'}
           </button>
         </div>
       </div>
@@ -235,6 +228,12 @@ export function UsageGuidePanel({
                 <strong>与上方实景 1:1 对应：</strong>
                 {guide.summary}
               </p>
+              {guide.fallback && (
+                <p className="sc-guide__fallback">
+                  <strong>降级策略：</strong>
+                  {guide.fallback}
+                </p>
+              )}
               <div className="sc-guide__code">
                 <CodeBlock
                   sources={guide.sources}
@@ -242,40 +241,14 @@ export function UsageGuidePanel({
                   defaultOpen
                 />
               </div>
-            </>
-          )}
-
-          {view === 'impl' && guide.impl && (
-            <>
-              <p className="sc-guide__summary">
-                <strong>仓库真实源文件直读（零伪代码、永不漂移）：</strong>
-                可切换查看 React / Vue 3 / Web Components 组件层以及 <code>@magic-scope/core</code>{' '}
-                纯自研无头引擎的完整实现源码。
-              </p>
-              <ImplementationSourceViewer
-                bundle={guide.impl}
-                preferredFramework={preferredFramework}
-              />
-            </>
-          )}
-
-          {view === 'api' && (
-            <>
-              <p className="sc-guide__summary">{guide.summary}</p>
-              {guide.fallback && (
-                <p className="sc-guide__fallback">
-                  <strong>降级策略：</strong>
-                  {guide.fallback}
-                </p>
-              )}
               {guide.apis.length > 0 && (
-                <div className="sc-table-wrap">
+                <div className="sc-table-wrap" style={{ marginBlockStart: '0.75rem' }}>
                   <table className="sc-proptable sc-guide__table">
                     <thead>
                       <tr>
-                        <th>Props / 函数 / 端点</th>
+                        <th>Props / 属性 / 函数</th>
                         <th>类型 / 签名</th>
-                        <th>说明</th>
+                        <th>配置说明</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -294,6 +267,20 @@ export function UsageGuidePanel({
                   </table>
                 </div>
               )}
+            </>
+          )}
+
+          {view === 'impl' && guide.impl && (
+            <>
+              <p className="sc-guide__summary">
+                <strong>仓库真实源文件直读（零伪代码、永不漂移）：</strong>
+                可切换查看 React / Vue 3 / Web Components 组件层以及 <code>@magic-scope/core</code>{' '}
+                纯自研无头引擎的完整实现源码。
+              </p>
+              <ImplementationSourceViewer
+                bundle={guide.impl}
+                preferredFramework={preferredFramework}
+              />
             </>
           )}
         </div>

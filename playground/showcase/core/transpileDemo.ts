@@ -20,18 +20,55 @@ function formatAttrVal(val: unknown): string {
 }
 
 /**
- * 根据实时参数面板 values 生成完整的 Vue 3 / Web Components 演示代码，
- * 避免出现无意义的空标签占位代码。
+ * 根据实时参数面板 values 生成完整的 React / Vue 3 / Web Components 演示代码，
+ * 让用户在右侧调节任意参数后都能直接复制带完整参数配置的可运行代码。
  */
 export function buildInteractiveSnippet(
   id: string,
-  fw: 'vue' | 'wc',
+  fw: 'react' | 'vue' | 'wc',
   values: ControlValues,
 ): string {
   const pascal = toPascal(id);
   const entries = Object.entries(values).filter(
     ([, v]) => v !== undefined && v !== '' && v !== false,
   );
+
+  if (fw === 'react') {
+    const childEntry = entries.find(([k]) => k === 'children');
+    const propEntries = entries.filter(([k]) => k !== 'children');
+    const jsxProps = propEntries
+      .map(([k, v]) => {
+        if (v === true) return k;
+        if (typeof v === 'string') return `${k}=${JSON.stringify(v)}`;
+        return `${k}={${JSON.stringify(v)}}`;
+      })
+      .join(' ');
+    const openTag = jsxProps ? `<${pascal} ${jsxProps}` : `<${pascal}`;
+    if (id === 'dialog' || id === 'drawer' || id === 'alert-dialog') {
+      return `import { useState } from 'react';
+import { Button, ${pascal} } from '@magic-scope/react';
+import '@magic-scope/react/styles.css';
+
+export function Demo() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>打开 ${pascal}</Button>
+      ${openTag} open={open} onClose={() => setOpen(false)}>
+        <${pascal}.Body>基于原生 dialog 顶层元素与 @magic-scope/core 托管焦点与滚动锁。</${pascal}.Body>
+      </${pascal}>
+    </>
+  );
+}`;
+    }
+    const body = childEntry ? `>${String(childEntry[1])}</${pascal}>` : ' />';
+    return `import { ${pascal} } from '@magic-scope/react';
+import '@magic-scope/react/styles.css';
+
+export function Demo() {
+  return ${openTag}${body};
+}`;
+  }
 
   if (fw === 'vue') {
     const vueProps = entries

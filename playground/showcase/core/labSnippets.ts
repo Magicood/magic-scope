@@ -34,14 +34,41 @@ export interface PropSpecRow {
 export interface VizCodeOptions {
   readonly smooth: boolean;
   readonly area: boolean;
+  readonly showPoints: boolean;
   readonly stacked: boolean;
   readonly horizontal: boolean;
   readonly donut: boolean;
   readonly rose: boolean;
+  readonly centerLabel: string;
+  readonly showMa5: boolean;
   readonly gaugeVal: number;
+  readonly gaugeUnit: string;
+  readonly chartHeight: number;
+  readonly exportable: boolean;
+  readonly sparkVariant: 'area' | 'line' | 'bar';
+  readonly gridSelectable: boolean;
+  readonly gridRowHeight: number;
 }
 
-/** 生成 12 项表格与图表（React / Vue 3 / Web Components）的完整可运行代码（含数据、配置项与样式引入）。 */
+export interface CompositeCodeOptions {
+  readonly zoomScale: number;
+  readonly productPrice: number;
+  readonly freeShipThreshold: number;
+  readonly couponCode: string;
+  readonly cashierAmount: number;
+  readonly defaultYearly: boolean;
+  readonly currency: string;
+  readonly authMode: 'login' | 'otp' | 'register';
+  readonly allowPostReview: boolean;
+  readonly addressTitle: string;
+  readonly lightboxScale: number;
+  readonly beforeLabel: string;
+  readonly afterLabel: string;
+  readonly initialPercent: number;
+  readonly kpiVariant: 'area' | 'line' | 'bar';
+}
+
+/** 生成 12 项表格与图表（React / Vue 3 / Web Components）的完整可运行代码（实时同步参数面板）。 */
 export function getVizCodeSources(
   id: VizId,
   opts: VizCodeOptions,
@@ -68,9 +95,9 @@ export function RevenueLineDemo() {
       series={series}
       smooth={${opts.smooth}}
       area={${opts.area}}
-      showPoints
-      height={280}
-      exportable
+      showPoints={${opts.showPoints}}
+      height={${opts.chartHeight}}
+      exportable={${opts.exportable}}
     />
   );
 }`,
@@ -93,7 +120,7 @@ const series = [
     :series="series"
     :smooth="${opts.smooth}"
     :area="${opts.area}"
-    :height="280"
+    :height="${opts.chartHeight}"
   />
 </template>`,
         wc: `<script type="module">
@@ -131,8 +158,8 @@ export function ChannelBarDemo() {
       series={series}
       stacked={${opts.stacked}}
       horizontal={${opts.horizontal}}
-      height={280}
-      exportable
+      height={${opts.chartHeight}}
+      exportable={${opts.exportable}}
     />
   );
 }`,
@@ -154,7 +181,7 @@ const series = [
     :series="series"
     :stacked="${opts.stacked}"
     :horizontal="${opts.horizontal}"
-    :height="280"
+    :height="${opts.chartHeight}"
   />
 </template>`,
         wc: `<script type="module">
@@ -191,9 +218,9 @@ export function PaymentPieDemo() {
       data={paymentShare}
       donut={${opts.donut}}
       rose={${opts.rose}}
-      centerLabel="总计"
-      height={260}
-      exportable
+      centerLabel=${JSON.stringify(opts.centerLabel)}
+      height={${opts.chartHeight}}
+      exportable={${opts.exportable}}
     />
   );
 }`,
@@ -216,7 +243,7 @@ const paymentShare = [
     :data="paymentShare"
     :donut="${opts.donut}"
     :rose="${opts.rose}"
-    center-label="总计"
+    center-label=${JSON.stringify(opts.centerLabel)}
   />
 </template>`,
         wc: `<script type="module">
@@ -255,9 +282,9 @@ export function FinanceKLineDemo() {
       title="数字资产 / 股票 OHLC K 线 + MA5 均线 + 成交量"
       subtitle="悬停任意交易日查看开高低收与 MA5"
       data={candles}
-      showMa5
-      height={300}
-      exportable
+      showMa5={${opts.showMa5}}
+      height={${opts.chartHeight}}
+      exportable={${opts.exportable}}
     />
   );
 }`,
@@ -275,7 +302,7 @@ const candles = [
 </script>
 
 <template>
-  <CandlestickChart title="金融 OHLC K 线 + MA5" :data="candles" show-ma5 />
+  <CandlestickChart title="金融 OHLC K 线 + MA5" :data="candles" :show-ma5="${opts.showMa5}" />
 </template>`,
         wc: `<script type="module">
   import '@magic-scope/styles';
@@ -314,8 +341,8 @@ export function QualityRadarDemo() {
       title="组件库工程维度雷达评估"
       axes={axes}
       series={series}
-      height={300}
-      exportable
+      height={${opts.chartHeight}}
+      exportable={${opts.exportable}}
     />
   );
 }`,
@@ -373,8 +400,8 @@ export function BubbleScatterDemo() {
       xLabel="客单价 (¥)"
       yLabel="转化率 (%)"
       data={points}
-      height={260}
-      exportable
+      height={${opts.chartHeight}}
+      exportable={${opts.exportable}}
     />
   );
 }`,
@@ -423,8 +450,8 @@ export function ConversionFunnelDemo() {
       title="电商全链路转化漏斗"
       subtitle="自动计算每层环比转化率与顶层累计转化率"
       stages={stages}
-      height={250}
-      exportable
+      height={${opts.chartHeight}}
+      exportable={${opts.exportable}}
     />
   );
 }`,
@@ -467,10 +494,10 @@ export function SlaGaugeDemo() {
       value={${opts.gaugeVal}}
       min={0}
       max={100}
-      unit="%"
+      unit=${JSON.stringify(opts.gaugeUnit)}
       label="低于 50% 自动切换告警色"
-      height={220}
-      exportable
+      height={${opts.chartHeight}}
+      exportable={${opts.exportable}}
     />
   );
 }`,
@@ -485,7 +512,7 @@ import { GaugeChart } from '@magic-scope/vue';
     :value="${opts.gaugeVal}"
     :min="0"
     :max="100"
-    unit="%"
+    unit=${JSON.stringify(opts.gaugeUnit)}
     label="SLA 实时可用率"
   />
 </template>`,
@@ -500,7 +527,7 @@ import { GaugeChart } from '@magic-scope/vue';
   value="${opts.gaugeVal}"
   min="0"
   max="100"
-  unit="%"
+  unit=${JSON.stringify(opts.gaugeUnit)}
   label="SLA 实时可用率"
 ></ms-gauge-chart>`,
       };
@@ -528,8 +555,8 @@ export function OrderHeatmapDemo() {
       xLabels={xLabels}
       yLabels={yLabels}
       matrix={matrix}
-      height={240}
-      exportable
+      height={${opts.chartHeight}}
+      exportable={${opts.exportable}}
     />
   );
 }`,
@@ -568,11 +595,14 @@ import { Sparkline } from '@magic-scope/react/scenarios';
 
 export function SparklineRowDemo() {
   return (
-    <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
-      <Sparkline data={[14, 22, 18, 31, 29, 44, 52]} variant="area" width={150} height={40} />
-      <Sparkline data={[40, 38, 45, 36, 42, 51, 58]} variant="line" color="var(--ms-color-info)" />
-      <Sparkline data={[18, 28, 22, 39, 34, 48, 55]} variant="bar" color="var(--ms-color-success)" />
-    </div>
+    <Sparkline
+      data={[14, 22, 18, 31, 29, 44, 52]}
+      variant=${JSON.stringify(opts.sparkVariant)}
+      smooth={${opts.smooth}}
+      width={160}
+      height={42}
+      color="var(--ms-color-primary)"
+    />
   );
 }`,
         vue: `<script setup lang="ts">
@@ -581,7 +611,7 @@ import { Sparkline } from '@magic-scope/vue';
 </script>
 
 <template>
-  <Sparkline :data="[14, 22, 18, 31, 29, 44, 52]" variant="area" :width="150" :height="40" />
+  <Sparkline :data="[14, 22, 18, 31, 29, 44, 52]" variant=${JSON.stringify(opts.sparkVariant)} :width="160" :height="42" />
 </template>`,
         wc: `<script type="module">
   import '@magic-scope/styles';
@@ -591,8 +621,9 @@ import { Sparkline } from '@magic-scope/vue';
 
 <ms-sparkline
   data='[14,22,18,31,29,44,52]'
-  width="150"
-  height="40"
+  variant=${JSON.stringify(opts.sparkVariant)}
+  width="160"
+  height="42"
   color="var(--ms-color-primary)"
 ></ms-sparkline>`,
       };
@@ -606,7 +637,6 @@ export function EnterpriseTableDemo() {
   return (
     <EnterpriseTable
       storageKey="my-dept-budget-table"
-      // 可自定义 columns / rows / loadChildren，不传时内置多级表头、树形懒加载与汇总行示例
       loadChildren={async (parentId) => [
         { id: \`\${parentId}-sub1\`, dept: '子项目组 A', owner: '林远', budget: 480000, spent: 312000, status: '正常' },
       ]}
@@ -619,7 +649,6 @@ import { EnterpriseTable } from '@magic-scope/vue';
 </script>
 
 <template>
-  <!-- 内置多级表头、固定列、列宽持久化与树形子行展开 -->
   <EnterpriseTable />
 </template>`,
         wc: `<script type="module">
@@ -670,9 +699,9 @@ export function VirtualGridDemo() {
       rows={rows}
       columns={columns}
       rowKey={(row) => row.id}
-      rowHeight={38}
-      height={320}
-      selectable
+      rowHeight={${opts.gridRowHeight}}
+      height={${opts.chartHeight}}
+      selectable={${opts.gridSelectable}}
       csvFilename="edge-nodes.csv"
       onRowClick={(row) => console.log('clicked:', row.id)}
       onCellEdit={(rowId, colKey, val) => console.log('edit:', rowId, colKey, val)}
@@ -703,7 +732,7 @@ const rows = Array.from({ length: 1200 }, (_, i) => ({
 </script>
 
 <template>
-  <DataGrid :columns="columns" :rows="rows" row-key-field="id" :height="320" />
+  <DataGrid :columns="columns" :rows="rows" row-key-field="id" :row-height="${opts.gridRowHeight}" :height="${opts.chartHeight}" />
 </template>`,
         wc: `<script type="module">
   import '@magic-scope/styles';
@@ -725,7 +754,7 @@ const rows = Array.from({ length: 1200 }, (_, i) => ({
   }));
 </script>
 
-<ms-data-grid height="320"></ms-data-grid>`,
+<ms-data-grid height="${opts.chartHeight}"></ms-data-grid>`,
       };
   }
 }
@@ -1012,37 +1041,50 @@ export const VIZ_PROPS_SPEC: Record<VizId, ReadonlyArray<PropSpecRow>> = {
   ],
 };
 
-/** 生成 10 大常用高频业务复合组件的完整可运行代码。 */
-export function getCompositeCodeSources(id: CompId): { react: string; vue: string; wc: string } {
+/** 生成 10 大常用高频业务复合组件的完整可运行代码（React / Vue 3 / Web Components 均带真实配置参数）。 */
+export function getCompositeCodeSources(
+  id: CompId,
+  opts: CompositeCodeOptions,
+): { react: string; vue: string; wc: string } {
   switch (id) {
     case 'product-zoom':
       return {
         react: `import '@magic-scope/styles';
-import { ProductZoomGallery } from '@magic-scope/react/scenarios';
+import { ProductZoomGallery, type ProductImageItem } from '@magic-scope/react/scenarios';
+
+const images: ProductImageItem[] = [
+  { id: 'v1', src: '/images/watch-aurora.webp', alt: '极光钛金属版', sku: '极光紫钛' },
+  { id: 'v2', src: '/images/watch-obsidian.webp', alt: '曜石陶瓷版', sku: '曜石黑陶' },
+  { id: 'v3', src: '/images/watch-sakura.webp', alt: '樱绯玫瑰版', sku: '樱绯玫瑰' },
+];
 
 export function ProductDetailDemo() {
   return (
     <ProductZoomGallery
-      productName="Aurora Watch Pro 钛金属旗舰版"
-      price={2699}
-      originalPrice={3299}
-      zoomScale={2.4}
-      images={[
-        { id: 'v1', label: '极光紫钛 · 正面', accent: '#7c3aed', bg: 'linear-gradient(135deg,#ede9fe,#c4b5fd)' },
-        { id: 'v2', label: '曜石黑陶 · 表冠', accent: '#0f172a', bg: 'linear-gradient(135deg,#e2e8f0,#94a3b8)' },
-        { id: 'v3', label: '樱绯玫瑰 · 侧面', accent: '#f43f5e', bg: 'linear-gradient(135deg,#ffe4e6,#fda4af)' },
-      ]}
-      onAddToCart={(sku) => console.log('加入购物车:', sku)}
+      title="Aurora Watch Pro · 钛金属智能腕表"
+      price={${opts.productPrice}}
+      zoomScale={${opts.zoomScale}}
+      skus={['极光紫钛', '曜石黑陶', '樱绯玫瑰']}
+      images={images}
+      onAddToCart={({ sku, image }) => console.log('加入购物车:', sku, image.id)}
     />
   );
 }`,
         vue: `<script setup lang="ts">
 import '@magic-scope/styles';
 import { ProductZoomGallery } from '@magic-scope/vue';
+
+const skus = ['极光紫钛', '曜石黑陶', '樱绯玫瑰'];
 </script>
 
 <template>
-  <ProductZoomGallery />
+  <ProductZoomGallery
+    title="Aurora Watch Pro · 钛金属智能腕表"
+    :price="${opts.productPrice}"
+    :zoom-scale="${opts.zoomScale}"
+    :skus="skus"
+    @add-to-cart="(payload) => console.log('加入购物车:', payload)"
+  />
 </template>`,
         wc: `<script type="module">
   import '@magic-scope/styles';
@@ -1050,22 +1092,31 @@ import { ProductZoomGallery } from '@magic-scope/vue';
   registerAll();
 </script>
 
-<ms-product-zoom-gallery></ms-product-zoom-gallery>`,
+<ms-product-zoom-gallery
+  title="Aurora Watch Pro · 钛金属智能腕表"
+  price="${opts.productPrice}"
+  zoom-scale="${opts.zoomScale}"
+  skus='["极光紫钛","曜石黑陶","樱绯玫瑰"]'
+></ms-product-zoom-gallery>`,
       };
 
     case 'shopping-cart':
       return {
         react: `import '@magic-scope/styles';
-import { ShoppingCart } from '@magic-scope/react/scenarios';
+import { ShoppingCart, type CartItem } from '@magic-scope/react/scenarios';
+
+const initialItems: CartItem[] = [
+  { id: 'c1', name: 'Aurora Watch Pro 钛金属表', sku: '极光紫钛 · 46mm', price: 2699, qty: 1, checked: true, color: '#7c3aed' },
+  { id: 'c2', name: '磁吸快充编织底座', sku: '星际灰 · USB-C', price: 199, qty: 2, checked: true, color: '#0ea5e9' },
+];
 
 export function CartPageDemo() {
   return (
     <ShoppingCart
-      freeShippingThreshold={299}
-      initialItems={[
-        { id: 'sku-1', name: 'Aurora Watch Pro', sku: '极光紫钛 · 46mm', price: 2699, quantity: 1, selected: true, accent: '#7c3aed' },
-        { id: 'sku-2', name: 'MagSafe 磁吸快充底座', sku: '冰川银 · 15W', price: 249, quantity: 2, selected: true, accent: '#0ea5e9' },
-      ]}
+      initialItems={initialItems}
+      freeShippingThreshold={${opts.freeShipThreshold}}
+      couponCode=${JSON.stringify(opts.couponCode)}
+      couponDiscount={0.2}
       onCheckout={({ items, total }) => console.log('去结算:', items.length, '件 · ¥' + total)}
     />
   );
@@ -1076,7 +1127,12 @@ import { ShoppingCart } from '@magic-scope/vue';
 </script>
 
 <template>
-  <ShoppingCart />
+  <ShoppingCart
+    item-name="Aurora Watch Pro 钛金属表"
+    :unit-price="2699"
+    :free-shipping-threshold="${opts.freeShipThreshold}"
+    @checkout="(payload) => console.log('去结算:', payload)"
+  />
 </template>`,
         wc: `<script type="module">
   import '@magic-scope/styles';
@@ -1084,7 +1140,11 @@ import { ShoppingCart } from '@magic-scope/vue';
   registerAll();
 </script>
 
-<ms-shopping-cart></ms-shopping-cart>`,
+<ms-shopping-cart
+  item-name="Aurora Watch Pro 钛金属表"
+  unit-price="2699"
+  free-shipping-threshold="${opts.freeShipThreshold}"
+></ms-shopping-cart>`,
       };
 
     case 'checkout-cashier':
@@ -1095,10 +1155,13 @@ import { CheckoutCashier } from '@magic-scope/react/scenarios';
 export function CashierDemo() {
   return (
     <CheckoutCashier
+      title="多渠道统一收银台"
       orderNo="ORD-20261231-8890"
-      amount={2699}
-      countdownSeconds={900}
-      onPay={(channel, installments) => console.log('发起支付:', channel, installments)}
+      amount={${opts.cashierAmount}}
+      defaultChannel="alipay"
+      onPay={({ channel, installments, amount }) =>
+        console.log('发起支付:', channel, installments, '实付:', amount)
+      }
     />
   );
 }`,
@@ -1108,7 +1171,13 @@ import { CheckoutCashier } from '@magic-scope/vue';
 </script>
 
 <template>
-  <CheckoutCashier />
+  <CheckoutCashier
+    title="多渠道统一收银台"
+    order-no="ORD-20261231-8890"
+    :amount="${opts.cashierAmount}"
+    default-channel="支付宝支付"
+    @pay="(payload) => console.log('发起支付:', payload)"
+  />
 </template>`,
         wc: `<script type="module">
   import '@magic-scope/styles';
@@ -1116,18 +1185,33 @@ import { CheckoutCashier } from '@magic-scope/vue';
   registerAll();
 </script>
 
-<ms-checkout-cashier></ms-checkout-cashier>`,
+<ms-checkout-cashier
+  title="多渠道统一收银台"
+  order-no="ORD-20261231-8890"
+  amount="${opts.cashierAmount}"
+  default-channel="支付宝支付"
+></ms-checkout-cashier>`,
       };
 
     case 'pricing-table':
       return {
         react: `import '@magic-scope/styles';
-import { PricingTable } from '@magic-scope/react/scenarios';
+import { PricingTable, type PricingTier } from '@magic-scope/react/scenarios';
+
+const tiers: PricingTier[] = [
+  { id: 'free', name: '开源基础版', desc: '个人与小型项目', monthly: 0, yearly: 0, features: ['152 自研图标', '94 基础组件'] },
+  { id: 'pro', name: '极光专业版', desc: '成长研发团队主力', monthly: 299, yearly: 239, featured: true, features: ['10 大纯自研图表', '10 大高频复合组件'] },
+  { id: 'ent', name: '企业私有版', desc: '金融政企合规部署', monthly: 999, yearly: 799, features: ['私有白标主题', '7×24 SLA 护航'] },
+];
 
 export function SaasPricingDemo() {
   return (
     <PricingTable
-      onSelectTier={(tierId, billing) => console.log('选择套餐:', tierId, billing)}
+      title="SaaS 订阅方案对比"
+      tiers={tiers}
+      defaultYearly={${opts.defaultYearly}}
+      currency=${JSON.stringify(opts.currency)}
+      onSelectTier={(tier, billing) => console.log('选择套餐:', tier.id, billing)}
     />
   );
 }`,
@@ -1137,7 +1221,12 @@ import { PricingTable } from '@magic-scope/vue';
 </script>
 
 <template>
-  <PricingTable />
+  <PricingTable
+    title="SaaS 订阅方案对比"
+    :default-yearly="${opts.defaultYearly}"
+    currency=${JSON.stringify(opts.currency)}
+    @select-tier="(payload) => console.log('选择套餐:', payload)"
+  />
 </template>`,
         wc: `<script type="module">
   import '@magic-scope/styles';
@@ -1145,7 +1234,11 @@ import { PricingTable } from '@magic-scope/vue';
   registerAll();
 </script>
 
-<ms-pricing-table></ms-pricing-table>`,
+<ms-pricing-table
+  title="SaaS 订阅方案对比"
+  default-yearly="${opts.defaultYearly}"
+  currency=${JSON.stringify(opts.currency)}
+></ms-pricing-table>`,
       };
 
     case 'auth-card':
@@ -1156,7 +1249,10 @@ import { AuthCard } from '@magic-scope/react/scenarios';
 export function LoginPageDemo() {
   return (
     <AuthCard
-      onSubmitAuth={(payload) => console.log('提交认证:', payload.mode, payload.account)}
+      defaultMode=${JSON.stringify(opts.authMode)}
+      defaultAccount="dev@magic-scope.dev"
+      otpSeconds={60}
+      onSubmitAuth={({ mode, account }) => console.log('提交认证:', mode, account)}
     />
   );
 }`,
@@ -1166,7 +1262,11 @@ import { AuthCard } from '@magic-scope/vue';
 </script>
 
 <template>
-  <AuthCard />
+  <AuthCard
+    default-mode=${JSON.stringify(opts.authMode)}
+    default-account="dev@magic-scope.dev"
+    @submit-auth="(payload) => console.log('提交认证:', payload)"
+  />
 </template>`,
         wc: `<script type="module">
   import '@magic-scope/styles';
@@ -1174,16 +1274,38 @@ import { AuthCard } from '@magic-scope/vue';
   registerAll();
 </script>
 
-<ms-auth-card></ms-auth-card>`,
+<ms-auth-card
+  default-mode=${JSON.stringify(opts.authMode)}
+  default-account="dev@magic-scope.dev"
+></ms-auth-card>`,
       };
 
     case 'comment-reviews':
       return {
         react: `import '@magic-scope/styles';
-import { CommentReviews } from '@magic-scope/react/scenarios';
+import { CommentReviews, type ReviewItem } from '@magic-scope/react/scenarios';
+
+const initialReviews: ReviewItem[] = [
+  {
+    id: 'r1',
+    author: '林知夏',
+    rating: 5,
+    verified: true,
+    content: '钛金属机身非常轻，放大镜细节与实物质感完全一致。',
+    likes: 28,
+    replies: [{ id: 'rp1', author: '官方客服', content: '感谢认可，祝佩戴愉快！' }],
+  },
+];
 
 export function ProductReviewsDemo() {
-  return <CommentReviews />;
+  return (
+    <CommentReviews
+      initialReviews={initialReviews}
+      allowPost={${opts.allowPostReview}}
+      onSubmitReview={(review) => console.log('新评价:', review)}
+      onLike={(id, nextLikes) => console.log('点赞:', id, nextLikes)}
+    />
+  );
 }`,
         vue: `<script setup lang="ts">
 import '@magic-scope/styles';
@@ -1191,7 +1313,7 @@ import { CommentReviews } from '@magic-scope/vue';
 </script>
 
 <template>
-  <CommentReviews />
+  <CommentReviews :score="4.9" :initial-likes="28" @like="(n) => console.log('点赞数:', n)" />
 </template>`,
         wc: `<script type="module">
   import '@magic-scope/styles';
@@ -1199,24 +1321,46 @@ import { CommentReviews } from '@magic-scope/vue';
   registerAll();
 </script>
 
-<ms-comment-reviews></ms-comment-reviews>`,
+<ms-comment-reviews score="4.9" initial-likes="28"></ms-comment-reviews>`,
       };
 
     case 'address-picker':
       return {
         react: `import '@magic-scope/styles';
-import { AddressPicker } from '@magic-scope/react/scenarios';
+import { AddressPicker, type AddressBookItem } from '@magic-scope/react/scenarios';
+
+const initialAddresses: AddressBookItem[] = [
+  { id: 'a1', recipient: '周明远', phone: '138****8821', region: '广东省 深圳市 南山区', detail: '科兴科学园 B 栋 18F', isDefault: true },
+  { id: 'a2', recipient: '周明远', phone: '138****8821', region: '浙江省 杭州市 西湖区', detail: '文三路互联网创新大厦 902' },
+];
 
 export function ShippingAddressDemo() {
-  return <AddressPicker />;
+  return (
+    <AddressPicker
+      title=${JSON.stringify(opts.addressTitle)}
+      initialAddresses={initialAddresses}
+      defaultSelectedId="a1"
+      onSelectAddress={(addr) => console.log('选中地址:', addr)}
+      onAddAddress={(addr) => console.log('新增地址:', addr)}
+    />
+  );
 }`,
         vue: `<script setup lang="ts">
 import '@magic-scope/styles';
 import { AddressPicker } from '@magic-scope/vue';
+
+const addresses = [
+  '广东省 深圳市 南山区 科兴科学园 B 栋',
+  '浙江省 杭州市 西湖区 文三路 902',
+];
 </script>
 
 <template>
-  <AddressPicker />
+  <AddressPicker
+    title=${JSON.stringify(opts.addressTitle)}
+    :addresses="addresses"
+    @select-address="(addr) => console.log('选中地址:', addr)"
+  />
 </template>`,
         wc: `<script type="module">
   import '@magic-scope/styles';
@@ -1224,21 +1368,28 @@ import { AddressPicker } from '@magic-scope/vue';
   registerAll();
 </script>
 
-<ms-address-picker></ms-address-picker>`,
+<ms-address-picker
+  title=${JSON.stringify(opts.addressTitle)}
+  default-region="广东省 深圳市 南山区"
+></ms-address-picker>`,
       };
 
     case 'media-lightbox':
       return {
         react: `import '@magic-scope/styles';
-import { MediaLightbox } from '@magic-scope/react/scenarios';
+import { MediaLightbox, type ProductImageItem } from '@magic-scope/react/scenarios';
+
+const images: ProductImageItem[] = [
+  { id: 'm1', src: '/images/aurora-1.webp', alt: '极光紫主视觉' },
+  { id: 'm2', src: '/images/aurora-2.webp', alt: '暗色对比度实拍' },
+];
 
 export function GalleryLightboxDemo() {
   return (
     <MediaLightbox
-      items={[
-        { id: 'm1', title: '极光紫主视觉', caption: 'OKLCH P3 广色域实拍', accent: '#7c3aed', bg: 'linear-gradient(135deg,#312e81,#7c3aed)' },
-        { id: 'm2', title: '深海蓝设计稿', caption: '暗色模式高对比度校验', accent: '#0284c7', bg: 'linear-gradient(135deg,#0f172a,#0284c7)' },
-      ]}
+      title="媒体灯箱画廊（点击放大 / 旋转）"
+      images={images}
+      defaultScale={${opts.lightboxScale}}
     />
   );
 }`,
@@ -1248,7 +1399,7 @@ import { MediaLightbox } from '@magic-scope/vue';
 </script>
 
 <template>
-  <MediaLightbox />
+  <MediaLightbox title="媒体灯箱画廊" :default-scale="${Math.round(opts.lightboxScale * 100)}" />
 </template>`,
         wc: `<script type="module">
   import '@magic-scope/styles';
@@ -1256,7 +1407,10 @@ import { MediaLightbox } from '@magic-scope/vue';
   registerAll();
 </script>
 
-<ms-media-lightbox></ms-media-lightbox>`,
+<ms-media-lightbox
+  title="媒体灯箱画廊"
+  default-scale="${Math.round(opts.lightboxScale * 100)}"
+></ms-media-lightbox>`,
       };
 
     case 'before-after':
@@ -1267,9 +1421,11 @@ import { BeforeAfterSlider } from '@magic-scope/react/scenarios';
 export function VisualCompareDemo() {
   return (
     <BeforeAfterSlider
-      beforeLabel="重构前 · 传统样式"
-      afterLabel="重构后 · Aurora OKLCH"
-      initialPercent={52}
+      title="图像 / 界面前后对比卷帘"
+      beforeLabel=${JSON.stringify(opts.beforeLabel)}
+      afterLabel=${JSON.stringify(opts.afterLabel)}
+      initialPercent={${opts.initialPercent}}
+      onPercentChange={(pct) => console.log('当前分割比例:', pct)}
     />
   );
 }`,
@@ -1279,7 +1435,13 @@ import { BeforeAfterSlider } from '@magic-scope/vue';
 </script>
 
 <template>
-  <BeforeAfterSlider />
+  <BeforeAfterSlider
+    title="图像 / 界面前后对比卷帘"
+    before-label=${JSON.stringify(opts.beforeLabel)}
+    after-label=${JSON.stringify(opts.afterLabel)}
+    :initial-percent="${opts.initialPercent}"
+    @percent-change="(pct) => console.log('当前分割:', pct)"
+  />
 </template>`,
         wc: `<script type="module">
   import '@magic-scope/styles';
@@ -1287,32 +1449,40 @@ import { BeforeAfterSlider } from '@magic-scope/vue';
   registerAll();
 </script>
 
-<ms-before-after-slider></ms-before-after-slider>`,
+<ms-before-after-slider
+  title="前后对比卷帘"
+  before-label=${JSON.stringify(opts.beforeLabel)}
+  after-label=${JSON.stringify(opts.afterLabel)}
+  initial-percent="${opts.initialPercent}"
+></ms-before-after-slider>`,
       };
 
     case 'kpi-grid':
       return {
         react: `import '@magic-scope/styles';
-import { KpiMetricGrid } from '@magic-scope/react/scenarios';
+import { KpiMetricGrid, type KpiMetricItem } from '@magic-scope/react/scenarios';
+
+const items: KpiMetricItem[] = [
+  { label: '今日实时 GMV', value: '¥428,960', delta: '+18.4%', positive: true, trend: [32, 36, 35, 42, 48, 52, 61] },
+  { label: '支付转化率', value: '4.82%', delta: '+0.64%', positive: true, trend: [3.8, 4.0, 4.1, 4.3, 4.5, 4.7, 4.82] },
+  { label: '客单价 ARPU', value: '¥368', delta: '-1.2%', positive: false, trend: [380, 376, 379, 372, 370, 369, 368] },
+];
 
 export function DashboardKpiDemo() {
-  return (
-    <KpiMetricGrid
-      items={[
-        { id: 'gmv', label: '今日实时 GMV', value: '¥1,284,920', delta: '+18.6%', positive: true, trend: [62, 74, 71, 86, 95, 112, 128] },
-        { id: 'pay', label: '支付转化率', value: '6.84%', delta: '+1.2%', positive: true, trend: [5.1, 5.4, 5.9, 6.2, 6.5, 6.7, 6.84] },
-        { id: 'refund', label: '售后退款率', value: '1.12%', delta: '-0.35%', positive: true, trend: [1.8, 1.6, 1.5, 1.4, 1.3, 1.2, 1.12] },
-      ]}
-    />
-  );
+  return <KpiMetricGrid items={items} trendVariant=${JSON.stringify(opts.kpiVariant)} />;
 }`,
         vue: `<script setup lang="ts">
 import '@magic-scope/styles';
 import { KpiMetricGrid } from '@magic-scope/vue';
+
+const items = [
+  { label: '今日实时 GMV', value: '¥428,960', delta: '+18.4%', trend: [32, 36, 42, 48, 56, 61] },
+  { label: '支付转化率', value: '4.82%', delta: '+0.64%', trend: [3.8, 4.1, 4.4, 4.6, 4.82] },
+];
 </script>
 
 <template>
-  <KpiMetricGrid />
+  <KpiMetricGrid :items="items" trend-variant=${JSON.stringify(opts.kpiVariant)} />
 </template>`,
         wc: `<script type="module">
   import '@magic-scope/styles';
@@ -1320,32 +1490,39 @@ import { KpiMetricGrid } from '@magic-scope/vue';
   registerAll();
 </script>
 
-<ms-kpi-metric-grid></ms-kpi-metric-grid>`,
+<ms-kpi-metric-grid
+  items='[{"label":"今日实时 GMV","value":"¥428,960","delta":"+18.4%"},{"label":"支付转化率","value":"4.82%","delta":"+0.64%"}]'
+></ms-kpi-metric-grid>`,
       };
   }
 }
 
-/** 10 大业务复合组件的核心 API / Props 配置说明表。 */
+/** 10 大业务复合组件的核心 API / Props 配置说明表（100% 与源码 Props 对齐）。 */
 export const COMPOSITE_PROPS_SPEC: Record<CompId, ReadonlyArray<PropSpecRow>> = {
   'product-zoom': [
     {
-      prop: 'productName / price',
+      prop: 'title / price',
       type: 'string / number',
-      defaultVal: '内置旗舰示例',
-      desc: '商品名称、售价与可选划线原价 originalPrice',
+      defaultVal: '内置旗舰示例 / 2699',
+      desc: '商品名称与售价（Vue / WC 同步支持）',
     },
     {
-      prop: 'images',
-      type: 'ProductImageItem[]',
-      defaultVal: '4 张内置视角',
-      desc: '多视角缩略图与局部高清放大镜头数据源',
+      prop: 'images / skus',
+      type: 'ProductImageItem[] / string[]',
+      defaultVal: '内置 3 视角与 3 规格',
+      desc: '多视角缩略图与 SKU 规格联动选项',
     },
-    { prop: 'zoomScale', type: 'number', defaultVal: '2.4', desc: '悬停局部放大镜倍率' },
+    {
+      prop: 'zoomScale',
+      type: 'number',
+      defaultVal: '2.4',
+      desc: '悬停高清局部放大镜倍率（WC 属性 zoom-scale）',
+    },
     {
       prop: 'onAddToCart',
-      type: '(sku: string) => void',
+      type: '({ sku, image }) => void',
       defaultVal: '可选',
-      desc: '点击加入购物车按钮的业务回调',
+      desc: '点击加入购物车按钮的业务回调（Vue 事件 @add-to-cart）',
     },
   ],
   'shopping-cart': [
@@ -1353,56 +1530,91 @@ export const COMPOSITE_PROPS_SPEC: Record<CompId, ReadonlyArray<PropSpecRow>> = 
       prop: 'initialItems',
       type: 'CartItem[]',
       defaultVal: '内置 3 件商品',
-      desc: '购物车初始条目（支持单价、库存、勾选态与规格）',
+      desc: '购物车初始条目（id / name / sku / price / qty / checked / color）',
     },
     {
       prop: 'freeShippingThreshold',
       type: 'number',
-      defaultVal: '299',
+      defaultVal: '3000',
       desc: '满额包邮进度条门槛金额（自动计算差额）',
     },
     {
+      prop: 'couponCode / couponDiscount',
+      type: 'string / number',
+      defaultVal: "'AURORA20' / 0.2",
+      desc: '可用优惠码与折扣比例（0.2 即 8 折）',
+    },
+    {
       prop: 'onCheckout',
-      type: '(payload) => void',
+      type: '({ total, count, items }) => void',
       defaultVal: '可选',
-      desc: '提交结算回调，返回已选商品、优惠折扣与实付总额',
+      desc: '提交结算回调，返回已选商品与实付总额',
     },
   ],
   'checkout-cashier': [
     {
-      prop: 'orderNo / amount',
-      type: 'string / number',
-      defaultVal: '内置订单 / 2699',
-      desc: '订单编号与待支付金额',
+      prop: 'title / orderNo / amount',
+      type: 'string / string / number',
+      defaultVal: '收银台 / ORD-... / 3097',
+      desc: '标题、订单编号与待支付金额',
     },
-    { prop: 'countdownSeconds', type: 'number', defaultVal: '900', desc: '订单支付倒计时（秒）' },
+    {
+      prop: 'defaultChannel',
+      type: "'alipay' | 'wechat' | 'unionpay' | 'installment'",
+      defaultVal: "'alipay'",
+      desc: '默认选中的支付渠道',
+    },
     {
       prop: 'onPay',
-      type: '(channel, installments?) => void',
+      type: '({ channel, installments, needInvoice, amount }) => void',
       defaultVal: '可选',
-      desc: '点击确认支付回调（返回支付宝/微信/银联/分期期数）',
+      desc: '点击确认支付回调，返回渠道、分期与开票态',
     },
   ],
   'pricing-table': [
     {
+      prop: 'title / currency',
+      type: 'string / string',
+      defaultVal: "'SaaS 订阅方案对比' / '¥'",
+      desc: '模块标题与货币前缀符号（如 ¥ / $）',
+    },
+    {
       prop: 'tiers',
       type: 'PricingTier[]',
-      defaultVal: '免费/专业/企业 3 档',
-      desc: '各套餐月付/年付价格、推荐徽章与功能清单',
+      defaultVal: '开源/专业/企业 3 档',
+      desc: '各套餐月付/年付价格、featured 推荐角标与功能清单',
+    },
+    {
+      prop: 'defaultYearly',
+      type: 'boolean',
+      defaultVal: 'true',
+      desc: '默认是否开启年付计费周期',
     },
     {
       prop: 'onSelectTier',
-      type: '(tierId, billing) => void',
+      type: '(tier, billing) => void',
       defaultVal: '可选',
-      desc: '用户选定套餐方案与计费周期回调',
+      desc: '用户选定套餐与计费周期回调',
     },
   ],
   'auth-card': [
     {
+      prop: 'defaultMode',
+      type: "'login' | 'otp' | 'register'",
+      defaultVal: "'login'",
+      desc: '默认认证模式（密码登录 / 短信 OTP / 注册）',
+    },
+    {
+      prop: 'defaultAccount / otpSeconds',
+      type: 'string / number',
+      defaultVal: '示例邮箱 / 60',
+      desc: '初始预填账号与短信验证码倒计时秒数',
+    },
+    {
       prop: 'onSubmitAuth',
-      type: '(payload) => void',
+      type: '({ mode, account }) => void',
       defaultVal: '可选',
-      desc: '登录/注册/手机验证码提交回调，内置 60s 倒计时与密码强度条',
+      desc: '提交登录/注册表单回调',
     },
   ],
   'comment-reviews': [
@@ -1410,37 +1622,73 @@ export const COMPOSITE_PROPS_SPEC: Record<CompId, ReadonlyArray<PropSpecRow>> = 
       prop: 'initialReviews',
       type: 'ReviewItem[]',
       defaultVal: '内置带星级评论',
-      desc: '评价列表，自动汇总 5 星分布进度条、点赞与楼中楼回复',
+      desc: '评价列表，自动汇总 5 星分布进度条与楼中楼回复',
+    },
+    {
+      prop: 'allowPost',
+      type: 'boolean',
+      defaultVal: 'true',
+      desc: '是否显示顶部“发布评价”输入框与提交按钮',
+    },
+    {
+      prop: 'onSubmitReview / onLike',
+      type: 'Function',
+      defaultVal: '可选',
+      desc: '新评价发布与点赞递增回调',
     },
   ],
   'address-picker': [
     {
-      prop: '内置三级联动',
-      type: '省 / 市 / 区 + 地址簿',
-      defaultVal: '自研 Select 联动',
-      desc: '零原生 <select>，内置默认地址切换、新增与校验',
+      prop: 'title / initialAddresses',
+      type: 'string / AddressBookItem[]',
+      defaultVal: '内置地址簿',
+      desc: '模块标题与默认地址卡片列表',
+    },
+    {
+      prop: 'defaultSelectedId / regions',
+      type: 'string / RegionTree',
+      defaultVal: '首条地址 / 内置省市区',
+      desc: '初始选中地址 ID 与自定义省市区三级数据源',
+    },
+    {
+      prop: 'onSelectAddress / onAddAddress',
+      type: '(item: AddressBookItem) => void',
+      defaultVal: '可选',
+      desc: '切换地址卡片或新增收货地址后的业务回调',
     },
   ],
   'media-lightbox': [
     {
-      prop: 'items',
-      type: 'LightboxMediaItem[]',
-      defaultVal: '内置 4 张样图',
-      desc: '灯箱画廊数据，支持点击全屏、缩放、90° 旋转与键盘方向键切图',
+      prop: 'title / images',
+      type: 'string / ProductImageItem[]',
+      defaultVal: '内置 3 张高清图',
+      desc: '灯箱画廊标题与图片数组',
+    },
+    {
+      prop: 'defaultScale',
+      type: 'number',
+      defaultVal: '1',
+      desc: '点开灯箱后的初始缩放倍率（支持 0.5×–2.5× 与 90° 旋转）',
     },
   ],
   'before-after': [
     {
-      prop: 'beforeLabel / afterLabel',
+      prop: 'title / beforeLabel / afterLabel',
       type: 'string',
       defaultVal: '优化前 / 优化后',
-      desc: '前后双图层对比标签',
+      desc: '标题与前后双图层对比文案',
     },
     {
       prop: 'initialPercent',
       type: 'number',
-      defaultVal: '50',
-      desc: '初始卷帘分割百分比（支持指针拖拽与方向键调节）',
+      defaultVal: '52',
+      desc: '初始卷帘分割百分比（5–95，支持拖拽与方向键）',
+    },
+    {
+      prop: 'onPercentChange',
+      type: '(percent: number) => void',
+      defaultVal: '可选',
+      desc: '分割比例变化实时回调',
     },
   ],
   'kpi-grid': [
@@ -1448,7 +1696,13 @@ export const COMPOSITE_PROPS_SPEC: Record<CompId, ReadonlyArray<PropSpecRow>> = 
       prop: 'items',
       type: 'KpiMetricItem[]',
       defaultVal: '内置 4 项经营指标',
-      desc: '核心 KPI 指标卡组（集成自研 Sparkline 微趋势图与涨跌徽章）',
+      desc: '核心 KPI 指标数组（label / value / delta / positive / trend）',
+    },
+    {
+      prop: 'trendVariant',
+      type: "'area' | 'line' | 'bar'",
+      defaultVal: "'area'",
+      desc: '卡片内嵌 Sparkline 微趋势图的形态',
     },
   ],
 };

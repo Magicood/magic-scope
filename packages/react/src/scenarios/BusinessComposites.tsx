@@ -197,6 +197,8 @@ export interface CartItem {
 export interface ShoppingCartProps {
   readonly initialItems?: ReadonlyArray<CartItem> | undefined;
   readonly freeShippingThreshold?: number | undefined;
+  readonly couponCode?: string | undefined;
+  readonly couponDiscount?: number | undefined;
   readonly onCheckout?:
     | ((payload: { total: number; count: number; items: CartItem[] }) => void)
     | undefined;
@@ -235,6 +237,8 @@ const DEFAULT_CART: CartItem[] = [
 export function ShoppingCart({
   initialItems = DEFAULT_CART,
   freeShippingThreshold = 3000,
+  couponCode = 'AURORA20',
+  couponDiscount = 0.2,
   onCheckout,
 }: ShoppingCartProps) {
   const [items, setItems] = useState<CartItem[]>([...initialItems]);
@@ -349,12 +353,12 @@ export function ShoppingCart({
           size="sm"
           variant="outline"
           onClick={() => {
-            if (couponInput.trim().toUpperCase() === 'AURORA20') {
-              setDiscountRate(0.2);
-              setTip('已核销 8 折优惠券 AURORA20');
+            if (couponInput.trim().toUpperCase() === couponCode.toUpperCase()) {
+              setDiscountRate(couponDiscount);
+              setTip(`已核销 ${Math.round((1 - couponDiscount) * 10)} 折优惠券 ${couponCode}`);
             } else {
               setDiscountRate(0);
-              setTip('演示优惠码请输入 AURORA20');
+              setTip(`演示优惠码请输入 ${couponCode}`);
             }
           }}
         >
@@ -390,8 +394,10 @@ export function ShoppingCart({
 
 /* =========================== 3. CheckoutCashier 多渠道收银台 =========================== */
 export interface CheckoutCashierProps {
+  readonly title?: string | undefined;
   readonly amount?: number | undefined;
   readonly orderNo?: string | undefined;
+  readonly defaultChannel?: 'alipay' | 'wechat' | 'unionpay' | 'installment' | undefined;
   readonly onPay?:
     | ((payload: {
         channel: string;
@@ -410,11 +416,13 @@ const PAY_CHANNELS = [
 ] as const;
 
 export function CheckoutCashier({
+  title = '多渠道统一收银台',
   amount = 3097,
   orderNo = 'ORD-20261230-8842',
+  defaultChannel = 'alipay',
   onPay,
 }: CheckoutCashierProps) {
-  const [channel, setChannel] = useState<string>('alipay');
+  const [channel, setChannel] = useState<string>(defaultChannel);
   const [installments, setInstallments] = useState<number>(3);
   const [needInvoice, setNeedInvoice] = useState(true);
   const [receipt, setReceipt] = useState('');
@@ -425,7 +433,7 @@ export function CheckoutCashier({
     <section className="ms-biz-card">
       <div className="ms-biz-head">
         <div>
-          <h3 className="ms-biz-title">多渠道统一收银台</h3>
+          <h3 className="ms-biz-title">{title}</h3>
           <p className="ms-biz-muted">订单号：{orderNo}</p>
         </div>
         <strong style={{ fontSize: '1.35rem', color: 'var(--ms-color-primary)' }}>
@@ -497,7 +505,10 @@ export interface PricingTier {
 }
 
 export interface PricingTableProps {
+  readonly title?: string | undefined;
   readonly tiers?: ReadonlyArray<PricingTier> | undefined;
+  readonly defaultYearly?: boolean | undefined;
+  readonly currency?: string | undefined;
   readonly onSelectTier?: ((tier: PricingTier, billing: 'monthly' | 'yearly') => void) | undefined;
 }
 
@@ -533,14 +544,20 @@ const DEFAULT_TIERS: PricingTier[] = [
   },
 ];
 
-export function PricingTable({ tiers = DEFAULT_TIERS, onSelectTier }: PricingTableProps) {
-  const [yearly, setYearly] = useState(true);
+export function PricingTable({
+  title = 'SaaS 订阅方案对比',
+  tiers = DEFAULT_TIERS,
+  defaultYearly = true,
+  currency = '¥',
+  onSelectTier,
+}: PricingTableProps) {
+  const [yearly, setYearly] = useState(defaultYearly);
   const [picked, setPicked] = useState('');
 
   return (
     <section className="ms-biz-card">
       <div className="ms-biz-head">
-        <h3 className="ms-biz-title">SaaS 订阅方案对比</h3>
+        <h3 className="ms-biz-title">{title}</h3>
         <Switch size="sm" checked={yearly} onChange={(e) => setYearly(e.target.checked)}>
           按年计费（立省 20%）
         </Switch>
@@ -570,7 +587,8 @@ export function PricingTable({ tiers = DEFAULT_TIERS, onSelectTier }: PricingTab
               </div>
               <p className="ms-biz-muted">{t.desc}</p>
               <div className="ms-pricing__price">
-                ¥{price}
+                {currency}
+                {price}
                 <span
                   style={{ fontSize: '0.8rem', fontWeight: 400, color: 'var(--ms-color-fg-muted)' }}
                 >
@@ -603,14 +621,22 @@ export function PricingTable({ tiers = DEFAULT_TIERS, onSelectTier }: PricingTab
 
 /* =========================== 5. AuthCard 登录注册 OTP 认证卡 =========================== */
 export interface AuthCardProps {
+  readonly defaultMode?: 'login' | 'register' | 'otp' | undefined;
+  readonly defaultAccount?: string | undefined;
+  readonly otpSeconds?: number | undefined;
   readonly onSubmitAuth?:
     | ((payload: { mode: 'login' | 'register' | 'otp'; account: string }) => void)
     | undefined;
 }
 
-export function AuthCard({ onSubmitAuth }: AuthCardProps) {
-  const [mode, setMode] = useState<'login' | 'register' | 'otp'>('login');
-  const [account, setAccount] = useState('dev@magic-scope.dev');
+export function AuthCard({
+  defaultMode = 'login',
+  defaultAccount = 'dev@magic-scope.dev',
+  otpSeconds = 60,
+  onSubmitAuth,
+}: AuthCardProps) {
+  const [mode, setMode] = useState<'login' | 'register' | 'otp'>(defaultMode);
+  const [account, setAccount] = useState(defaultAccount);
   const [password, setPassword] = useState('Aurora#2026');
   const [otp, setOtp] = useState('');
   const [countdown, setCountdown] = useState(0);
@@ -678,7 +704,7 @@ export function AuthCard({ onSubmitAuth }: AuthCardProps) {
             size="sm"
             variant="outline"
             disabled={countdown > 0}
-            onClick={() => setCountdown(60)}
+            onClick={() => setCountdown(otpSeconds)}
           >
             {countdown > 0 ? `${countdown}s 后重发` : '发送验证码'}
           </Button>
@@ -759,11 +785,19 @@ const DEFAULT_REVIEWS: ReviewItem[] = [
   },
 ];
 
+export interface CommentReviewsProps {
+  readonly initialReviews?: ReadonlyArray<ReviewItem> | undefined;
+  readonly allowPost?: boolean | undefined;
+  readonly onSubmitReview?: ((review: ReviewItem) => void) | undefined;
+  readonly onLike?: ((reviewId: string, nextLikes: number) => void) | undefined;
+}
+
 export function CommentReviews({
   initialReviews = DEFAULT_REVIEWS,
-}: {
-  initialReviews?: ReadonlyArray<ReviewItem>;
-}) {
+  allowPost = true,
+  onSubmitReview,
+  onLike,
+}: CommentReviewsProps) {
   const [reviews, setReviews] = useState<ReviewItem[]>([...initialReviews]);
   const [filterMin, setFilterMin] = useState(0);
   const [draft, setDraft] = useState('');
@@ -818,22 +852,22 @@ export function CommentReviews({
         ))}
       </div>
 
-      <div style={{ display: 'flex', gap: '0.5rem' }}>
-        <div style={{ flex: 1 }}>
-          <Input
+      {allowPost ? (
+        <div style={{ display: 'flex', gap: '0.5rem' }}>
+          <div style={{ flex: 1 }}>
+            <Input
+              size="sm"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              placeholder="写一条真实体验评价…"
+              aria-label="评论内容"
+            />
+          </div>
+          <Button
             size="sm"
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            placeholder="写一条真实体验评价…"
-            aria-label="评论内容"
-          />
-        </div>
-        <Button
-          size="sm"
-          onClick={() => {
-            if (!draft.trim()) return;
-            setReviews((prev) => [
-              {
+            onClick={() => {
+              if (!draft.trim()) return;
+              const next: ReviewItem = {
                 id: `r-${Date.now()}`,
                 author: '当前访客',
                 rating: 5,
@@ -841,15 +875,16 @@ export function CommentReviews({
                 content: draft.trim(),
                 likes: 0,
                 replies: [],
-              },
-              ...prev,
-            ]);
-            setDraft('');
-          }}
-        >
-          发布评价
-        </Button>
-      </div>
+              };
+              setReviews((prev) => [next, ...prev]);
+              onSubmitReview?.(next);
+              setDraft('');
+            }}
+          >
+            发布评价
+          </Button>
+        </div>
+      ) : null}
 
       {visible.map((r) => (
         <article key={r.id} className="ms-reviews__item">
@@ -860,11 +895,12 @@ export function CommentReviews({
             <Button
               size="sm"
               variant="ghost"
-              onClick={() =>
+              onClick={() => {
+                onLike?.(r.id, r.likes + 1);
                 setReviews((prev) =>
                   prev.map((x) => (x.id === r.id ? { ...x, likes: x.likes + 1 } : x)),
-                )
-              }
+                );
+              }}
             >
               👍 {r.likes}
             </Button>
@@ -902,37 +938,60 @@ export interface AddressBookItem {
   readonly isDefault?: boolean | undefined;
 }
 
-export function AddressPicker() {
-  const [list, setList] = useState<AddressBookItem[]>([
-    {
-      id: 'a1',
-      recipient: '周明远',
-      phone: '138****8821',
-      region: '广东省 深圳市 南山区',
-      detail: '科技园科兴科学园 B 栋 18F',
-      isDefault: true,
-    },
-    {
-      id: 'a2',
-      recipient: '周明远',
-      phone: '138****8821',
-      region: '浙江省 杭州市 西湖区',
-      detail: '文三路互联网创新大厦 902',
-    },
-  ]);
-  const [selectedId, setSelectedId] = useState('a1');
-  const [prov, setProv] = useState('广东省');
-  const [city, setCity] = useState('深圳市');
-  const [dist, setDist] = useState('南山区');
+export interface AddressPickerProps {
+  readonly title?: string | undefined;
+  readonly initialAddresses?: ReadonlyArray<AddressBookItem> | undefined;
+  readonly defaultSelectedId?: string | undefined;
+  readonly regions?: Record<string, Record<string, string[]>> | undefined;
+  readonly onSelectAddress?: ((item: AddressBookItem) => void) | undefined;
+  readonly onAddAddress?: ((item: AddressBookItem) => void) | undefined;
+}
+
+const DEFAULT_ADDRESSES: AddressBookItem[] = [
+  {
+    id: 'a1',
+    recipient: '周明远',
+    phone: '138****8821',
+    region: '广东省 深圳市 南山区',
+    detail: '科技园科兴科学园 B 栋 18F',
+    isDefault: true,
+  },
+  {
+    id: 'a2',
+    recipient: '周明远',
+    phone: '138****8821',
+    region: '浙江省 杭州市 西湖区',
+    detail: '文三路互联网创新大厦 902',
+  },
+];
+
+export function AddressPicker({
+  title = '收货地址簿与省市区三级联动',
+  initialAddresses = DEFAULT_ADDRESSES,
+  defaultSelectedId,
+  regions = REGION_TREE,
+  onSelectAddress,
+  onAddAddress,
+}: AddressPickerProps = {}) {
+  const [list, setList] = useState<AddressBookItem[]>([...initialAddresses]);
+  const [selectedId, setSelectedId] = useState(
+    defaultSelectedId ?? initialAddresses[0]?.id ?? 'a1',
+  );
+  const firstProv = Object.keys(regions)[0] ?? '广东省';
+  const firstCity = Object.keys(regions[firstProv] ?? {})[0] ?? '深圳市';
+  const firstDist = regions[firstProv]?.[firstCity]?.[0] ?? '南山区';
+  const [prov, setProv] = useState(firstProv);
+  const [city, setCity] = useState(firstCity);
+  const [dist, setDist] = useState(firstDist);
   const [recipient, setRecipient] = useState('');
   const [detail, setDetail] = useState('');
 
-  const cities = Object.keys(REGION_TREE[prov] ?? {});
-  const districts = REGION_TREE[prov]?.[city] ?? [];
+  const cities = Object.keys(regions[prov] ?? {});
+  const districts = regions[prov]?.[city] ?? [];
 
   return (
     <section className="ms-biz-card">
-      <h3 className="ms-biz-title">收货地址簿与省市区三级联动</h3>
+      <h3 className="ms-biz-title">{title}</h3>
       <div className="ms-addr__grid">
         {list.map((a) => (
           <button
@@ -940,7 +999,10 @@ export function AddressPicker() {
             type="button"
             className="ms-addr__card"
             data-active={selectedId === a.id ? 'true' : undefined}
-            onClick={() => setSelectedId(a.id)}
+            onClick={() => {
+              setSelectedId(a.id);
+              onSelectAddress?.(a);
+            }}
           >
             <div className="ms-biz-head">
               <strong>
@@ -967,11 +1029,11 @@ export function AddressPicker() {
           size="sm"
           aria-label="省份"
           value={prov}
-          options={Object.keys(REGION_TREE).map((p) => ({ value: p, label: p }))}
+          options={Object.keys(regions).map((p) => ({ value: p, label: p }))}
           onChange={(v) => {
             const np = String(v);
-            const nc = Object.keys(REGION_TREE[np] ?? {})[0] ?? '';
-            const nd = REGION_TREE[np]?.[nc]?.[0] ?? '';
+            const nc = Object.keys(regions[np] ?? {})[0] ?? '';
+            const nd = regions[np]?.[nc]?.[0] ?? '';
             setProv(np);
             setCity(nc);
             setDist(nd);
@@ -985,7 +1047,7 @@ export function AddressPicker() {
           onChange={(v) => {
             const nc = String(v);
             setCity(nc);
-            setDist(REGION_TREE[prov]?.[nc]?.[0] ?? '');
+            setDist(regions[prov]?.[nc]?.[0] ?? '');
           }}
         />
         <Select
@@ -1020,18 +1082,16 @@ export function AddressPicker() {
           size="sm"
           onClick={() => {
             if (!recipient.trim() || !detail.trim()) return;
-            const id = `a-${Date.now()}`;
-            setList((prev) => [
-              ...prev,
-              {
-                id,
-                recipient: recipient.trim(),
-                phone: '139****0000',
-                region: `${prov} ${city} ${dist}`,
-                detail: detail.trim(),
-              },
-            ]);
-            setSelectedId(id);
+            const item: AddressBookItem = {
+              id: `a-${Date.now()}`,
+              recipient: recipient.trim(),
+              phone: '139****0000',
+              region: `${prov} ${city} ${dist}`,
+              detail: detail.trim(),
+            };
+            setList((prev) => [...prev, item]);
+            setSelectedId(item.id);
+            onAddAddress?.(item);
             setRecipient('');
             setDetail('');
           }}
@@ -1044,13 +1104,19 @@ export function AddressPicker() {
 }
 
 /* =========================== 8. MediaLightbox 灯箱画廊 =========================== */
+export interface MediaLightboxProps {
+  readonly title?: string | undefined;
+  readonly images?: ReadonlyArray<ProductImageItem> | undefined;
+  readonly defaultScale?: number | undefined;
+}
+
 export function MediaLightbox({
+  title = '媒体灯箱画廊（点击任意图放大 / 旋转）',
   images = DEFAULT_PRODUCT_IMAGES,
-}: {
-  images?: ReadonlyArray<ProductImageItem>;
-}) {
+  defaultScale = 1,
+}: MediaLightboxProps) {
   const [openIdx, setOpenIdx] = useState<number | null>(null);
-  const [scale, setScale] = useState(1);
+  const [scale, setScale] = useState(defaultScale);
   const [rotate, setRotate] = useState(0);
 
   const cur = openIdx !== null ? images[openIdx] : undefined;
@@ -1058,7 +1124,7 @@ export function MediaLightbox({
   return (
     <section className="ms-biz-card">
       <div className="ms-biz-head">
-        <h3 className="ms-biz-title">媒体灯箱画廊（点击任意图放大 / 旋转）</h3>
+        <h3 className="ms-biz-title">{title}</h3>
         <span className="ms-biz-muted">{images.length} 张高分素材</span>
       </div>
       <div className="ms-lightbox__grid">
@@ -1069,7 +1135,7 @@ export function MediaLightbox({
             className="ms-lightbox__tile"
             onClick={() => {
               setOpenIdx(i);
-              setScale(1);
+              setScale(defaultScale);
               setRotate(0);
             }}
           >
@@ -1130,27 +1196,41 @@ export function MediaLightbox({
 }
 
 /* =========================== 9. BeforeAfterSlider 前后对比卷帘 =========================== */
+export interface BeforeAfterSliderProps {
+  readonly title?: string | undefined;
+  readonly beforeLabel?: string | undefined;
+  readonly afterLabel?: string | undefined;
+  readonly initialPercent?: number | undefined;
+  readonly onPercentChange?: ((percent: number) => void) | undefined;
+}
+
 export function BeforeAfterSlider({
+  title = '图像 / 界面前后对比卷帘',
   beforeLabel = '优化前 · 原始视图',
   afterLabel = '优化后 · 极光材质',
-}: {
-  beforeLabel?: string;
-  afterLabel?: string;
-}) {
-  const [pct, setPct] = useState(52);
+  initialPercent = 52,
+  onPercentChange,
+}: BeforeAfterSliderProps) {
+  const [pct, setPct] = useState(initialPercent);
   const boxRef = useRef<HTMLDivElement | null>(null);
   const dragging = useRef(false);
+
+  const updatePct = (next: number) => {
+    const clamped = Math.round(Math.max(5, Math.min(95, next)));
+    setPct(clamped);
+    onPercentChange?.(clamped);
+  };
 
   const updateFromClientX = (clientX: number) => {
     const rect = boxRef.current?.getBoundingClientRect();
     if (!rect || rect.width <= 0) return;
-    setPct(Math.round(Math.max(5, Math.min(95, ((clientX - rect.left) / rect.width) * 100))));
+    updatePct(((clientX - rect.left) / rect.width) * 100);
   };
 
   return (
     <section className="ms-biz-card">
       <div className="ms-biz-head">
-        <h3 className="ms-biz-title">图像 / 界面前后对比卷帘</h3>
+        <h3 className="ms-biz-title">{title}</h3>
         <span className="ms-biz-muted">当前分割：{pct}%（支持拖拽与方向键）</span>
       </div>
       <div
@@ -1248,7 +1328,12 @@ const DEFAULT_KPIS: KpiMetricItem[] = [
   },
 ];
 
-export function KpiMetricGrid({ items = DEFAULT_KPIS }: { items?: ReadonlyArray<KpiMetricItem> }) {
+export interface KpiMetricGridProps {
+  readonly items?: ReadonlyArray<KpiMetricItem> | undefined;
+  readonly trendVariant?: 'area' | 'line' | 'bar' | undefined;
+}
+
+export function KpiMetricGrid({ items = DEFAULT_KPIS, trendVariant = 'area' }: KpiMetricGridProps) {
   return (
     <section className="ms-kpi-grid" aria-label="核心经营指标卡组">
       {items.map((item) => {
@@ -1268,7 +1353,7 @@ export function KpiMetricGrid({ items = DEFAULT_KPIS }: { items?: ReadonlyArray<
                 width={88}
                 height={26}
                 color={toneColor}
-                variant="area"
+                variant={trendVariant}
               />
             </div>
           </div>

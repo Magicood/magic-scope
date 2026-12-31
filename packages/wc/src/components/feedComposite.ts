@@ -873,6 +873,7 @@ const WC_SAMPLE_NODES = [
 ];
 
 export class MsProFilterBarElement extends MsElement {
+  static observedAttributes = ['placeholder'];
   private _keyword = '';
   private _values: FilterValues = {};
   private _savedViews: SavedFilterView[] = [

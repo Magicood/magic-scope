@@ -28,6 +28,7 @@ import { defineElement, hEl, hSvg, MsElement } from '../base';
 
 /* —— <ms-flow-canvas> —— */
 export class MsFlowCanvasElement extends MsElement {
+  static observedAttributes = ['title'];
   private _store = createFlowStore({
     nodes: [
       { id: 'n1', title: '事件入口', subtitle: 'WebHook / 手势', kind: 'trigger', x: 28, y: 120 },
@@ -148,6 +149,7 @@ export class MsFlowCanvasElement extends MsElement {
 
 /* —— <ms-rich-text-composer> —— */
 export class MsRichTextComposerElement extends MsElement {
+  static observedAttributes = ['placeholder'];
   private _showMd = false;
   private _store = createRichEditorStore([
     { id: 'b1', type: 'heading1', text: 'magic-scope Web Components 块级文档编辑器' },
@@ -293,6 +295,7 @@ export class MsRichTextComposerElement extends MsElement {
 
 /* —— <ms-gantt-timeline> —— */
 export class MsGanttTimelineElement extends MsElement {
+  static observedAttributes = ['scale'];
   private _scale: GanttZoomScale = 'day';
   private _tasks: GanttTask[] = [
     {
@@ -436,6 +439,7 @@ export class MsGanttTimelineElement extends MsElement {
 
 /* —— <ms-split-workbench> —— */
 export class MsSplitWorkbenchElement extends MsElement {
+  static observedAttributes = ['title'];
   private _store = createWorkbenchStore({
     kind: 'split',
     id: 'wc-wb-root',
@@ -556,6 +560,7 @@ export class MsSplitWorkbenchElement extends MsElement {
 
 /* —— <ms-image-cropper> —— */
 export class MsImageCropperElement extends MsElement {
+  static observedAttributes = ['aspect', 'src'];
   private _aspect: CropAspectPreset = '16:9';
   private _rect: CropRect = { x: 0.12, y: 0.12, width: 0.76, height: 0.72 };
   private _rotation: 0 | 90 | 180 | 270 = 0;
@@ -680,6 +685,7 @@ export class MsImageCropperElement extends MsElement {
 
 /* —— <ms-file-upload-manager> —— */
 export class MsFileUploadManagerElement extends MsElement {
+  static observedAttributes = ['api-base', 'max-concurrent'];
   private _store = createUploadQueueStore();
 
   private _startUpload(name: string, size: number, instant = false): void {
@@ -798,6 +804,7 @@ export class MsFileUploadManagerElement extends MsElement {
 
 /* —— <ms-command-workbench> —— */
 export class MsCommandWorkbenchElement extends MsElement {
+  static observedAttributes = ['placeholder'];
   private _query = '';
   private _lastHit = '输入关键词体验字符级模糊匹配（如 grid / theme / ai）';
   private _items = [
