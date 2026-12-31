@@ -106,7 +106,9 @@
 .ms-chart__svg {
   display: block;
   inline-size: 100%;
+  max-block-size: 320px;
   block-size: auto;
+  margin-inline: auto;
   overflow: visible;
   user-select: none;
 }
@@ -145,8 +147,8 @@
   position: absolute;
   z-index: 20;
   pointer-events: none;
-  min-inline-size: 8.5rem;
-  max-inline-size: 15rem;
+  min-inline-size: 9rem;
+  max-inline-size: 16rem;
   padding: 0.5rem 0.68rem;
   border: 1px solid var(--ms-color-border-strong);
   border-radius: var(--ms-radius-md);
@@ -156,6 +158,9 @@
   font-size: 0.76rem;
   line-height: 1.45;
   box-shadow: var(--ms-shadow-floating);
+  transition:
+    left 60ms ease-out,
+    top 60ms ease-out;
 }
 
 .ms-chart__tooltip-title {

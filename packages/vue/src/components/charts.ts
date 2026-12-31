@@ -3,6 +3,7 @@ import {
   buildLinePath,
   type CandleDatum,
   computeCandlestickLayout,
+  computeChartTooltipPosition,
   computeFunnelTrapezoids,
   computeGaugeArc,
   computePieArcs,
@@ -17,7 +18,81 @@ import {
   type RadarAxis,
   truncateChartLabel,
 } from '@magic-scope/core';
-import { defineComponent, h, type PropType, ref } from 'vue';
+import { defineComponent, h, onBeforeUnmount, onMounted, type PropType, type Ref, ref } from 'vue';
+
+function useVueStageSize(
+  stageRef: Ref<HTMLElement | null>,
+  fallbackW = 640,
+  minW = 260,
+  maxW = 1160,
+) {
+  const width = ref(Math.max(minW, Math.min(maxW, fallbackW)));
+  const stageWidth = ref(fallbackW);
+  const stageHeight = ref(0);
+  let ro: ResizeObserver | null = null;
+
+  const measure = () => {
+    const el = stageRef.value;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const rawW = rect.width || el.clientWidth;
+    const rawH = rect.height || el.clientHeight;
+    if (rawW > 0) {
+      width.value = Math.round(Math.max(minW, Math.min(maxW, rawW)));
+      stageWidth.value = Math.round(rawW);
+      stageHeight.value = Math.round(rawH);
+    }
+  };
+
+  onMounted(() => {
+    measure();
+    if (typeof ResizeObserver !== 'undefined' && stageRef.value) {
+      ro = new ResizeObserver(measure);
+      ro.observe(stageRef.value);
+    }
+  });
+
+  onBeforeUnmount(() => {
+    ro?.disconnect();
+    ro = null;
+  });
+
+  return { width, stageWidth, stageHeight };
+}
+
+function readVuePointer(
+  e: MouseEvent,
+  stageEl: HTMLElement | null,
+): { x: number; y: number } | null {
+  if (!stageEl) return null;
+  const rect = stageEl.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) return null;
+  return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+}
+
+function buildVueTooltipStyle(
+  ptr: { x: number; y: number } | null,
+  stageW: number,
+  stageH: number,
+  anchorX: number,
+  anchorY: number,
+  rows = 2,
+) {
+  const pos = computeChartTooltipPosition(
+    ptr ? ptr.x : null,
+    ptr ? ptr.y : null,
+    stageW,
+    stageH,
+    anchorX,
+    anchorY,
+    rows,
+  );
+  return {
+    left: `${pos.left}px`,
+    top: `${pos.top}px`,
+    ...(pos.flippedLeft ? { transform: 'translateX(-100%)' } : {}),
+  };
+}
 
 export interface VueChartSeries {
   name: string;
@@ -43,8 +118,11 @@ export const LineChart = defineComponent({
     height: { type: Number, default: 260 },
   },
   setup(props) {
+    const stageRef = ref<HTMLElement | null>(null);
+    const stage = useVueStageSize(stageRef, 640);
     const hidden = ref<Record<string, boolean>>({});
     const hoverIdx = ref<number | null>(null);
+    const pointer = ref<{ x: number; y: number } | null>(null);
     return () => {
       const visible = props.series.filter((s) => !hidden.value[s.name]);
       const vals = visible.flatMap((s) => s.data);
@@ -53,7 +131,7 @@ export const LineChart = defineComponent({
         Math.max(10, ...(vals.length ? vals : [100])),
         5,
       );
-      const W = 620;
+      const W = stage.width.value;
       const H = props.height;
       const maxY = Math.max(
         36,
@@ -102,76 +180,145 @@ export const LineChart = defineComponent({
             ),
           ),
         ]),
-        h('div', { class: 'ms-chart__stage', onMouseleave: () => (hoverIdx.value = null) }, [
-          h(
-            'svg',
-            {
-              class: 'ms-chart__svg',
-              viewBox: `0 0 ${W} ${H}`,
-              role: 'img',
-              'aria-label': props.title,
+        h(
+          'div',
+          {
+            ref: stageRef,
+            class: 'ms-chart__stage',
+            onMousemove: (e: MouseEvent) => {
+              const p = readVuePointer(e, stageRef.value);
+              if (p) pointer.value = p;
             },
-            [
-              ...scale.ticks.map((t) => {
-                const y = mapY(t);
-                return h('g', { key: t }, [
-                  h('line', { class: 'ms-chart__grid', x1: pad.l, y1: y, x2: W - pad.r, y2: y }),
-                  h(
-                    'text',
-                    { class: 'ms-chart__tick', x: pad.l - 8, y: y + 4, 'text-anchor': 'end' },
-                    formatChartNumber(t),
-                  ),
-                ]);
-              }),
-              ...props.labels.map((lbl, i) =>
-                i % xStep === 0 || i === props.labels.length - 1
-                  ? h(
+            onMouseleave: () => {
+              hoverIdx.value = null;
+              pointer.value = null;
+            },
+          },
+          [
+            h(
+              'svg',
+              {
+                class: 'ms-chart__svg',
+                viewBox: `0 0 ${W} ${H}`,
+                style: { blockSize: `${H}px`, maxBlockSize: `${H}px` },
+                role: 'img',
+                'aria-label': props.title,
+              },
+              [
+                ...scale.ticks.map((t) => {
+                  const y = mapY(t);
+                  return h('g', { key: t }, [
+                    h('line', { class: 'ms-chart__grid', x1: pad.l, y1: y, x2: W - pad.r, y2: y }),
+                    h(
                       'text',
-                      {
-                        key: `${lbl}-${i}`,
-                        class: 'ms-chart__tick',
-                        x: mapX(i),
-                        y: H - 8,
-                        'text-anchor': 'middle',
-                      },
-                      lbl,
-                    )
-                  : null,
-              ),
-              ...props.series.flatMap((s, si) => {
-                if (hidden.value[s.name]) return [];
-                const color = pickChartColor(si, s.color);
-                const pts = s.data.map((v, i) => ({ x: mapX(i), y: mapY(v) }));
-                return [
-                  props.area
-                    ? h('path', {
-                        d: buildAreaPath(pts, pad.t + plotH, props.smooth),
-                        fill: color,
-                        'fill-opacity': 0.14,
-                      })
+                      { class: 'ms-chart__tick', x: pad.l - 8, y: y + 4, 'text-anchor': 'end' },
+                      formatChartNumber(t),
+                    ),
+                  ]);
+                }),
+                ...props.labels.map((lbl, i) =>
+                  i % xStep === 0 || i === props.labels.length - 1
+                    ? h(
+                        'text',
+                        {
+                          key: `${lbl}-${i}`,
+                          class: 'ms-chart__tick',
+                          x: mapX(i),
+                          y: H - 8,
+                          'text-anchor': 'middle',
+                        },
+                        lbl,
+                      )
                     : null,
-                  h('path', {
-                    d: buildLinePath(pts, props.smooth),
-                    fill: 'none',
-                    stroke: color,
-                    'stroke-width': 2.3,
-                  }),
-                  ...pts.map((pt, i) =>
-                    h('circle', {
-                      cx: pt.x,
-                      cy: pt.y,
-                      r: hoverIdx.value === i ? 5 : 3,
-                      fill: 'var(--ms-color-surface)',
+                ),
+                ...props.series.flatMap((s, si) => {
+                  if (hidden.value[s.name]) return [];
+                  const color = pickChartColor(si, s.color);
+                  const pts = s.data.map((v, i) => ({ x: mapX(i), y: mapY(v) }));
+                  return [
+                    props.area
+                      ? h('path', {
+                          d: buildAreaPath(pts, pad.t + plotH, props.smooth),
+                          fill: color,
+                          'fill-opacity': 0.14,
+                        })
+                      : null,
+                    h('path', {
+                      d: buildLinePath(pts, props.smooth),
+                      fill: 'none',
                       stroke: color,
-                      'stroke-width': 2,
-                      onMouseenter: () => (hoverIdx.value = i),
+                      'stroke-width': 2.3,
                     }),
-                  ),
-                ];
-              }),
-            ],
-          ),
-        ]),
+                    ...pts.map((pt, i) =>
+                      h('circle', {
+                        cx: pt.x,
+                        cy: pt.y,
+                        r: hoverIdx.value === i ? 5 : 3,
+                        fill: 'var(--ms-color-surface)',
+                        stroke: color,
+                        'stroke-width': 2,
+                      }),
+                    ),
+                  ];
+                }),
+                ...props.labels.map((lbl, i) => {
+                  const bandW = plotW / Math.max(1, props.labels.length);
+                  return h('rect', {
+                    key: `hit-${lbl}-${i}`,
+                    x: Math.max(pad.l, mapX(i) - bandW / 2),
+                    y: pad.t,
+                    width: bandW,
+                    height: plotH,
+                    fill: 'transparent',
+                    onMouseenter: (e: MouseEvent) => {
+                      hoverIdx.value = i;
+                      const p = readVuePointer(e, stageRef.value);
+                      if (p) pointer.value = p;
+                    },
+                  });
+                }),
+              ],
+            ),
+            hoverIdx.value !== null && props.labels[hoverIdx.value] !== undefined
+              ? h(
+                  'div',
+                  {
+                    class: 'ms-chart__tooltip',
+                    style: buildVueTooltipStyle(
+                      pointer.value,
+                      stage.stageWidth.value,
+                      stage.stageHeight.value || H,
+                      mapX(hoverIdx.value),
+                      visible.length > 0
+                        ? Math.min(...visible.map((s) => mapY(s.data[hoverIdx.value ?? 0] ?? 0)))
+                        : pad.t + plotH * 0.4,
+                      visible.length,
+                    ),
+                  },
+                  [
+                    h('div', { class: 'ms-chart__tooltip-title' }, props.labels[hoverIdx.value]),
+                    ...visible.map((s) => {
+                      const origIdx = Math.max(0, props.series.indexOf(s));
+                      return h('div', { key: s.name, class: 'ms-chart__tooltip-row' }, [
+                        h('span', { class: 'ms-chart__tooltip-name' }, [
+                          h('span', {
+                            class: 'ms-chart__dot',
+                            style: { background: pickChartColor(origIdx, s.color) },
+                          }),
+                          s.name,
+                        ]),
+                        h(
+                          'span',
+                          { class: 'ms-chart__tooltip-val' },
+                          formatChartNumber(s.data[hoverIdx.value ?? 0] ?? 0),
+                        ),
+                      ]);
+                    }),
+                  ],
+                )
+              : null,
+          ],
+        ),
       ]);
     };
   },
@@ -189,6 +336,10 @@ export const BarChart = defineComponent({
     height: { type: Number, default: 260 },
   },
   setup(props) {
+    const stageRef = ref<HTMLElement | null>(null);
+    const stage = useVueStageSize(stageRef, 640);
+    const hoverIdx = ref<number | null>(null);
+    const pointer = ref<{ x: number; y: number } | null>(null);
     return () => {
       const maxVal = props.stacked
         ? Math.max(
@@ -197,7 +348,7 @@ export const BarChart = defineComponent({
           )
         : Math.max(10, ...props.series.flatMap((s) => s.data));
       const scale = niceAxisScale(0, maxVal, 5);
-      const W = 620;
+      const W = stage.width.value;
       const H = props.height;
       const maxLeft = props.horizontal
         ? Math.max(54, Math.min(126, ...props.labels.map((l) => estimateChartTextWidth(l, 11))))
@@ -216,100 +367,197 @@ export const BarChart = defineComponent({
           ]),
         ]),
         h(
-          'svg',
+          'div',
           {
-            class: 'ms-chart__svg',
-            viewBox: `0 0 ${W} ${H}`,
-            role: 'img',
-            'aria-label': props.title,
+            ref: stageRef,
+            class: 'ms-chart__stage',
+            onMousemove: (e: MouseEvent) => {
+              const p = readVuePointer(e, stageRef.value);
+              if (p) pointer.value = p;
+            },
+            onMouseleave: () => {
+              hoverIdx.value = null;
+              pointer.value = null;
+            },
           },
           [
-            ...scale.ticks.map((t) => {
-              const ratio = t / Math.max(1e-6, scale.max);
-              if (props.horizontal) {
-                const x = pad.l + ratio * plotW;
-                return h('g', { key: t }, [
-                  h('line', { class: 'ms-chart__grid', x1: x, y1: pad.t, x2: x, y2: H - pad.b }),
-                  h(
-                    'text',
-                    { class: 'ms-chart__tick', x, y: H - 8, 'text-anchor': 'middle' },
-                    formatChartNumber(t),
-                  ),
-                ]);
-              }
-              const y = pad.t + plotH * (1 - ratio);
-              return h('g', { key: t }, [
-                h('line', { class: 'ms-chart__grid', x1: pad.l, y1: y, x2: W - pad.r, y2: y }),
-                h(
-                  'text',
-                  { class: 'ms-chart__tick', x: pad.l - 8, y: y + 4, 'text-anchor': 'end' },
-                  formatChartNumber(t),
-                ),
-              ]);
-            }),
-            ...props.labels.flatMap((lbl, i) => {
-              const usable = Math.max(8, span * 0.68);
-              const bw = props.stacked
-                ? usable
-                : Math.max(5, (usable - (props.series.length - 1) * 3) / props.series.length);
-              let acc = 0;
-              return [
-                props.horizontal
-                  ? h(
-                      'text',
-                      {
-                        class: 'ms-chart__tick',
-                        x: pad.l - 8,
-                        y: pad.t + span * (i + 0.5) + 4,
-                        'text-anchor': 'end',
-                      },
-                      truncateChartLabel(lbl, maxLeft, 11),
-                    )
-                  : i % xStep === 0 || i === props.labels.length - 1
-                    ? h(
-                        'text',
-                        {
-                          class: 'ms-chart__tick',
-                          x: pad.l + span * (i + 0.5),
-                          y: H - 8,
-                          'text-anchor': 'middle',
-                        },
-                        lbl,
-                      )
-                    : null,
-                ...props.series.map((s, si) => {
-                  const ratio = (s.data[i] ?? 0) / Math.max(1e-6, scale.max);
+            h(
+              'svg',
+              {
+                class: 'ms-chart__svg',
+                viewBox: `0 0 ${W} ${H}`,
+                style: { blockSize: `${H}px`, maxBlockSize: `${H}px` },
+                role: 'img',
+                'aria-label': props.title,
+              },
+              [
+                ...scale.ticks.map((t) => {
+                  const ratio = t / Math.max(1e-6, scale.max);
                   if (props.horizontal) {
-                    const w = ratio * plotW;
-                    const y =
-                      pad.t + span * i + (span - usable) / 2 + (props.stacked ? 0 : si * (bw + 3));
-                    const x = pad.l + (props.stacked ? acc : 0);
-                    if (props.stacked) acc += w;
-                    return h('rect', {
-                      x,
-                      y,
-                      width: Math.max(1, w),
-                      height: bw,
-                      rx: 3,
-                      fill: pickChartColor(si, s.color),
-                    });
+                    const x = pad.l + ratio * plotW;
+                    return h('g', { key: t }, [
+                      h('line', {
+                        class: 'ms-chart__grid',
+                        x1: x,
+                        y1: pad.t,
+                        x2: x,
+                        y2: H - pad.b,
+                      }),
+                      h(
+                        'text',
+                        { class: 'ms-chart__tick', x, y: H - 8, 'text-anchor': 'middle' },
+                        formatChartNumber(t),
+                      ),
+                    ]);
                   }
-                  const bh = ratio * plotH;
-                  const x =
-                    pad.l + span * i + (span - usable) / 2 + (props.stacked ? 0 : si * (bw + 3));
-                  const y = pad.t + plotH - bh - (props.stacked ? acc : 0);
-                  if (props.stacked) acc += bh;
-                  return h('rect', {
-                    x,
-                    y,
-                    width: bw,
-                    height: Math.max(1, bh),
-                    rx: 3,
-                    fill: pickChartColor(si, s.color),
-                  });
+                  const y = pad.t + plotH * (1 - ratio);
+                  return h('g', { key: t }, [
+                    h('line', { class: 'ms-chart__grid', x1: pad.l, y1: y, x2: W - pad.r, y2: y }),
+                    h(
+                      'text',
+                      { class: 'ms-chart__tick', x: pad.l - 8, y: y + 4, 'text-anchor': 'end' },
+                      formatChartNumber(t),
+                    ),
+                  ]);
                 }),
-              ];
-            }),
+                ...props.labels.map((lbl, i) => {
+                  const usable = Math.max(8, span * 0.68);
+                  const gap = props.horizontal ? 3 : 4;
+                  const bw = props.stacked
+                    ? Math.min(props.horizontal ? 26 : 44, usable)
+                    : Math.min(
+                        props.horizontal ? 20 : 32,
+                        Math.max(
+                          5,
+                          (usable - (props.series.length - 1) * gap) /
+                            Math.max(1, props.series.length),
+                        ),
+                      );
+                  const groupSize = props.stacked
+                    ? bw
+                    : props.series.length * bw + Math.max(0, props.series.length - 1) * gap;
+                  const groupStart =
+                    (props.horizontal ? pad.t : pad.l) + span * i + (span - groupSize) / 2;
+                  const isH = hoverIdx.value === i;
+                  let acc = 0;
+                  return h(
+                    'g',
+                    {
+                      key: lbl,
+                      onMouseenter: (e: MouseEvent) => {
+                        hoverIdx.value = i;
+                        const p = readVuePointer(e, stageRef.value);
+                        if (p) pointer.value = p;
+                      },
+                    },
+                    [
+                      h('rect', {
+                        x: props.horizontal ? pad.l : pad.l + span * i,
+                        y: props.horizontal ? pad.t + span * i : pad.t,
+                        width: props.horizontal ? plotW : span,
+                        height: props.horizontal ? span : plotH,
+                        fill: isH ? 'var(--ms-color-fg)' : 'transparent',
+                        'fill-opacity': isH ? 0.04 : 0,
+                        rx: 4,
+                      }),
+                      props.horizontal
+                        ? h(
+                            'text',
+                            {
+                              class: 'ms-chart__tick',
+                              x: pad.l - 8,
+                              y: pad.t + span * (i + 0.5) + 4,
+                              'text-anchor': 'end',
+                            },
+                            truncateChartLabel(lbl, maxLeft, 11),
+                          )
+                        : i % xStep === 0 || i === props.labels.length - 1
+                          ? h(
+                              'text',
+                              {
+                                class: 'ms-chart__tick',
+                                x: pad.l + span * (i + 0.5),
+                                y: H - 8,
+                                'text-anchor': 'middle',
+                              },
+                              lbl,
+                            )
+                          : null,
+                      ...props.series.map((s, si) => {
+                        const ratio = (s.data[i] ?? 0) / Math.max(1e-6, scale.max);
+                        if (props.horizontal) {
+                          const w = ratio * plotW;
+                          const y = groupStart + (props.stacked ? 0 : si * (bw + gap));
+                          const x = pad.l + (props.stacked ? acc : 0);
+                          if (props.stacked) acc += w;
+                          return h('rect', {
+                            x,
+                            y,
+                            width: Math.max(1, w),
+                            height: bw,
+                            rx: 3,
+                            fill: pickChartColor(si, s.color),
+                            opacity: hoverIdx.value === null || isH ? 0.92 : 0.45,
+                          });
+                        }
+                        const bh = ratio * plotH;
+                        const x = groupStart + (props.stacked ? 0 : si * (bw + gap));
+                        const y = pad.t + plotH - bh - (props.stacked ? acc : 0);
+                        if (props.stacked) acc += bh;
+                        return h('rect', {
+                          x,
+                          y,
+                          width: bw,
+                          height: Math.max(1, bh),
+                          rx: 3,
+                          fill: pickChartColor(si, s.color),
+                          opacity: hoverIdx.value === null || isH ? 0.92 : 0.45,
+                        });
+                      }),
+                    ],
+                  );
+                }),
+              ],
+            ),
+            hoverIdx.value !== null && props.labels[hoverIdx.value] !== undefined
+              ? h(
+                  'div',
+                  {
+                    class: 'ms-chart__tooltip',
+                    style: buildVueTooltipStyle(
+                      pointer.value,
+                      stage.stageWidth.value,
+                      stage.stageHeight.value || H,
+                      props.horizontal
+                        ? pad.l + plotW * 0.5
+                        : pad.l + span * (hoverIdx.value + 0.5),
+                      props.horizontal
+                        ? pad.t + span * (hoverIdx.value + 0.5)
+                        : pad.t + plotH * 0.42,
+                      props.series.length,
+                    ),
+                  },
+                  [
+                    h('div', { class: 'ms-chart__tooltip-title' }, props.labels[hoverIdx.value]),
+                    ...props.series.map((s, si) =>
+                      h('div', { key: s.name, class: 'ms-chart__tooltip-row' }, [
+                        h('span', { class: 'ms-chart__tooltip-name' }, [
+                          h('span', {
+                            class: 'ms-chart__dot',
+                            style: { background: pickChartColor(si, s.color) },
+                          }),
+                          s.name,
+                        ]),
+                        h(
+                          'span',
+                          { class: 'ms-chart__tooltip-val' },
+                          formatChartNumber(s.data[hoverIdx.value ?? 0] ?? 0),
+                        ),
+                      ]),
+                    ),
+                  ],
+                )
+              : null,
           ],
         ),
       ]);
@@ -358,6 +606,7 @@ export const PieChart = defineComponent({
           {
             class: 'ms-chart__svg',
             viewBox: `0 0 580 ${svgH}`,
+            style: { maxInlineSize: '580px', maxBlockSize: `${svgH}px` },
             role: 'img',
             'aria-label': props.title,
           },
@@ -461,6 +710,7 @@ export const RadarChart = defineComponent({
           {
             class: 'ms-chart__svg',
             viewBox: '0 0 480 304',
+            style: { maxInlineSize: '480px', maxBlockSize: '304px' },
             role: 'img',
             'aria-label': props.title,
           },
@@ -571,6 +821,7 @@ export const ScatterChart = defineComponent({
           {
             class: 'ms-chart__svg',
             viewBox: `0 0 ${W} ${H}`,
+            style: { maxInlineSize: `${W + 120}px`, maxBlockSize: `${H + 20}px` },
             role: 'img',
             'aria-label': props.title,
           },
@@ -646,6 +897,7 @@ export const FunnelChart = defineComponent({
           {
             class: 'ms-chart__svg',
             viewBox: `0 0 580 ${svgH}`,
+            style: { maxInlineSize: '580px', maxBlockSize: `${svgH}px` },
             role: 'img',
             'aria-label': props.title,
           },
@@ -706,6 +958,7 @@ export const GaugeChart = defineComponent({
           {
             class: 'ms-chart__svg',
             viewBox: '0 0 320 215',
+            style: { maxInlineSize: '320px', maxBlockSize: '230px' },
             role: 'img',
             'aria-label': props.title,
           },
@@ -802,6 +1055,7 @@ export const HeatmapChart = defineComponent({
           {
             class: 'ms-chart__svg',
             viewBox: `0 0 ${W} ${H}`,
+            style: { maxInlineSize: `${W + 120}px`, maxBlockSize: `${Math.min(H + 30, 280)}px` },
             role: 'img',
             'aria-label': props.title,
           },
@@ -891,6 +1145,7 @@ export const CandlestickChart = defineComponent({
           {
             class: 'ms-chart__svg',
             viewBox: `0 0 ${W} ${H}`,
+            style: { maxInlineSize: `${W + 140}px`, maxBlockSize: `${H + 30}px` },
             role: 'img',
             'aria-label': props.title,
           },

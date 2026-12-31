@@ -211,4 +211,36 @@ describe('纯自研 10 大图表 + 10 大业务复合组件 + 弹窗蒙层参数
     expect(screen.getByText('4200 req/s')).toBeInTheDocument();
     expect(screen.getByTestId('slot-badge')).toHaveTextContent('[健康]');
   });
+
+  it('BarChart / LineChart 遵循 1:1 高度约束且悬停 Tooltip 跟随锚点定位（不钉死右上角）', () => {
+    const { container } = render(
+      <BarChart
+        title="月度柱图"
+        height={290}
+        labels={['1月', '2月', '3月', '4月', '5月']}
+        series={[
+          { name: 'GMV', data: [42, 58, 66, 81, 95] },
+          { name: '复购', data: [24, 31, 39, 46, 57] },
+        ]}
+      />,
+    );
+    const svg = container.querySelector('svg');
+    expect(svg?.style.blockSize).toBe('290px');
+    expect(svg?.style.maxBlockSize).toBe('290px');
+
+    // 悬停第 3 列（3月）
+    const bars = container.querySelectorAll('.ms-chart__bar');
+    expect(bars.length).toBeGreaterThan(4);
+    const thirdBar = bars[4];
+    expect(thirdBar).toBeDefined();
+    if (thirdBar) {
+      fireEvent.mouseEnter(thirdBar);
+    }
+    const tip = container.querySelector('.ms-chart__tooltip') as HTMLElement | null;
+    expect(tip).not.toBeNull();
+    expect(tip?.textContent).toContain('3月');
+    expect(tip?.style.left).toMatch(/^\d+px$/);
+    expect(tip?.style.top).toMatch(/^\d+px$/);
+    expect(tip?.style.right).toBe('');
+  });
 });

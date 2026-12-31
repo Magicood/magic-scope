@@ -14,6 +14,7 @@ import {
   type ChartXAxisOption,
   type ChartYAxisOption,
   computeCandlestickLayout,
+  computeChartTooltipPosition,
   computeFunnelTrapezoids,
   computeGaugeArc,
   computePieArcs,
@@ -32,7 +33,16 @@ import {
   serializeChartSvg,
   truncateChartLabel,
 } from '@magic-scope/core';
-import { useId, useMemo, useRef, useState } from 'react';
+import {
+  type CSSProperties,
+  type MouseEvent as ReactMouseEvent,
+  type RefObject,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 export interface ChartSeries {
   readonly name: string;
@@ -79,6 +89,98 @@ function downloadChartSvg(svg: SVGSVGElement | null, fileName: string): void {
   URL.revokeObjectURL(url);
 }
 
+interface StagePointer {
+  readonly x: number;
+  readonly y: number;
+}
+
+interface ChartStageSize {
+  readonly width: number;
+  readonly stageWidth: number;
+  readonly stageHeight: number;
+}
+
+/**
+ * 监听图表舞台容器真实像素尺寸，使笛卡尔坐标系 SVG viewBox 与物理 CSS 像素保持 1:1 映射：
+ * 宽屏下不再等比放大导致文字/柱子畸大，窄屏下仍自动贴合容器宽度。
+ */
+function useChartStageSize(
+  ref: RefObject<HTMLDivElement | null>,
+  fallbackWidth = 640,
+  minWidth = 260,
+  maxWidth = 1160,
+): ChartStageSize {
+  const [size, setSize] = useState<ChartStageSize>({
+    width: Math.max(minWidth, Math.min(maxWidth, fallbackWidth)),
+    stageWidth: fallbackWidth,
+    stageHeight: 0,
+  });
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => {
+      const rect = el.getBoundingClientRect();
+      const rawW = rect.width || el.clientWidth;
+      const rawH = rect.height || el.clientHeight;
+      if (rawW > 0) {
+        const clampedW = Math.round(Math.max(minWidth, Math.min(maxWidth, rawW)));
+        const stageW = Math.round(rawW);
+        const stageH = Math.round(rawH);
+        setSize((prev) =>
+          prev.width === clampedW && prev.stageWidth === stageW && prev.stageHeight === stageH
+            ? prev
+            : { width: clampedW, stageWidth: stageW, stageHeight: stageH },
+        );
+      }
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref, minWidth, maxWidth]);
+
+  return size;
+}
+
+function readStagePointer(
+  e: ReactMouseEvent<HTMLElement | SVGElement>,
+  stageEl: HTMLDivElement | null,
+): StagePointer | null {
+  if (!stageEl) return null;
+  const rect = stageEl.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) return null;
+  return {
+    x: e.clientX - rect.left,
+    y: e.clientY - rect.top,
+  };
+}
+
+function buildTooltipStyle(
+  pointer: StagePointer | null,
+  stageWidth: number,
+  stageHeight: number,
+  fallbackAnchorX: number,
+  fallbackAnchorY: number,
+  rowCount = 2,
+): CSSProperties {
+  const pos = computeChartTooltipPosition(
+    pointer ? pointer.x : null,
+    pointer ? pointer.y : null,
+    stageWidth,
+    stageHeight,
+    fallbackAnchorX,
+    fallbackAnchorY,
+    rowCount,
+  );
+  return {
+    left: `${pos.left}px`,
+    top: `${pos.top}px`,
+    ...(pos.flippedLeft ? { transform: 'translateX(-100%)' } : {}),
+  };
+}
+
 /* =========================== 1. LineChart 折线 / 面积图 =========================== */
 export interface LineChartProps extends ChartBaseProps {
   readonly labels: ReadonlyArray<string>;
@@ -114,9 +216,12 @@ export function LineChart({
   className,
 }: LineChartProps) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const stage = useChartStageSize(stageRef, 640);
   const [hidden, setHidden] = useState<Record<string, boolean>>({});
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+  const [pointer, setPointer] = useState<StagePointer | null>(null);
 
   const visible = useMemo(() => series.filter((s) => !hidden[s.name]), [series, hidden]);
   const allVals = useMemo(
@@ -143,7 +248,7 @@ export function LineChart({
     [labels, xAxis?.axisLabel?.formatter],
   );
 
-  const W = 640;
+  const W = stage.width;
   const H = height;
   const showYAxis = yAxis?.show !== false;
   const showXAxis = xAxis?.show !== false;
@@ -262,11 +367,23 @@ export function LineChart({
           </button>
         ) : null}
       </div>
-      <div className="ms-chart__stage" onMouseLeave={() => setHoverIdx(null)}>
+      <div
+        ref={stageRef}
+        className="ms-chart__stage"
+        onMouseMove={(e) => {
+          const p = readStagePointer(e, stageRef.current);
+          if (p) setPointer(p);
+        }}
+        onMouseLeave={() => {
+          setHoverIdx(null);
+          setPointer(null);
+        }}
+      >
         <svg
           ref={svgRef}
           className="ms-chart__svg"
           viewBox={`0 0 ${W} ${H}`}
+          style={{ blockSize: `${H}px`, maxBlockSize: `${H}px` }}
           role="img"
           aria-label={title ?? 'Line chart'}
         >
@@ -493,7 +610,11 @@ export function LineChart({
                 height={plotH}
                 fill="transparent"
                 style={{ cursor: onDatumClick ? 'pointer' : undefined }}
-                onMouseEnter={() => setHoverIdx(i)}
+                onMouseEnter={(e) => {
+                  setHoverIdx(i);
+                  const p = readStagePointer(e, stageRef.current);
+                  if (p) setPointer(p);
+                }}
                 onClick={() => {
                   if (!onDatumClick) return;
                   onDatumClick({
@@ -514,17 +635,16 @@ export function LineChart({
         {tooltip?.show !== false && tooltipCtx && hoverIdx !== null ? (
           <div
             className="ms-chart__tooltip"
-            style={{
-              left:
-                hoverIdx > labels.length * 0.65
-                  ? undefined
-                  : `${Math.min(72, (mapX(hoverIdx) / W) * 100 + 2)}%`,
-              right:
-                hoverIdx > labels.length * 0.65
-                  ? `${Math.min(72, 100 - (mapX(hoverIdx) / W) * 100 + 2)}%`
-                  : undefined,
-              top: '12px',
-            }}
+            style={buildTooltipStyle(
+              pointer,
+              stage.stageWidth,
+              stage.stageHeight || H,
+              mapX(hoverIdx),
+              visible.length > 0
+                ? Math.min(...visible.map((s) => mapY(s.data[hoverIdx] ?? 0)))
+                : pad.t + plotH * 0.4,
+              tooltipCtx.items?.length ?? 2,
+            )}
           >
             {tooltip?.formatter ? (
               <div className="ms-chart__tooltip-custom">{tooltip.formatter(tooltipCtx)}</div>
@@ -581,9 +701,12 @@ export function BarChart({
   exportable = true,
   className,
 }: BarChartProps) {
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const stage = useChartStageSize(stageRef, 640);
   const [hidden, setHidden] = useState<Record<string, boolean>>({});
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+  const [pointer, setPointer] = useState<StagePointer | null>(null);
 
   const visible = useMemo(() => series.filter((s) => !hidden[s.name]), [series, hidden]);
   const maxVal = useMemo(() => {
@@ -615,7 +738,7 @@ export function BarChart({
     [labels, xAxis?.axisLabel?.formatter],
   );
 
-  const W = 640;
+  const W = stage.width;
   const H = height;
   const maxLeftW = horizontal
     ? Math.max(54, Math.min(132, ...formattedCatLabels.map((l) => estimateChartTextWidth(l, 11))))
@@ -687,11 +810,23 @@ export function BarChart({
           ) : null}
         </div>
       </div>
-      <div className="ms-chart__stage" onMouseLeave={() => setHoverIdx(null)}>
+      <div
+        ref={stageRef}
+        className="ms-chart__stage"
+        onMouseMove={(e) => {
+          const p = readStagePointer(e, stageRef.current);
+          if (p) setPointer(p);
+        }}
+        onMouseLeave={() => {
+          setHoverIdx(null);
+          setPointer(null);
+        }}
+      >
         <svg
           ref={svgRef}
           className="ms-chart__svg"
           viewBox={`0 0 ${W} ${H}`}
+          style={{ blockSize: `${H}px`, maxBlockSize: `${H}px` }}
           role="img"
           aria-label={title ?? 'Bar chart'}
         >
@@ -764,10 +899,27 @@ export function BarChart({
             const catSpan = (horizontal ? plotH : plotW) / Math.max(1, labels.length);
             const innerPad = catSpan * 0.16;
             const usable = Math.max(6, catSpan - innerPad * 2);
+            const isHovered = hoverIdx === i;
             let acc = 0;
 
             return (
-              <g key={lbl} onMouseEnter={() => setHoverIdx(i)}>
+              <g
+                key={lbl}
+                onMouseEnter={(e) => {
+                  setHoverIdx(i);
+                  const p = readStagePointer(e, stageRef.current);
+                  if (p) setPointer(p);
+                }}
+              >
+                <rect
+                  x={horizontal ? pad.l : pad.l + catSpan * i}
+                  y={horizontal ? pad.t + catSpan * i : pad.t}
+                  width={horizontal ? plotW : catSpan}
+                  height={horizontal ? catSpan : plotH}
+                  fill={isHovered ? 'var(--ms-color-fg)' : 'transparent'}
+                  fillOpacity={isHovered ? 0.04 : 0}
+                  rx={4}
+                />
                 {horizontal ? (
                   <text
                     className="ms-chart__tick"
@@ -804,10 +956,21 @@ export function BarChart({
                     : null;
 
                   if (horizontal) {
+                    const barGap = 3;
                     const barH = stacked
-                      ? usable
-                      : Math.max(4, (usable - (visible.length - 1) * 3) / visible.length);
-                    const y = pad.t + catSpan * i + innerPad + (stacked ? 0 : vi * (barH + 3));
+                      ? Math.min(26, usable)
+                      : Math.min(
+                          20,
+                          Math.max(
+                            4,
+                            (usable - (visible.length - 1) * barGap) / Math.max(1, visible.length),
+                          ),
+                        );
+                    const groupH = stacked
+                      ? barH
+                      : visible.length * barH + Math.max(0, visible.length - 1) * barGap;
+                    const groupStart = pad.t + catSpan * i + (catSpan - groupH) / 2;
+                    const y = groupStart + (stacked ? 0 : vi * (barH + barGap));
                     const w = Math.max(0, ratio) * plotW;
                     const x = pad.l + (stacked ? acc : 0);
                     if (stacked) acc += w;
@@ -845,10 +1008,21 @@ export function BarChart({
                     );
                   }
 
+                  const barGap = 4;
                   const barW = stacked
-                    ? usable
-                    : Math.max(5, (usable - (visible.length - 1) * 3) / visible.length);
-                  const x = pad.l + catSpan * i + innerPad + (stacked ? 0 : vi * (barW + 3));
+                    ? Math.min(44, usable)
+                    : Math.min(
+                        32,
+                        Math.max(
+                          5,
+                          (usable - (visible.length - 1) * barGap) / Math.max(1, visible.length),
+                        ),
+                      );
+                  const groupW = stacked
+                    ? barW
+                    : visible.length * barW + Math.max(0, visible.length - 1) * barGap;
+                  const groupStart = pad.l + catSpan * i + (catSpan - groupW) / 2;
+                  const x = groupStart + (stacked ? 0 : vi * (barW + barGap));
                   const h = Math.max(0, ratio) * plotH;
                   const y = pad.t + plotH - h - (stacked ? acc : 0);
                   if (stacked) acc += h;
@@ -891,8 +1065,22 @@ export function BarChart({
           })}
         </svg>
 
-        {tooltip?.show !== false && tooltipCtx ? (
-          <div className="ms-chart__tooltip" style={{ right: '14px', top: '12px' }}>
+        {tooltip?.show !== false && tooltipCtx && hoverIdx !== null ? (
+          <div
+            className="ms-chart__tooltip"
+            style={buildTooltipStyle(
+              pointer,
+              stage.stageWidth,
+              stage.stageHeight || H,
+              horizontal
+                ? pad.l + plotW * 0.52
+                : pad.l + ((hoverIdx + 0.5) * plotW) / Math.max(1, labels.length),
+              horizontal
+                ? pad.t + ((hoverIdx + 0.5) * plotH) / Math.max(1, labels.length)
+                : pad.t + plotH * 0.42,
+              tooltipCtx.items?.length ?? 2,
+            )}
+          >
             {tooltip?.formatter ? (
               <div className="ms-chart__tooltip-custom">{tooltip.formatter(tooltipCtx)}</div>
             ) : (
@@ -944,13 +1132,17 @@ export function PieChart({
   valueFormatter,
   onSliceClick,
   onDatumClick,
+  tooltip,
   height = 260,
   exportable = true,
   className,
 }: PieChartProps) {
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const stage = useChartStageSize(stageRef, 580, 280, 580);
   const [hidden, setHidden] = useState<Record<string, boolean>>({});
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+  const [pointer, setPointer] = useState<StagePointer | null>(null);
 
   const visible = useMemo(() => data.filter((d) => !hidden[d.label]), [data, hidden]);
   const total = useMemo(() => visible.reduce((s, d) => s + Math.max(0, d.value), 0), [visible]);
@@ -996,12 +1188,26 @@ export function PieChart({
           ) : null}
         </div>
       </div>
-      <div className="ms-chart__stage" onMouseLeave={() => setHoverIdx(null)}>
+      <div
+        ref={stageRef}
+        className="ms-chart__stage"
+        onMouseMove={(e) => {
+          const p = readStagePointer(e, stageRef.current);
+          if (p) setPointer(p);
+        }}
+        onMouseLeave={() => {
+          setHoverIdx(null);
+          setPointer(null);
+        }}
+      >
         <svg
           ref={svgRef}
           className="ms-chart__svg"
           viewBox={`0 0 580 ${svgH}`}
-          style={{ maxBlockSize: Math.max(height, svgH) }}
+          style={{
+            maxInlineSize: '580px',
+            maxBlockSize: `${Math.max(240, Math.min(height + 24, svgH + 16))}px`,
+          }}
           role="img"
           aria-label={title ?? 'Pie chart'}
         >
@@ -1019,7 +1225,11 @@ export function PieChart({
                 strokeWidth={2}
                 opacity={hoverIdx === null || isHover ? 0.95 : 0.52}
                 style={{ transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)` }}
-                onMouseEnter={() => setHoverIdx(s.index)}
+                onMouseEnter={(e) => {
+                  setHoverIdx(s.index);
+                  const p = readStagePointer(e, stageRef.current);
+                  if (p) setPointer(p);
+                }}
                 onClick={() => {
                   onSliceClick?.({ label: s.label, value: s.value, percent: s.percent });
                   onDatumClick?.({
@@ -1064,7 +1274,11 @@ export function PieChart({
             return (
               <g
                 key={`lbl-${s.label}`}
-                onMouseEnter={() => setHoverIdx(s.index)}
+                onMouseEnter={(e) => {
+                  setHoverIdx(s.index);
+                  const p = readStagePointer(e, stageRef.current);
+                  if (p) setPointer(p);
+                }}
                 onClick={() => {
                   onSliceClick?.({ label: s.label, value: s.value, percent: s.percent });
                   onDatumClick?.({
@@ -1093,6 +1307,50 @@ export function PieChart({
             );
           })}
         </svg>
+
+        {tooltip?.show !== false && active ? (
+          <div
+            className="ms-chart__tooltip"
+            style={buildTooltipStyle(
+              pointer,
+              stage.stageWidth,
+              stage.stageHeight || svgH,
+              Math.max(0, (stage.stageWidth - stage.width) / 2) +
+                cx +
+                Math.cos(active.midAngle) * 58,
+              cy + Math.sin(active.midAngle) * 58,
+              2,
+            )}
+          >
+            {tooltip?.formatter ? (
+              <div className="ms-chart__tooltip-custom">
+                {tooltip.formatter({
+                  index: active.index,
+                  label: active.label,
+                  value: active.value,
+                  percent: active.percent,
+                })}
+              </div>
+            ) : (
+              <>
+                <div className="ms-chart__tooltip-title">
+                  <span className="ms-chart__tooltip-name">
+                    <span className="ms-chart__dot" style={{ background: active.color }} />
+                    {active.label}
+                  </span>
+                </div>
+                <div className="ms-chart__tooltip-row">
+                  <span className="ms-chart__tooltip-name">数值 / 占比</span>
+                  <span className="ms-chart__tooltip-val">
+                    {valueFormatter
+                      ? valueFormatter(active.value, active.label, active.percent)
+                      : `${formatChartNumber(active.value)} (${active.percent}%)`}
+                  </span>
+                </div>
+              </>
+            )}
+          </div>
+        ) : null}
       </div>
     </section>
   );
@@ -1109,15 +1367,22 @@ export function RadarChart({
   subtitle,
   axes,
   series,
+  tooltip,
   height = 270,
   exportable = true,
   className,
 }: RadarChartProps) {
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const stage = useChartStageSize(stageRef, 480, 260, 480);
   const [hidden, setHidden] = useState<Record<string, boolean>>({});
+  const [hoverAxis, setHoverAxis] = useState<number | null>(null);
+  const [pointer, setPointer] = useState<StagePointer | null>(null);
   const cx = 240;
   const cy = 152;
   const R = 92;
+  const visibleSeries = useMemo(() => series.filter((s) => !hidden[s.name]), [series, hidden]);
+  const radarMaxH = Math.max(240, Math.min(height + 24, 320));
 
   return (
     <section className={['ms-chart', className].filter(Boolean).join(' ')}>
@@ -1154,87 +1419,155 @@ export function RadarChart({
         </div>
       </div>
 
-      <svg
-        ref={svgRef}
-        className="ms-chart__svg"
-        viewBox="0 0 480 304"
-        style={{ maxBlockSize: Math.max(height, 290) }}
-        role="img"
-        aria-label={title ?? 'Radar chart'}
+      <div
+        ref={stageRef}
+        className="ms-chart__stage"
+        onMouseMove={(e) => {
+          const p = readStagePointer(e, stageRef.current);
+          if (p) setPointer(p);
+        }}
+        onMouseLeave={() => {
+          setHoverAxis(null);
+          setPointer(null);
+        }}
       >
-        {[0.25, 0.5, 0.75, 1].map((lv) => {
-          const ring = computeRadarVertices(
-            axes,
-            axes.map((a) => a.max * lv),
-            cx,
-            cy,
-            R,
-          );
-          return (
-            <polygon
-              key={lv}
-              points={ring.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}
-              fill="none"
-              stroke="var(--ms-color-border)"
-            />
-          );
-        })}
-        {axes.map((a, i) => {
-          const edge = computeRadarVertices(
-            axes,
-            axes.map((x) => x.max),
-            cx,
-            cy,
-            R,
-          )[i];
-          const lblPt = computeRadarVertices(
-            axes,
-            axes.map((x) => x.max),
-            cx,
-            cy,
-            R + 18,
-          )[i];
-          if (!edge || !lblPt) return null;
-          const angle = -Math.PI / 2 + (i * 2 * Math.PI) / Math.max(1, axes.length);
-          const cos = Math.cos(angle);
-          const sin = Math.sin(angle);
-          const anchor = cos > 0.2 ? 'start' : cos < -0.2 ? 'end' : 'middle';
-          const dy = sin > 0.6 ? 12 : sin < -0.6 ? -4 : 4;
-          return (
-            <g key={a.label}>
-              <line x1={cx} y1={cy} x2={edge.x} y2={edge.y} stroke="var(--ms-color-border)" />
-              <text className="ms-chart__tick" x={lblPt.x} y={lblPt.y + dy} textAnchor={anchor}>
-                {a.label}
-              </text>
-            </g>
-          );
-        })}
-        {series.map((s, si) => {
-          if (hidden[s.name]) return null;
-          const color = resolveSeriesColor(s.color, si);
-          const pts = computeRadarVertices(axes, s.data, cx, cy, R);
-          return (
-            <g key={s.name}>
+        <svg
+          ref={svgRef}
+          className="ms-chart__svg"
+          viewBox="0 0 480 304"
+          style={{ maxInlineSize: '480px', maxBlockSize: `${radarMaxH}px` }}
+          role="img"
+          aria-label={title ?? 'Radar chart'}
+        >
+          {[0.25, 0.5, 0.75, 1].map((lv) => {
+            const ring = computeRadarVertices(
+              axes,
+              axes.map((a) => a.max * lv),
+              cx,
+              cy,
+              R,
+            );
+            return (
               <polygon
-                points={pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}
-                fill={color}
-                fillOpacity={0.2}
-                stroke={color}
-                strokeWidth={2}
+                key={lv}
+                points={ring.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}
+                fill="none"
+                stroke="var(--ms-color-border)"
               />
-              {pts.map((p, pi) => (
-                <circle
-                  key={`${s.name}-${axes[pi]?.label ?? p.x}`}
-                  cx={p.x}
-                  cy={p.y}
-                  r={3.2}
-                  fill={color}
+            );
+          })}
+          {axes.map((a, i) => {
+            const edge = computeRadarVertices(
+              axes,
+              axes.map((x) => x.max),
+              cx,
+              cy,
+              R,
+            )[i];
+            const lblPt = computeRadarVertices(
+              axes,
+              axes.map((x) => x.max),
+              cx,
+              cy,
+              R + 18,
+            )[i];
+            if (!edge || !lblPt) return null;
+            const angle = -Math.PI / 2 + (i * 2 * Math.PI) / Math.max(1, axes.length);
+            const cos = Math.cos(angle);
+            const sin = Math.sin(angle);
+            const anchor = cos > 0.2 ? 'start' : cos < -0.2 ? 'end' : 'middle';
+            const dy = sin > 0.6 ? 12 : sin < -0.6 ? -4 : 4;
+            return (
+              <g
+                key={a.label}
+                style={{ cursor: 'pointer' }}
+                onMouseEnter={(e) => {
+                  setHoverAxis(i);
+                  const p = readStagePointer(e, stageRef.current);
+                  if (p) setPointer(p);
+                }}
+              >
+                <line
+                  x1={cx}
+                  y1={cy}
+                  x2={edge.x}
+                  y2={edge.y}
+                  stroke={hoverAxis === i ? 'var(--ms-color-primary)' : 'var(--ms-color-border)'}
+                  strokeWidth={hoverAxis === i ? 1.5 : 1}
                 />
-              ))}
-            </g>
-          );
-        })}
-      </svg>
+                <circle cx={edge.x} cy={edge.y} r={14} fill="transparent" />
+                <text className="ms-chart__tick" x={lblPt.x} y={lblPt.y + dy} textAnchor={anchor}>
+                  {a.label}
+                </text>
+              </g>
+            );
+          })}
+          {series.map((s, si) => {
+            if (hidden[s.name]) return null;
+            const color = resolveSeriesColor(s.color, si);
+            const pts = computeRadarVertices(axes, s.data, cx, cy, R);
+            return (
+              <g key={s.name}>
+                <polygon
+                  points={pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}
+                  fill={color}
+                  fillOpacity={0.2}
+                  stroke={color}
+                  strokeWidth={2}
+                />
+                {pts.map((p, pi) => (
+                  <circle
+                    key={`${s.name}-${axes[pi]?.label ?? p.x}`}
+                    cx={p.x}
+                    cy={p.y}
+                    r={hoverAxis === pi ? 5 : 3.2}
+                    fill={color}
+                    style={{ cursor: 'pointer' }}
+                    onMouseEnter={(e) => {
+                      setHoverAxis(pi);
+                      const ptr = readStagePointer(e, stageRef.current);
+                      if (ptr) setPointer(ptr);
+                    }}
+                  />
+                ))}
+              </g>
+            );
+          })}
+        </svg>
+
+        {tooltip?.show !== false && hoverAxis !== null && axes[hoverAxis] ? (
+          <div
+            className="ms-chart__tooltip"
+            style={buildTooltipStyle(
+              pointer,
+              stage.stageWidth,
+              stage.stageHeight || radarMaxH,
+              Math.max(0, (stage.stageWidth - stage.width) / 2) + cx,
+              cy,
+              visibleSeries.length,
+            )}
+          >
+            <div className="ms-chart__tooltip-title">{axes[hoverAxis]?.label}</div>
+            {visibleSeries.map((s) => {
+              const origIdx = Math.max(0, series.indexOf(s));
+              return (
+                <div key={s.name} className="ms-chart__tooltip-row">
+                  <span className="ms-chart__tooltip-name">
+                    <span
+                      className="ms-chart__dot"
+                      style={{ background: resolveSeriesColor(s.color, origIdx) }}
+                    />
+                    {s.name}
+                  </span>
+                  <span className="ms-chart__tooltip-val">
+                    {formatChartNumber(s.data[hoverAxis] ?? 0)} / {axes[hoverAxis]?.max}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        ) : null}
+      </div>
     </section>
   );
 }
@@ -1260,12 +1593,16 @@ export function ScatterChart({
   data,
   xLabel = 'X',
   yLabel = 'Y',
+  tooltip,
   height = 260,
   exportable = true,
   className,
 }: ScatterChartProps) {
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const stage = useChartStageSize(stageRef, 640);
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+  const [pointer, setPointer] = useState<StagePointer | null>(null);
   const groups = useMemo(() => [...new Set(data.map((d) => d.group ?? '默认'))], [data]);
   const xs = useMemo(
     () =>
@@ -1278,7 +1615,7 @@ export function ScatterChart({
     [data],
   );
 
-  const W = 600;
+  const W = stage.width;
   const H = height;
   const maxYTickW = Math.max(
     36,
@@ -1322,11 +1659,23 @@ export function ScatterChart({
           ) : null}
         </div>
       </div>
-      <div className="ms-chart__stage" onMouseLeave={() => setHoverIdx(null)}>
+      <div
+        ref={stageRef}
+        className="ms-chart__stage"
+        onMouseMove={(e) => {
+          const p = readStagePointer(e, stageRef.current);
+          if (p) setPointer(p);
+        }}
+        onMouseLeave={() => {
+          setHoverIdx(null);
+          setPointer(null);
+        }}
+      >
         <svg
           ref={svgRef}
           className="ms-chart__svg"
           viewBox={`0 0 ${W} ${H}`}
+          style={{ blockSize: `${H}px`, maxBlockSize: `${H}px` }}
           role="img"
           aria-label={title ?? 'Scatter chart'}
         >
@@ -1375,13 +1724,27 @@ export function ScatterChart({
                 stroke={color}
                 strokeWidth={1.6}
                 style={{ cursor: 'pointer' }}
-                onMouseEnter={() => setHoverIdx(i)}
+                onMouseEnter={(e) => {
+                  setHoverIdx(i);
+                  const p = readStagePointer(e, stageRef.current);
+                  if (p) setPointer(p);
+                }}
               />
             );
           })}
         </svg>
-        {hovered ? (
-          <div className="ms-chart__tooltip" style={{ right: '14px', top: '12px' }}>
+        {tooltip?.show !== false && hovered ? (
+          <div
+            className="ms-chart__tooltip"
+            style={buildTooltipStyle(
+              pointer,
+              stage.stageWidth,
+              stage.stageHeight || H,
+              mapX(hovered.x),
+              mapY(hovered.y),
+              2,
+            )}
+          >
             <div className="ms-chart__tooltip-title">
               {hovered.label ?? hovered.group ?? '数据点'}
             </div>
@@ -1419,19 +1782,24 @@ export function FunnelChart({
   subtitle,
   stages,
   labelFormatter,
+  tooltip,
   onDatumClick,
   height = 250,
   exportable = true,
   className,
 }: FunnelChartProps) {
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const stage = useChartStageSize(stageRef, 600, 280, 600);
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
-  const svgH = Math.max(height, stages.length * 46 + 24);
+  const [pointer, setPointer] = useState<StagePointer | null>(null);
+  const svgH = Math.max(210, Math.min(Math.max(height, stages.length * 44 + 24), 340));
   const funnelW = 320;
   const computed = useMemo(
     () => computeFunnelTrapezoids(stages, funnelW, svgH - 24, 6),
     [stages, svgH],
   );
+  const activeStage = hoverIdx !== null ? computed[hoverIdx] : undefined;
 
   return (
     <section className={['ms-chart', className].filter(Boolean).join(' ')}>
@@ -1451,57 +1819,106 @@ export function FunnelChart({
         ) : null}
       </div>
 
-      <svg
-        ref={svgRef}
-        className="ms-chart__svg"
-        viewBox={`0 0 600 ${svgH}`}
-        role="img"
-        aria-label={title ?? 'Funnel chart'}
+      <div
+        ref={stageRef}
+        className="ms-chart__stage"
+        onMouseMove={(e) => {
+          const p = readStagePointer(e, stageRef.current);
+          if (p) setPointer(p);
+        }}
+        onMouseLeave={() => {
+          setHoverIdx(null);
+          setPointer(null);
+        }}
       >
-        <g transform="translate(16, 12)" onMouseLeave={() => setHoverIdx(null)}>
-          {computed.map((s) => (
-            <g
-              key={s.label}
-              onMouseEnter={() => setHoverIdx(s.index)}
-              onClick={() =>
-                onDatumClick?.({
-                  index: s.index,
-                  label: s.label,
-                  value: s.value,
-                  percent: s.conversionFromTop,
-                })
-              }
-              style={{ cursor: 'pointer' }}
-            >
-              <polygon
-                points={s.points}
-                fill={s.color}
-                opacity={hoverIdx === null || hoverIdx === s.index ? 0.92 : 0.45}
-              />
-              <text
-                x={funnelW / 2}
-                y={s.centerY + 4}
-                textAnchor="middle"
-                fill="#fff"
-                fontSize="11.5"
-                fontWeight="600"
+        <svg
+          ref={svgRef}
+          className="ms-chart__svg"
+          viewBox={`0 0 600 ${svgH}`}
+          style={{ maxInlineSize: '600px', maxBlockSize: `${svgH}px` }}
+          role="img"
+          aria-label={title ?? 'Funnel chart'}
+        >
+          <g transform="translate(16, 12)">
+            {computed.map((s) => (
+              <g
+                key={s.label}
+                onMouseEnter={(e) => {
+                  setHoverIdx(s.index);
+                  const p = readStagePointer(e, stageRef.current);
+                  if (p) setPointer(p);
+                }}
+                onClick={() =>
+                  onDatumClick?.({
+                    index: s.index,
+                    label: s.label,
+                    value: s.value,
+                    percent: s.conversionFromTop,
+                  })
+                }
+                style={{ cursor: 'pointer' }}
               >
-                {truncateChartLabel(`${s.label} · ${formatChartNumber(s.value)}`, 112, 11.5)}
-              </text>
-              <text
-                x={funnelW + 20}
-                y={s.centerY + 4}
-                fill="var(--ms-color-fg-muted)"
-                fontSize="12"
-              >
-                {labelFormatter
-                  ? labelFormatter(s)
-                  : `环比 ${s.conversionFromPrev}% · 总转化 ${s.conversionFromTop}%`}
-              </text>
-            </g>
-          ))}
-        </g>
-      </svg>
+                <polygon
+                  points={s.points}
+                  fill={s.color}
+                  opacity={hoverIdx === null || hoverIdx === s.index ? 0.92 : 0.45}
+                />
+                <text
+                  x={funnelW / 2}
+                  y={s.centerY + 4}
+                  textAnchor="middle"
+                  fill="#fff"
+                  fontSize="11.5"
+                  fontWeight="600"
+                >
+                  {truncateChartLabel(`${s.label} · ${formatChartNumber(s.value)}`, 112, 11.5)}
+                </text>
+                <text
+                  x={funnelW + 20}
+                  y={s.centerY + 4}
+                  fill="var(--ms-color-fg-muted)"
+                  fontSize="12"
+                >
+                  {labelFormatter
+                    ? labelFormatter(s)
+                    : `环比 ${s.conversionFromPrev}% · 总转化 ${s.conversionFromTop}%`}
+                </text>
+              </g>
+            ))}
+          </g>
+        </svg>
+
+        {tooltip?.show !== false && activeStage ? (
+          <div
+            className="ms-chart__tooltip"
+            style={buildTooltipStyle(
+              pointer,
+              stage.stageWidth,
+              stage.stageHeight || svgH,
+              Math.max(0, (stage.stageWidth - stage.width) / 2) + funnelW / 2 + 16,
+              activeStage.centerY + 12,
+              3,
+            )}
+          >
+            <div className="ms-chart__tooltip-title">
+              <span className="ms-chart__tooltip-name">
+                <span className="ms-chart__dot" style={{ background: activeStage.color }} />
+                {activeStage.label}
+              </span>
+            </div>
+            <div className="ms-chart__tooltip-row">
+              <span className="ms-chart__tooltip-name">用户量</span>
+              <span className="ms-chart__tooltip-val">{formatChartNumber(activeStage.value)}</span>
+            </div>
+            <div className="ms-chart__tooltip-row">
+              <span className="ms-chart__tooltip-name">环比 / 总转化</span>
+              <span className="ms-chart__tooltip-val">
+                {activeStage.conversionFromPrev}% / {activeStage.conversionFromTop}%
+              </span>
+            </div>
+          </div>
+        ) : null}
+      </div>
     </section>
   );
 }
@@ -1566,7 +1983,10 @@ export function GaugeChart({
         ref={svgRef}
         className="ms-chart__svg"
         viewBox="0 0 320 220"
-        style={{ maxBlockSize: Math.max(height, 220) }}
+        style={{
+          maxInlineSize: '320px',
+          maxBlockSize: `${Math.max(200, Math.min(height, 260))}px`,
+        }}
         role="img"
         aria-label={title ?? label}
       >
@@ -1627,14 +2047,18 @@ export function HeatmapChart({
   xLabels,
   yLabels,
   matrix,
+  tooltip,
   height = 240,
   exportable = true,
   className,
 }: HeatmapChartProps) {
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const stage = useChartStageSize(stageRef, 620, 260, 760);
   const [hover, setHover] = useState<{ r: number; c: number; val: number } | null>(null);
+  const [pointer, setPointer] = useState<StagePointer | null>(null);
   const maxVal = useMemo(() => Math.max(1, ...matrix.flat()), [matrix]);
-  const W = 580;
+  const W = stage.width;
   const H = height;
   const maxYLabelW = Math.max(48, ...yLabels.map((l) => estimateChartTextWidth(l, 11)));
   const pad = { l: maxYLabelW + 14, r: 16, t: 16, b: 30 };
@@ -1658,11 +2082,23 @@ export function HeatmapChart({
           </button>
         ) : null}
       </div>
-      <div className="ms-chart__stage" onMouseLeave={() => setHover(null)}>
+      <div
+        ref={stageRef}
+        className="ms-chart__stage"
+        onMouseMove={(e) => {
+          const p = readStagePointer(e, stageRef.current);
+          if (p) setPointer(p);
+        }}
+        onMouseLeave={() => {
+          setHover(null);
+          setPointer(null);
+        }}
+      >
         <svg
           ref={svgRef}
           className="ms-chart__svg"
           viewBox={`0 0 ${W} ${H}`}
+          style={{ maxInlineSize: `${W}px`, blockSize: `${H}px`, maxBlockSize: `${H}px` }}
           role="img"
           aria-label={title ?? 'Heatmap chart'}
         >
@@ -1705,14 +2141,28 @@ export function HeatmapChart({
                   stroke={isH ? 'var(--ms-color-fg)' : 'transparent'}
                   strokeWidth={1.5}
                   style={{ cursor: 'pointer' }}
-                  onMouseEnter={() => setHover({ r, c, val })}
+                  onMouseEnter={(e) => {
+                    setHover({ r, c, val });
+                    const p = readStagePointer(e, stageRef.current);
+                    if (p) setPointer(p);
+                  }}
                 />
               );
             }),
           )}
         </svg>
-        {hover ? (
-          <div className="ms-chart__tooltip" style={{ right: '14px', top: '12px' }}>
+        {tooltip?.show !== false && hover ? (
+          <div
+            className="ms-chart__tooltip"
+            style={buildTooltipStyle(
+              pointer,
+              stage.stageWidth,
+              stage.stageHeight || H,
+              Math.max(0, (stage.stageWidth - W) / 2) + pad.l + (hover.c + 0.5) * cellW,
+              pad.t + (hover.r + 0.5) * cellH,
+              1,
+            )}
+          >
             <div className="ms-chart__tooltip-title">
               {yLabels[hover.r]} · {xLabels[hover.c]}
             </div>
@@ -1738,13 +2188,17 @@ export function CandlestickChart({
   subtitle,
   data,
   showMa5 = true,
+  tooltip,
   height = 300,
   exportable = true,
   className,
 }: CandlestickChartProps) {
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const stage = useChartStageSize(stageRef, 640);
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
-  const W = 640;
+  const [pointer, setPointer] = useState<StagePointer | null>(null);
+  const W = stage.width;
   const H = height;
   const pad = { l: 52, r: 18, t: 18, b: 30 };
   const plotW = W - pad.l - pad.r;
@@ -1763,6 +2217,7 @@ export function CandlestickChart({
     12,
   );
   const active = hoverIdx !== null ? layout.items[hoverIdx] : undefined;
+  const bandW = plotW / Math.max(1, layout.items.length);
 
   return (
     <section className={['ms-chart', className].filter(Boolean).join(' ')}>
@@ -1797,11 +2252,23 @@ export function CandlestickChart({
           ) : null}
         </div>
       </div>
-      <div className="ms-chart__stage" onMouseLeave={() => setHoverIdx(null)}>
+      <div
+        ref={stageRef}
+        className="ms-chart__stage"
+        onMouseMove={(e) => {
+          const p = readStagePointer(e, stageRef.current);
+          if (p) setPointer(p);
+        }}
+        onMouseLeave={() => {
+          setHoverIdx(null);
+          setPointer(null);
+        }}
+      >
         <svg
           ref={svgRef}
           className="ms-chart__svg"
           viewBox={`0 0 ${W} ${H}`}
+          style={{ blockSize: `${H}px`, maxBlockSize: `${H}px` }}
           role="img"
           aria-label={title ?? 'Candlestick chart'}
         >
@@ -1829,9 +2296,20 @@ export function CandlestickChart({
             return (
               <g
                 key={item.datum.label}
-                onMouseEnter={() => setHoverIdx(item.index)}
+                onMouseEnter={(e) => {
+                  setHoverIdx(item.index);
+                  const p = readStagePointer(e, stageRef.current);
+                  if (p) setPointer(p);
+                }}
                 style={{ cursor: 'pointer' }}
               >
+                <rect
+                  x={item.x - bandW / 2}
+                  y={pad.t}
+                  width={bandW}
+                  height={H - pad.t - pad.b}
+                  fill="transparent"
+                />
                 <line
                   x1={item.x}
                   y1={item.wickTop}
@@ -1888,8 +2366,18 @@ export function CandlestickChart({
           ) : null}
         </svg>
 
-        {active ? (
-          <div className="ms-chart__tooltip" style={{ left: '58px', top: '10px' }}>
+        {tooltip?.show !== false && active ? (
+          <div
+            className="ms-chart__tooltip"
+            style={buildTooltipStyle(
+              pointer,
+              stage.stageWidth,
+              stage.stageHeight || H,
+              active.x,
+              active.bodyTop + active.bodyHeight / 2,
+              active.ma5 !== undefined ? 3 : 2,
+            )}
+          >
             <div className="ms-chart__tooltip-title">{active.datum.label}</div>
             <div className="ms-chart__tooltip-row">
               <span className="ms-chart__tooltip-name">开 / 收</span>

@@ -3,6 +3,7 @@ import {
   buildAreaPath,
   buildLinePath,
   computeCandlestickLayout,
+  computeChartTooltipPosition,
   computeFunnelTrapezoids,
   computeGaugeArc,
   computePieArcs,
@@ -137,5 +138,22 @@ describe('纯自研极光图表数学引擎 (@magic-scope/core/charts)', () => {
       seriesName: 'GMV',
     });
     expect(fnColor).toBe('#10b981');
+  });
+
+  it('computeChartTooltipPosition 指针右侧跟随、右边界自动左翻且纵向不溢出', () => {
+    const mid = computeChartTooltipPosition(360, 150, 1000, 290, 360, 150, 2);
+    expect(mid.flippedLeft).toBe(false);
+    expect(mid.left).toBe(374);
+    expect(mid.top).toBeGreaterThanOrEqual(8);
+    expect(mid.top).toBeLessThanOrEqual(290 - 82);
+
+    const rightEdge = computeChartTooltipPosition(940, 140, 1000, 290, 940, 140, 2);
+    expect(rightEdge.flippedLeft).toBe(true);
+    expect(rightEdge.left).toBe(926);
+
+    const topClamp = computeChartTooltipPosition(200, 2, 800, 260, 200, 2, 2);
+    expect(topClamp.top).toBe(8);
+    const botClamp = computeChartTooltipPosition(200, 255, 800, 260, 200, 255, 3);
+    expect(botClamp.top).toBeLessThanOrEqual(260 - 104);
   });
 });

@@ -640,3 +640,53 @@ export function serializeChartSvg(svg: SVGSVGElement | null): string {
   });
   return xml;
 }
+
+export interface ChartTooltipPosition {
+  readonly left: number;
+  readonly top: number;
+  readonly flippedLeft: boolean;
+}
+
+/**
+ * 纯自研图表 Tooltip 指针跟随与容器限位（confine）算法：
+ * 优先落在指针/锚点右侧 +14px；右侧空间不足时自动翻转至左侧（flippedLeft=true，配合 translateX(-100%)）；
+ * 纵向以指针为中心并严格限位在容器上下安全边距内。
+ */
+export function computeChartTooltipPosition(
+  pointerX: number | null,
+  pointerY: number | null,
+  stageWidth: number,
+  stageHeight: number,
+  fallbackAnchorX: number,
+  fallbackAnchorY: number,
+  rowCount = 2,
+  estWidth = 216,
+): ChartTooltipPosition {
+  const safeW = Math.max(240, stageWidth);
+  const safeH = Math.max(140, stageHeight);
+  const estH = 38 + Math.max(1, rowCount) * 22;
+  const gap = 14;
+  const pad = 8;
+
+  const px = pointerX ?? fallbackAnchorX;
+  const py = pointerY ?? fallbackAnchorY;
+
+  const preferRight = px + gap + estWidth <= safeW - pad;
+  const canFlipLeft = px - gap >= 168;
+
+  let left: number;
+  let flippedLeft = false;
+  if (preferRight) {
+    left = Math.max(pad, Math.min(safeW - estWidth - pad, px + gap));
+  } else if (canFlipLeft) {
+    left = Math.min(safeW - pad, px - gap);
+    flippedLeft = true;
+  } else {
+    left = pad;
+  }
+
+  const maxTop = Math.max(pad, safeH - estH - pad);
+  const top = Math.max(pad, Math.min(maxTop, py - estH / 2));
+
+  return { left: Math.round(left), top: Math.round(top), flippedLeft };
+}

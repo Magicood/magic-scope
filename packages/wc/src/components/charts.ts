@@ -26,9 +26,15 @@ function escapeHtml(s: string): string {
     .replace(/"/g, '&quot;');
 }
 
-function renderCard(title: string, svgInner: string, viewBox: string): string {
+function renderCard(
+  title: string,
+  svgInner: string,
+  viewBox: string,
+  maxW: number,
+  maxH: number,
+): string {
   const safe = escapeHtml(title);
-  return `<section class="ms-chart"><div class="ms-chart__head"><h3 class="ms-chart__title">${safe}</h3></div><svg class="ms-chart__svg" viewBox="${viewBox}" role="img" aria-label="${safe}">${svgInner}</svg></section>`;
+  return `<section class="ms-chart"><div class="ms-chart__head"><h3 class="ms-chart__title">${safe}</h3></div><div class="ms-chart__stage"><svg class="ms-chart__svg" viewBox="${viewBox}" style="max-inline-size:${maxW}px;max-block-size:${maxH}px" role="img" aria-label="${safe}">${svgInner}</svg></div></section>`;
 }
 
 export class MsLineChartElement extends MsElement {
@@ -65,7 +71,7 @@ export class MsLineChartElement extends MsElement {
       )
       .join('');
     const svg = `${grids}${xTicks}${area ? `<path d="${buildAreaPath(pts, pad.t + plotH, smooth)}" fill="var(--ms-color-primary)" fill-opacity="0.16"/>` : ''}<path d="${buildLinePath(pts, smooth)}" fill="none" stroke="var(--ms-color-primary)" stroke-width="2.4"/>`;
-    this.innerHTML = renderCard(title, svg, `0 0 ${W} ${H}`);
+    this.innerHTML = renderCard(title, svg, `0 0 ${W} ${H}`, 720, H);
   }
 }
 
@@ -96,7 +102,7 @@ export class MsBarChartElement extends MsElement {
         return `<rect x="${cx - bw / 2}" y="${pad.t + plotH - bh}" width="${bw}" height="${Math.max(1, bh)}" rx="4" fill="${pickChartColor(i)}"/><text class="ms-chart__tick" x="${cx}" y="${H - 8}" text-anchor="middle">${escapeHtml(labels[i] ?? String(i + 1))}</text>`;
       })
       .join('');
-    this.innerHTML = renderCard(title, `${grids}${bars}`, `0 0 ${W} ${H}`);
+    this.innerHTML = renderCard(title, `${grids}${bars}`, `0 0 ${W} ${H}`, 720, H);
   }
 }
 
@@ -134,7 +140,7 @@ export class MsPieChartElement extends MsElement {
         return `<circle cx="246" cy="${ry}" r="5" fill="${s.color}"/><text x="260" y="${ry + 4}" fill="var(--ms-color-fg)" font-size="12.5">${escapeHtml(truncateChartLabel(s.label, 146, 12.5))}</text><text x="556" y="${ry + 4}" text-anchor="end" fill="var(--ms-color-fg-muted)" font-size="12">${formatChartNumber(s.value)} (${s.percent}%)</text>`;
       })
       .join('');
-    this.innerHTML = renderCard(title, `${paths}${center}${legend}`, `0 0 570 ${svgH}`);
+    this.innerHTML = renderCard(title, `${paths}${center}${legend}`, `0 0 570 ${svgH}`, 570, svgH);
   }
 }
 
@@ -183,7 +189,7 @@ export class MsRadarChartElement extends MsElement {
       .join('');
     const pts = computeRadarVertices(axes, values, cx, cy, R);
     const poly = `<polygon points="${pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}" fill="var(--ms-color-primary)" fill-opacity="0.22" stroke="var(--ms-color-primary)" stroke-width="2"/>`;
-    this.innerHTML = renderCard(title, `${rings}${poly}${labels}`, '0 0 440 280');
+    this.innerHTML = renderCard(title, `${rings}${poly}${labels}`, '0 0 440 280', 440, 280);
   }
 }
 
@@ -218,7 +224,7 @@ export class MsScatterChartElement extends MsElement {
           `<circle cx="${mapX(pt.x)}" cy="${mapY(pt.y)}" r="${pt.size ?? 8}" fill="${pickChartColor(i)}" fill-opacity="0.72"/>`,
       )
       .join('');
-    this.innerHTML = renderCard(title, `${grids}${circles}`, `0 0 ${W} ${H}`);
+    this.innerHTML = renderCard(title, `${grids}${circles}`, `0 0 ${W} ${H}`, 640, H);
   }
 }
 
@@ -245,6 +251,8 @@ export class MsFunnelChartElement extends MsElement {
       title,
       `<g transform="translate(16,12)">${inner}</g>`,
       `0 0 570 ${svgH}`,
+      570,
+      svgH,
     );
   }
 }
@@ -260,7 +268,7 @@ export class MsGaugeChartElement extends MsElement {
     const label = this.str('label', '系统健康度');
     const g = computeGaugeArc(value, min, max, 160, 122, 80);
     const inner = `<path d="${g.trackPath}" fill="none" stroke="var(--ms-color-surface-sunken)" stroke-width="14" stroke-linecap="round"/><path d="${g.valuePath}" fill="none" stroke="var(--ms-color-primary)" stroke-width="14" stroke-linecap="round"/><text class="ms-chart__tick" x="80" y="176" text-anchor="middle">${formatChartNumber(min)}</text><text class="ms-chart__tick" x="240" y="176" text-anchor="middle">${formatChartNumber(max)}</text><text x="160" y="162" text-anchor="middle" fill="var(--ms-color-fg)" font-size="22" font-weight="700">${formatChartNumber(value)}${escapeHtml(unit)}</text><text x="160" y="198" text-anchor="middle" fill="var(--ms-color-fg-muted)" font-size="11.5">${escapeHtml(label)}</text>`;
-    this.innerHTML = renderCard(title, inner, '0 0 320 212');
+    this.innerHTML = renderCard(title, inner, '0 0 320 212', 320, 220);
   }
 }
 
@@ -282,7 +290,8 @@ export class MsHeatmapChartElement extends MsElement {
         ),
       )
       .join('');
-    this.innerHTML = renderCard(title, cells, `0 0 336 ${matrix.length * 42 + 24}`);
+    const h = matrix.length * 42 + 24;
+    this.innerHTML = renderCard(title, cells, `0 0 336 ${h}`, 480, Math.min(h + 40, 260));
   }
 }
 
@@ -314,7 +323,7 @@ export class MsCandlestickChartElement extends MsElement {
         return `<line x1="${it.x}" y1="${it.wickTop}" x2="${it.x}" y2="${it.wickBottom}" stroke="${c}" stroke-width="1.6"/><rect x="${it.x - lay.candleWidth / 2}" y="${it.bodyTop}" width="${lay.candleWidth}" height="${it.bodyHeight}" rx="1.5" fill="${c}"/><text class="ms-chart__tick" x="${it.x}" y="206" text-anchor="middle">${escapeHtml(it.datum.label)}</text>`;
       })
       .join('');
-    this.innerHTML = renderCard(title, `${ticks}${inner}`, '0 0 496 218');
+    this.innerHTML = renderCard(title, `${ticks}${inner}`, '0 0 496 218', 680, 260);
   }
 }
 
