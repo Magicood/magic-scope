@@ -1,6 +1,6 @@
 {
   "name": "@magic-scope/demo-shop",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "private": true,
   "type": "module",
   "description": "Lumina Studio — 基于 @magic-scope 全套最新能力打造的极光数字造物馆与创作者双面交易平台（吸色换肤 / 语音搜品 / 音频合成试听 / 图像裁剪转码 / OPFS 草稿盘 / Passkey 极速结算 / 商家万级订单与履约看板）",

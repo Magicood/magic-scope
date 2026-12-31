@@ -1,5 +1,15 @@
 # @magic-scope/demo-vela
 
+## 0.0.4
+
+### Patch Changes
+
+- Updated dependencies
+  - @magic-scope/tokens@0.4.0
+  - @magic-scope/core@0.2.0
+  - @magic-scope/browser@0.2.0
+  - @magic-scope/react@0.4.0
+
 ## 0.0.3
 
 ### Patch Changes

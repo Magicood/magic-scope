@@ -1,6 +1,6 @@
 {
   "name": "@magic-scope/core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "magic-scope 框架无关 headless 逻辑内核(状态机 / 键盘 / 焦点 / i18n / Reveal / Toast / DOM 原语,零框架依赖)",
   "type": "module",
   "license": "Apache-2.0",
@@ -46,5 +46,9 @@
   },
   "publishConfig": {
     "access": "public"
+  },
+  "homepage": "https://magicood.github.io/magic-scope/",
+  "bugs": {
+    "url": "https://github.com/Magicood/magic-scope/issues"
   }
 }

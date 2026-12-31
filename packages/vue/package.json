@@ -1,6 +1,6 @@
 {
   "name": "@magic-scope/vue",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "magic-scope Vue 3 组件库(基于 @magic-scope/core 无头内核 + @magic-scope/styles 共享样式 + @magic-scope/tokens 主题引擎)",
   "type": "module",
   "license": "Apache-2.0",
@@ -60,5 +60,9 @@
   },
   "publishConfig": {
     "access": "public"
+  },
+  "homepage": "https://magicood.github.io/magic-scope/",
+  "bugs": {
+    "url": "https://github.com/Magicood/magic-scope/issues"
   }
 }

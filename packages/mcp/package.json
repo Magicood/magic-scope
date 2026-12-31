@@ -1,6 +1,6 @@
 {
   "name": "@magic-scope/mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Standalone zero-dependency Model Context Protocol (MCP) server for the magic-scope multi-framework UI design system, OKLCH theme engine, modern Web APIs, and fullstack companions.",
   "type": "module",
   "license": "Apache-2.0",

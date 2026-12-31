@@ -1,6 +1,6 @@
 {
   "name": "@magic-scope/demo-vela",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "private": true,
   "type": "module",
   "description": "Aether Ops — 基于 @magic-scope 全套最新能力打造的研发与智能运维指挥台（万级网格 / 看板 / 甘特 / 拓扑流 / Diff / 浏览器前沿能力 / ⌘K / OKLCH 实时换肤）",

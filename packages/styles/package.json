@@ -1,6 +1,6 @@
 {
   "name": "@magic-scope/styles",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "magic-scope 框架无关共享样式真源(Cascade Layers + 极光工艺材质层 + 全组件 CSS)",
   "type": "module",
   "license": "Apache-2.0",
@@ -39,5 +39,9 @@
   },
   "publishConfig": {
     "access": "public"
+  },
+  "homepage": "https://magicood.github.io/magic-scope/",
+  "bugs": {
+    "url": "https://github.com/Magicood/magic-scope/issues"
   }
 }

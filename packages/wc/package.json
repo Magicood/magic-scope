@@ -1,6 +1,6 @@
 {
   "name": "@magic-scope/wc",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "magic-scope 原生 Web Components 组件库(零框架依赖 Custom Elements,兼容 HTML / Svelte / Angular / Astro / Vue / React)",
   "type": "module",
   "license": "Apache-2.0",
@@ -56,5 +56,9 @@
   },
   "publishConfig": {
     "access": "public"
+  },
+  "homepage": "https://magicood.github.io/magic-scope/",
+  "bugs": {
+    "url": "https://github.com/Magicood/magic-scope/issues"
   }
 }

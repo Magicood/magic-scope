@@ -1,6 +1,6 @@
 {
   "name": "@magic-scope/browser",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "magic-scope 现代浏览器前沿 Web 能力引擎(Document PiP / EyeDropper / File System Access / Web Speech / Screen Capture / Wake Lock / Web Share / BroadcastChannel / View Transitions,零依赖带优雅降级)",
   "type": "module",
   "license": "Apache-2.0",
@@ -49,5 +49,9 @@
   },
   "publishConfig": {
     "access": "public"
+  },
+  "homepage": "https://magicood.github.io/magic-scope/",
+  "bugs": {
+    "url": "https://github.com/Magicood/magic-scope/issues"
   }
 }
