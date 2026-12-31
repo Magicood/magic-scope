@@ -1,8 +1,9 @@
-import type { GridColumnDef } from '@magic-scope/core';
 import {
+  Badge,
   BarChart,
   CandlestickChart,
   DataGrid,
+  type DataGridColumn,
   EnterpriseTable,
   FunnelChart,
   GaugeChart,
@@ -20,15 +21,13 @@ import {
 import * as MsVue from '@magic-scope/vue';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createApp, h } from 'vue';
-import {
-  getVizCodeSources,
-  VIZ_PROPS_SPEC,
-  type VizCodeOptions,
-  type VizId,
-} from '../core/labSnippets';
+import { getVizCodeSources, type VizCodeOptions, type VizId } from '../core/labSnippets';
 import { useShowcaseTranslator } from '../core/localeCatalog';
 import { useThemePrefs } from '../core/themeState';
+import { type ExtendedVizId, VIZ_OPTION_TREES } from '../core/vizOptionTrees';
 import { CodeBlock } from '../ui/CodeBlock';
+import { OptionTreePanel } from '../ui/OptionTreePanel';
+import { TableGallery } from './TableGallery';
 
 interface GridDemoRow extends Record<string, unknown> {
   id: string;
@@ -39,13 +38,25 @@ interface GridDemoRow extends Record<string, unknown> {
   status: string;
 }
 
-const GRID_COLUMNS: ReadonlyArray<GridColumnDef<GridDemoRow>> = [
-  { key: 'id', title: '节点 ID', width: 120, pinned: 'left' },
-  { key: 'name', title: '服务实例', width: 200 },
-  { key: 'region', title: '可用区', width: 140 },
-  { key: 'qps', title: '实时 QPS', width: 120, sortable: true },
-  { key: 'latency', title: 'P99 延迟', width: 110 },
-  { key: 'status', title: '状态', width: 100 },
+const GRID_COLUMNS: ReadonlyArray<DataGridColumn<GridDemoRow>> = [
+  { key: 'id', title: '节点 ID', width: 120, pinned: 'left', sortable: true },
+  { key: 'name', title: '服务实例', width: 200, editable: true },
+  { key: 'region', title: '可用区', width: 140, sortable: true },
+  {
+    key: 'qps',
+    title: '实时 QPS',
+    width: 130,
+    align: 'end',
+    sortable: true,
+    formatter: (v) => `${Number(v).toLocaleString()} req/s`,
+  },
+  { key: 'latency', title: 'P99 延迟', width: 110, align: 'end' },
+  {
+    key: 'status',
+    title: '状态',
+    width: 110,
+    renderCell: (v) => <Badge tone={v === '健康' ? 'success' : 'danger'}>{String(v)}</Badge>,
+  },
 ];
 
 const GRID_ROWS: ReadonlyArray<GridDemoRow> = Array.from({ length: 1200 }, (_, i) => ({
@@ -58,7 +69,7 @@ const GRID_ROWS: ReadonlyArray<GridDemoRow> = Array.from({ length: 1200 }, (_, i
 }));
 
 const VIZ_ITEMS: ReadonlyArray<{
-  id: VizId;
+  id: ExtendedVizId;
   label: string;
   group: 'chart' | 'table';
   wcTag: string;
@@ -123,6 +134,13 @@ const VIZ_ITEMS: ReadonlyArray<{
     vueName: 'Sparkline',
   },
   {
+    id: 'table-gallery',
+    label: '数据表格全场景 (8例)',
+    group: 'table',
+    wcTag: 'ms-table',
+    vueName: 'Table',
+  },
+  {
     id: 'enterprise-table',
     label: '企业级多维表',
     group: 'table',
@@ -155,14 +173,14 @@ const CANDLES = [
   { label: '12/29', open: 136, high: 142, low: 131, close: 139, volume: 2490 },
 ];
 
-function VueVizStage({ id, opts }: { id: VizId; opts: VizCodeOptions }) {
+function VueVizStage({ id, opts }: { id: ExtendedVizId; opts: VizCodeOptions }) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const serialized = JSON.stringify(opts);
   useEffect(() => {
     const el = hostRef.current;
     if (!el) return;
     const o = JSON.parse(serialized) as VizCodeOptions;
-    const map: Record<VizId, unknown> = {
+    const map: Record<ExtendedVizId, unknown> = {
       line: MsVue.LineChart,
       bar: MsVue.BarChart,
       pie: MsVue.PieChart,
@@ -173,17 +191,24 @@ function VueVizStage({ id, opts }: { id: VizId; opts: VizCodeOptions }) {
       heatmap: MsVue.HeatmapChart,
       candlestick: MsVue.CandlestickChart,
       sparkline: MsVue.Sparkline,
+      'table-gallery': MsVue.DataGrid,
       'enterprise-table': MsVue.EnterpriseTable,
       'data-grid': MsVue.DataGrid,
     };
     const comp = map[id] as Parameters<typeof h>[0];
-    const propsMap: Partial<Record<VizId, Record<string, unknown>>> = {
+    const propsMap: Partial<Record<ExtendedVizId, Record<string, unknown>>> = {
       line: { smooth: o.smooth, area: o.area, height: o.chartHeight },
       bar: { stacked: o.stacked, horizontal: o.horizontal, height: o.chartHeight },
       pie: { donut: o.donut, rose: o.rose, centerLabel: o.centerLabel },
       candlestick: { showMa5: o.showMa5 },
       gauge: { value: o.gaugeVal, unit: o.gaugeUnit },
       sparkline: { variant: o.sparkVariant, width: 160, height: 42 },
+      'table-gallery': {
+        columns: GRID_COLUMNS,
+        rows: GRID_ROWS.slice(0, 80),
+        rowKeyField: 'id',
+        height: 320,
+      },
       'data-grid': {
         columns: GRID_COLUMNS,
         rows: GRID_ROWS,
@@ -202,15 +227,16 @@ function VueVizStage({ id, opts }: { id: VizId; opts: VizCodeOptions }) {
   return <div ref={hostRef} style={{ inlineSize: '100%' }} />;
 }
 
-function WcVizStage({ tag, id, opts }: { tag: string; id: VizId; opts: VizCodeOptions }) {
+function WcVizStage({ tag, id, opts }: { tag: string; id: ExtendedVizId; opts: VizCodeOptions }) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const serialized = JSON.stringify(opts);
   useEffect(() => {
     const el = hostRef.current;
     if (!el) return;
     const o = JSON.parse(serialized) as VizCodeOptions;
-    const node = document.createElement(tag) as HTMLElement & {
-      gridColumns?: ReadonlyArray<GridColumnDef<GridDemoRow>>;
+    const actualTag = id === 'table-gallery' ? 'ms-data-grid' : tag;
+    const node = document.createElement(actualTag) as HTMLElement & {
+      gridColumns?: ReadonlyArray<DataGridColumn<GridDemoRow>>;
       gridRows?: ReadonlyArray<GridDemoRow>;
     };
     if (id === 'line') {
@@ -226,10 +252,10 @@ function WcVizStage({ tag, id, opts }: { tag: string; id: VizId; opts: VizCodeOp
       node.setAttribute('variant', o.sparkVariant);
       node.setAttribute('width', '160');
       node.setAttribute('height', '42');
-    } else if (id === 'data-grid') {
+    } else if (id === 'data-grid' || id === 'table-gallery') {
       node.setAttribute('height', String(o.chartHeight));
       node.gridColumns = GRID_COLUMNS;
-      node.gridRows = GRID_ROWS;
+      node.gridRows = id === 'table-gallery' ? GRID_ROWS.slice(0, 80) : GRID_ROWS;
     }
     el.replaceChildren(node);
     return () => {
@@ -239,15 +265,20 @@ function WcVizStage({ tag, id, opts }: { tag: string; id: VizId; opts: VizCodeOp
   return <div ref={hostRef} style={{ inlineSize: '100%' }} />;
 }
 
-/** 表格与数据可视化独立实验室（100% 纯自研零 ECharts / D3，全量支持三框架实时参数配置）。 */
+/** 表格与数据可视化独立实验室（ECharts 级配置树 + Vuetify 风格 8 大表格示例，100% 纯自研）。 */
 export function DataVizLab() {
   const prefs = useThemePrefs();
   const tr = useShowcaseTranslator(prefs.locale);
   const [fw, setFw] = useState<'react' | 'vue' | 'wc'>('react');
-  const [active, setActive] = useState<VizId>('line');
+  const [active, setActive] = useState<ExtendedVizId>('line');
+
+  // 实时配置状态
   const [smooth, setSmooth] = useState(true);
   const [area, setArea] = useState(true);
   const [showPoints, setShowPoints] = useState(true);
+  const [advancedMode, setAdvancedMode] = useState(true);
+  const [xRotate, setXRotate] = useState(0);
+  const [legendPos, setLegendPos] = useState<'top' | 'bottom'>('top');
   const [stacked, setStacked] = useState(false);
   const [horizontal, setHorizontal] = useState(false);
   const [donut, setDonut] = useState(true);
@@ -256,11 +287,12 @@ export function DataVizLab() {
   const [showMa5, setShowMa5] = useState(true);
   const [gaugeVal, setGaugeVal] = useState(86);
   const [gaugeUnit, setGaugeUnit] = useState('%');
-  const [chartHeight, setChartHeight] = useState(280);
+  const [chartHeight, setChartHeight] = useState(290);
   const [exportable, setExportable] = useState(true);
   const [sparkVariant, setSparkVariant] = useState<'area' | 'line' | 'bar'>('area');
   const [gridSelectable, setGridSelectable] = useState(true);
   const [gridRowHeight, setGridRowHeight] = useState(38);
+  const [clickEventLog, setClickEventLog] = useState('');
 
   const opts: VizCodeOptions = useMemo(
     () => ({
@@ -302,29 +334,141 @@ export function DataVizLab() {
   );
 
   const curMeta = useMemo(() => VIZ_ITEMS.find((i) => i.id === active) ?? VIZ_ITEMS[0], [active]);
-  const codeSources = useMemo(() => getVizCodeSources(active, opts), [active, opts]);
-  const propRows = VIZ_PROPS_SPEC[active];
+
+  const codeSources = useMemo(() => {
+    if (active === 'line' && advancedMode) {
+      return {
+        react: `import '@magic-scope/styles';
+import { LineChart } from '@magic-scope/react/scenarios';
+
+export function AdvancedLineDemo() {
+  return (
+    <LineChart
+      title="月度营收趋势与目标警戒线（含函数回调配置）"
+      labels={['1月', '2月', '3月', '4月', '5月', '6月', '7月']}
+      xAxis={{
+        name: '月份',
+        axisLabel: { rotate: ${xRotate}, formatter: (val) => \`26年\${val}\` },
+      }}
+      yAxis={{
+        name: '成交额 (万元)',
+        min: 0,
+        max: ({ max }) => Math.ceil(max * 1.15),
+        splitNumber: 5,
+        splitLine: { show: true, dashed: true },
+        axisLabel: { formatter: (v) => \`¥\${v}万\` },
+      }}
+      legend={{ show: true, position: '${legendPos}', formatter: (name) => \`● \${name}\` }}
+      tooltip={{
+        formatter: ({ label, items }) =>
+          \`\${label}\\n\${items?.map((i) => \`\${i.name}: ¥\${i.value}万\`).join('\\n') ?? ''}\`,
+      }}
+      markLine={[{ value: 100, color: 'var(--ms-color-warning)', label: (v) => \`月度目标线 ¥\${v}万\` }]}
+      series={[
+        {
+          name: 'GMV 成交额',
+          data: [42, 58, 66, 81, 95, 118, 134],
+          label: { show: true, formatter: ({ value }) => \`\${value}万\` },
+        },
+        {
+          name: '预算基准线',
+          data: [50, 60, 72, 85, 96, 110, 125],
+          area: false,
+          lineStyle: { width: 2, dashed: true },
+        },
+      ]}
+      smooth={${smooth}}
+      area={${area}}
+      showPoints={${showPoints}}
+      height={${chartHeight}}
+      exportable={${exportable}}
+      onDatumClick={(ctx) => console.log('点击数据点:', ctx.label, ctx.items)}
+    />
+  );
+}`,
+        vue: getVizCodeSources('line', opts).vue,
+        wc: getVizCodeSources('line', opts).wc,
+      };
+    }
+
+    if (active === 'bar' && advancedMode) {
+      return {
+        react: `import '@magic-scope/styles';
+import { BarChart } from '@magic-scope/react/scenarios';
+
+export function DynamicColorBarDemo() {
+  return (
+    <BarChart
+      title="月度达标柱状图（按值函数动态变色 + 柱顶数值标签）"
+      labels={['1月', '2月', '3月', '4月', '5月', '6月', '7月']}
+      yAxis={{
+        name: '成交额 (万元)',
+        axisLabel: { formatter: (v) => \`¥\${v}万\` },
+      }}
+      markLine={[{ value: 90, color: 'var(--ms-color-warning)', label: (v) => \`达标线 ¥\${v}万\` }]}
+      series={[
+        {
+          name: '实际成交',
+          data: [42, 58, 66, 81, 95, 118, 134],
+          // 支持函数回调按值动态着色：达标绿 / 接近主色 / 偏低告警红
+          color: ({ value }) =>
+            value >= 90 ? 'var(--ms-color-success)' : value >= 60 ? 'var(--ms-color-primary)' : 'var(--ms-color-danger)',
+          label: { show: true, formatter: ({ value }) => \`\${value}万\` },
+        },
+      ]}
+      stacked={${stacked}}
+      horizontal={${horizontal}}
+      height={${chartHeight}}
+      onDatumClick={(ctx) => console.log('点击柱子:', ctx.label, ctx.value)}
+    />
+  );
+}`,
+        vue: getVizCodeSources('bar', opts).vue,
+        wc: getVizCodeSources('bar', opts).wc,
+      };
+    }
+
+    if (active === 'table-gallery') {
+      return getVizCodeSources('data-grid', opts);
+    }
+    return getVizCodeSources(active as VizId, opts);
+  }, [
+    active,
+    advancedMode,
+    xRotate,
+    legendPos,
+    smooth,
+    area,
+    showPoints,
+    stacked,
+    horizontal,
+    chartHeight,
+    exportable,
+    opts,
+  ]);
+
+  const optionNodes = VIZ_OPTION_TREES[active];
 
   return (
     <article className="sc-view sc-lab">
       <header className="sc-studio-hero">
         <div className="sc-studio-hero__badge">
-          {tr('📊 表格与数据可视化（独立大类） · 100% 纯自研零 ECharts / D3')}
+          {tr('📊 表格与数据可视化（独立大类） · ECharts 级配置树 × Vuetify 风格 8 大表格示例')}
         </div>
         <h1 className="sc-studio-hero__title">
-          {tr('三阶表格矩阵 × ')}
-          <span className="sc-studio-hero__accent">{tr('10 大纯自研极光交互图表')}</span>
+          {tr('全场景数据表格画廊 × ')}
+          <span className="sc-studio-hero__accent">{tr('10 大纯自研函数式交互图表')}</span>
         </h1>
         <p className="sc-studio-hero__desc">
           {tr(
-            '所有坐标漂亮刻度算法、Catmull-Rom 贝塞尔曲线、饼/环/玫瑰扇区、K 线与 MA5 均线、漏斗转化率、十字准星提示与独立 SVG 导出全部从零手写，支持实时参数配置并同步生成 React / Vue 3 / Web Components 可运行源码。',
+            '100% 纯自研零 ECharts / Vuetify 依赖：图表全面支持 xAxis / yAxis / grid / legend / tooltip / markLine 细粒度配置与 formatter / color(ctx) / min(extent) 函数回调；表格提供 8 大生产级互动示例与逐级可搜索配置项树。',
           )}
         </p>
 
         <div className="sc-studio-hero__actions">
           {(
             [
-              ['react', 'React 完整实验室 (12)'],
+              ['react', 'React 完整实验室 (13)'],
               ['vue', 'Vue 3 原生版'],
               ['wc', 'Web Components 原生版'],
             ] as const
@@ -350,7 +494,10 @@ export function DataVizLab() {
               aria-selected={active === item.id}
               className="sc-mode-btn"
               data-active={active === item.id ? '' : undefined}
-              onClick={() => setActive(item.id)}
+              onClick={() => {
+                setActive(item.id);
+                setClickEventLog('');
+              }}
             >
               {item.group === 'table' ? '▦ ' : '◈ '}
               {tr(item.label)}
@@ -359,48 +506,84 @@ export function DataVizLab() {
         </div>
       </header>
 
-      {/* 全 12 项统一实时参数配置面板（React / Vue 3 / WC 同步生效 + 实时回写下方源码） */}
+      {/* 实时参数配置面板（全 13 项覆盖，含 ECharts 级函数回调切换） */}
       <section className="ms-biz-card sc-param-bar" aria-label={tr('实时参数配置')}>
         <div className="sc-param-bar__title">⚙ {curMeta.vueName} 实时参数配置</div>
         <div className="sc-param-bar__controls">
+          {(active === 'line' || active === 'bar' || active === 'pie') && (
+            <Switch
+              size="sm"
+              checked={advancedMode}
+              onChange={(e) => setAdvancedMode(e.target.checked)}
+            >
+              进阶函数回调模式（formatter / markLine / 动态着色）
+            </Switch>
+          )}
           {active === 'line' && (
             <>
               <Switch size="sm" checked={smooth} onChange={(e) => setSmooth(e.target.checked)}>
-                smooth 平滑曲线
+                smooth
               </Switch>
               <Switch size="sm" checked={area} onChange={(e) => setArea(e.target.checked)}>
-                area 面积填充
+                area
               </Switch>
               <Switch
                 size="sm"
                 checked={showPoints}
                 onChange={(e) => setShowPoints(e.target.checked)}
               >
-                showPoints 数据点
+                showPoints
               </Switch>
+              <div className="sc-param-inline">
+                <span>xAxis.rotate</span>
+                <Select
+                  size="sm"
+                  aria-label="X轴标签旋转角度"
+                  value={String(xRotate)}
+                  options={[
+                    { value: '0', label: '0° 水平' },
+                    { value: '-25', label: '-25° 倾斜' },
+                    { value: '-40', label: '-40° 防拥挤' },
+                  ]}
+                  onChange={(v) => setXRotate(Number(v))}
+                />
+              </div>
+              <div className="sc-param-inline">
+                <span>legend.position</span>
+                <Select
+                  size="sm"
+                  aria-label="图例位置"
+                  value={legendPos}
+                  options={[
+                    { value: 'top', label: 'top 顶部' },
+                    { value: 'bottom', label: 'bottom 底部' },
+                  ]}
+                  onChange={(v) => setLegendPos(v as 'top' | 'bottom')}
+                />
+              </div>
             </>
           )}
           {active === 'bar' && (
             <>
               <Switch size="sm" checked={stacked} onChange={(e) => setStacked(e.target.checked)}>
-                stacked 堆叠模式
+                stacked 堆叠
               </Switch>
               <Switch
                 size="sm"
                 checked={horizontal}
                 onChange={(e) => setHorizontal(e.target.checked)}
               >
-                horizontal 水平条形
+                horizontal 水平
               </Switch>
             </>
           )}
           {active === 'pie' && (
             <>
               <Switch size="sm" checked={donut} onChange={(e) => setDonut(e.target.checked)}>
-                donut 环形中心总计
+                donut 环形
               </Switch>
               <Switch size="sm" checked={rose} onChange={(e) => setRose(e.target.checked)}>
-                rose 南丁格尔玫瑰
+                rose 玫瑰图
               </Switch>
               <div className="sc-param-inline">
                 <span>centerLabel</span>
@@ -415,7 +598,7 @@ export function DataVizLab() {
           )}
           {active === 'candlestick' && (
             <Switch size="sm" checked={showMa5} onChange={(e) => setShowMa5(e.target.checked)}>
-              showMa5 叠加 5 日均线
+              showMa5 5日均线
             </Switch>
           )}
           {active === 'gauge' && (
@@ -456,15 +639,15 @@ export function DataVizLab() {
                   aria-label="微图形态"
                   value={sparkVariant}
                   options={[
-                    { value: 'area', label: 'area 面积微图' },
-                    { value: 'line', label: 'line 纯折线' },
-                    { value: 'bar', label: 'bar 微柱状图' },
+                    { value: 'area', label: 'area 面积' },
+                    { value: 'line', label: 'line 折线' },
+                    { value: 'bar', label: 'bar 柱状' },
                   ]}
                   onChange={(v) => setSparkVariant(v as 'area' | 'line' | 'bar')}
                 />
               </div>
               <Switch size="sm" checked={smooth} onChange={(e) => setSmooth(e.target.checked)}>
-                smooth 平滑
+                smooth
               </Switch>
             </>
           )}
@@ -484,86 +667,217 @@ export function DataVizLab() {
                   aria-label="单行高度"
                   value={String(gridRowHeight)}
                   options={[
-                    { value: '32', label: '32px 紧凑' },
-                    { value: '38', label: '38px 标准' },
-                    { value: '46', label: '46px 宽松' },
+                    { value: '32', label: '32px compact' },
+                    { value: '38', label: '38px default' },
+                    { value: '46', label: '46px comfortable' },
                   ]}
                   onChange={(v) => setGridRowHeight(Number(v))}
                 />
               </div>
             </>
           )}
-          {active !== 'sparkline' && active !== 'enterprise-table' && (
-            <div className="sc-param-inline">
-              <span>height</span>
-              <Select
-                size="sm"
-                aria-label="图表高度"
-                value={String(chartHeight)}
-                options={[
-                  { value: '240', label: '240px 紧凑' },
-                  { value: '280', label: '280px 默认' },
-                  { value: '340', label: '340px 宽松' },
-                ]}
-                onChange={(v) => setChartHeight(Number(v))}
-              />
-            </div>
-          )}
+          {active !== 'sparkline' &&
+            active !== 'enterprise-table' &&
+            active !== 'table-gallery' && (
+              <div className="sc-param-inline">
+                <span>height</span>
+                <Select
+                  size="sm"
+                  aria-label="图表高度"
+                  value={String(chartHeight)}
+                  options={[
+                    { value: '250', label: '250px' },
+                    { value: '290', label: '290px' },
+                    { value: '340', label: '340px' },
+                  ]}
+                  onChange={(v) => setChartHeight(Number(v))}
+                />
+              </div>
+            )}
           {curMeta.group === 'chart' && active !== 'sparkline' && (
             <Switch
               size="sm"
               checked={exportable}
               onChange={(e) => setExportable(e.target.checked)}
             >
-              exportable 导出 SVG
+              exportable
             </Switch>
+          )}
+          {active === 'table-gallery' && (
+            <span className="ms-biz-muted">
+              下方包含对标 Vuetify 的 8 大独立交互表格示例（每例自带独立控参 +
+              三框架源码），文末附完整树形配置手册
+            </span>
           )}
           {active === 'enterprise-table' && (
             <span className="ms-biz-muted">
-              支持列头拖拽宽、左右固定、树形展开与底部汇总（详见下方完整配置表）
+              支持 N 级嵌套表头、左右冻结列、列宽持久化、树形异步懒加载与底部汇总行
             </span>
           )}
         </div>
+        {clickEventLog ? (
+          <div className="ms-biz-muted" style={{ color: 'var(--ms-color-primary)' }}>
+            ⚡ 事件回调触发：{clickEventLog}
+          </div>
+        ) : null}
       </section>
 
       {fw === 'react' ? (
         <section style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
           {active === 'line' ? (
             <LineChart
-              title="多渠道月度营收与复购趋势"
-              subtitle="悬停触发十字准星与多系列数据卡，点击顶部图例可动态显隐任意系列"
+              title={
+                advancedMode
+                  ? '月度营收趋势与目标警戒线（xAxis / yAxis / markLine / 函数回调）'
+                  : '多渠道月度营收与复购趋势'
+              }
+              subtitle="悬停显示自定义格式化 Tooltip，点击任意数据列触发 onDatumClick 事件"
               labels={MONTHS}
-              series={LINE_SERIES}
+              xAxis={
+                advancedMode
+                  ? {
+                      name: '月份',
+                      axisLabel: { rotate: xRotate, formatter: (val) => `26年${val}` },
+                    }
+                  : { axisLabel: { rotate: xRotate } }
+              }
+              yAxis={
+                advancedMode
+                  ? {
+                      name: '成交额 (万元)',
+                      min: 0,
+                      max: ({ max }) => Math.ceil(max * 1.15),
+                      splitNumber: 5,
+                      axisLabel: { formatter: (v) => `¥${v}万` },
+                    }
+                  : undefined
+              }
+              legend={{
+                show: true,
+                position: legendPos,
+                formatter: advancedMode ? (name) => name : undefined,
+              }}
+              tooltip={
+                advancedMode
+                  ? {
+                      formatter: ({ label, items }) =>
+                        `${label}\n${items?.map((i) => `${i.name}: ¥${i.value}万`).join('\n') ?? ''}`,
+                    }
+                  : undefined
+              }
+              markLine={
+                advancedMode
+                  ? [
+                      {
+                        value: 100,
+                        color: 'var(--ms-color-warning)',
+                        label: (v) => `月度目标线 ¥${v}万`,
+                      },
+                    ]
+                  : undefined
+              }
+              series={
+                advancedMode
+                  ? [
+                      {
+                        name: 'GMV 成交额',
+                        data: [42, 58, 66, 81, 95, 118, 134],
+                        label: { show: true, formatter: ({ value }) => `${value}万` },
+                      },
+                      {
+                        name: '预算基准线',
+                        data: [50, 60, 72, 85, 96, 110, 125],
+                        area: false,
+                        lineStyle: { width: 2, dashed: true },
+                      },
+                    ]
+                  : LINE_SERIES
+              }
               smooth={smooth}
               area={area}
               showPoints={showPoints}
               height={chartHeight}
               exportable={exportable}
+              onDatumClick={(ctx) =>
+                setClickEventLog(
+                  `onDatumClick(${ctx.label}) → ${ctx.items?.map((i) => `${i.name}:${i.value}`).join(' / ')}`,
+                )
+              }
             />
           ) : null}
 
           {active === 'bar' ? (
             <BarChart
-              title="各月成交渠道柱状对比"
-              subtitle="支持分组柱状 / 堆叠柱状 / 水平条形即时切换"
+              title={
+                advancedMode
+                  ? '月度达标柱状图（color(ctx) 函数动态变色 + 柱顶数值 + markLine）'
+                  : '各月成交渠道柱状对比'
+              }
+              subtitle="点击任意柱体触发 onDatumClick；进阶模式自动按阈值 ≥90 绿 / ≥60 主色 / <60 告警红"
               labels={MONTHS}
-              series={LINE_SERIES.slice(0, 2)}
+              yAxis={
+                advancedMode
+                  ? {
+                      name: '成交额 (万元)',
+                      axisLabel: { formatter: (v) => `¥${v}万` },
+                    }
+                  : undefined
+              }
+              markLine={
+                advancedMode && !horizontal
+                  ? [
+                      {
+                        value: 90,
+                        color: 'var(--ms-color-warning)',
+                        label: (v) => `达标线 ¥${v}万`,
+                      },
+                    ]
+                  : undefined
+              }
+              series={
+                advancedMode && !stacked
+                  ? [
+                      {
+                        name: '实际成交',
+                        data: [42, 58, 66, 81, 95, 118, 134],
+                        color: ({ value }) =>
+                          value >= 90
+                            ? 'var(--ms-color-success)'
+                            : value >= 60
+                              ? 'var(--ms-color-primary)'
+                              : 'var(--ms-color-danger)',
+                        label: { show: true, formatter: ({ value }) => `${value}万` },
+                      },
+                    ]
+                  : LINE_SERIES.slice(0, 2)
+              }
               stacked={stacked}
               horizontal={horizontal}
               height={chartHeight}
               exportable={exportable}
+              onDatumClick={(ctx) =>
+                setClickEventLog(`onDatumClick(${ctx.label} · ${ctx.seriesName}) = ${ctx.value}`)
+              }
             />
           ) : null}
 
           {active === 'pie' ? (
             <PieChart
               title="收银台支付渠道占比分布"
-              subtitle="悬停扇区外扩高亮并实时更新中心指标"
+              subtitle="悬停扇区外扩高亮，点击任意扇区或右侧图例触发 onSliceClick 下钻回调"
               donut={donut}
               rose={rose}
               centerLabel={centerLabel}
               height={chartHeight}
               exportable={exportable}
+              valueFormatter={
+                advancedMode ? (val, _lbl, pct) => `¥${val.toLocaleString()} (${pct}%)` : undefined
+              }
+              onSliceClick={(s) =>
+                setClickEventLog(
+                  `onSliceClick(${s.label}) → ¥${s.value.toLocaleString()} (${s.percent}%)`,
+                )
+              }
               data={[
                 { label: '支付宝支付', value: 4280 },
                 { label: '微信支付', value: 3820 },
@@ -625,9 +939,15 @@ export function DataVizLab() {
           {active === 'funnel' ? (
             <FunnelChart
               title="电商全链路转化漏斗"
-              subtitle="自动计算每层环比转化率与顶层累计转化率"
+              subtitle="支持 labelFormatter 函数自定义右侧转化说明，点击任意漏斗层触发回调"
               height={chartHeight}
               exportable={exportable}
+              labelFormatter={(s) =>
+                `上步留存 ${s.conversionFromPrev}% · 累计 ${s.conversionFromTop}%`
+              }
+              onDatumClick={(ctx) =>
+                setClickEventLog(`点击漏斗层：${ctx.label}（${ctx.value?.toLocaleString()}）`)
+              }
               stages={[
                 { label: '商品曝光', value: 120000 },
                 { label: '详情浏览', value: 48600 },
@@ -645,7 +965,8 @@ export function DataVizLab() {
               unit={gaugeUnit}
               height={chartHeight}
               exportable={exportable}
-              label="低于 50% 自动切换告警色"
+              valueFormatter={(v) => `${v}${gaugeUnit}`}
+              label="支持 colorResolver(value, ratio) 自定义分段告警色"
             />
           ) : null}
 
@@ -709,6 +1030,7 @@ export function DataVizLab() {
             </section>
           ) : null}
 
+          {active === 'table-gallery' ? <TableGallery /> : null}
           {active === 'enterprise-table' ? <EnterpriseTable /> : null}
           {active === 'data-grid' ? (
             <DataGrid
@@ -727,46 +1049,17 @@ export function DataVizLab() {
         <WcVizStage tag={curMeta.wcTag} id={active} opts={opts} />
       )}
 
-      <div className="sc-icon-inspector__code">
-        <CodeBlock sources={codeSources} preferredFramework={fw} defaultOpen />
-      </div>
+      {active !== 'table-gallery' && (
+        <div className="sc-icon-inspector__code">
+          <CodeBlock sources={codeSources} preferredFramework={fw} defaultOpen />
+        </div>
+      )}
 
-      <section className="ms-biz-card sc-api-spec" aria-label={tr('配置项说明')}>
-        <div className="ms-biz-head">
-          <h3 className="ms-biz-title">
-            {curMeta.vueName} · {tr('核心配置项（Props / Attributes）')}
-          </h3>
-          <span className="ms-biz-muted">React / Vue 3 / Web Components 通用参数速查</span>
-        </div>
-        <div className="sc-api-table-wrap">
-          <table className="sc-api-table">
-            <thead>
-              <tr>
-                <th>属性名</th>
-                <th>类型</th>
-                <th>默认值</th>
-                <th>配置说明</th>
-              </tr>
-            </thead>
-            <tbody>
-              {propRows.map((row) => (
-                <tr key={row.prop}>
-                  <td>
-                    <code>{row.prop}</code>
-                  </td>
-                  <td>
-                    <code>{row.type}</code>
-                  </td>
-                  <td>
-                    <code>{row.defaultVal}</code>
-                  </td>
-                  <td>{row.desc}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+      {/* ECharts 风格逐层可展开、可搜索的细粒度树形配置项手册 */}
+      <OptionTreePanel
+        title={`${curMeta.vueName} · 细粒度配置项手册（Option Tree）`}
+        nodes={optionNodes}
+      />
     </article>
   );
 }

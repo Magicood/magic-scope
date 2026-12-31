@@ -62,7 +62,7 @@ export {
   ProFilterBar,
   type ProFilterBarProps,
 } from './CompositeModules';
-export { DataGrid, type DataGridProps } from './DataGrid';
+export { DataGrid, type DataGridColumn, type DataGridProps } from './DataGrid';
 export { DiffViewer, type DiffViewerProps } from './DiffViewer';
 export {
   ApprovalWorkflow,

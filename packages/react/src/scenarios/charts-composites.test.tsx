@@ -154,4 +154,61 @@ describe('纯自研 10 大图表 + 10 大业务复合组件 + 弹窗蒙层参数
     const svg = container.querySelector('svg');
     expect(svg?.getAttribute('viewBox')).toMatch(/^0 0 580 /);
   });
+
+  it('LineChart / BarChart 支持 xAxis/yAxis 函数格式化、markLine 与按值动态变色函数', () => {
+    const { container } = render(
+      <div>
+        <LineChart
+          title="营收警戒"
+          labels={['1月', '2月', '3月']}
+          xAxis={{ name: '月份', axisLabel: { formatter: (v) => `26年${v}` } }}
+          yAxis={{ name: '万元', axisLabel: { formatter: (v) => `¥${v}万` } }}
+          markLine={[{ value: 80, label: (v) => `目标 ¥${v}万` }]}
+          series={[
+            {
+              name: 'GMV',
+              data: [40, 75, 110],
+              label: { show: true, formatter: ({ value }) => `${value}万` },
+            },
+          ]}
+        />
+        <BarChart
+          title="动态柱色"
+          labels={['A', 'B']}
+          series={[
+            {
+              name: '达标',
+              data: [50, 95],
+              color: ({ value }) => (value >= 90 ? '#10b981' : '#ef4444'),
+            },
+          ]}
+        />
+      </div>,
+    );
+    expect(container.textContent).toContain('26年1月');
+    expect(container.textContent).toContain('目标 ¥80万');
+    expect(container.querySelector('rect[fill="#10b981"]')).not.toBeNull();
+    expect(container.querySelector('rect[fill="#ef4444"]')).not.toBeNull();
+  });
+
+  it('DataGrid 支持自定义 renderCell 插槽、formatter 格式化与 density 密度', () => {
+    render(
+      <DataGrid
+        density="compact"
+        rows={[{ id: 'N1', qps: 4200, status: '健康' }]}
+        columns={[
+          { key: 'id', title: 'ID', width: 80 },
+          { key: 'qps', title: 'QPS', width: 120, formatter: (v) => `${v} req/s` },
+          {
+            key: 'status',
+            title: '状态',
+            width: 100,
+            renderCell: (v) => <span data-testid="slot-badge">{`[${String(v)}]`}</span>,
+          },
+        ]}
+      />,
+    );
+    expect(screen.getByText('4200 req/s')).toBeInTheDocument();
+    expect(screen.getByTestId('slot-badge')).toHaveTextContent('[健康]');
+  });
 });

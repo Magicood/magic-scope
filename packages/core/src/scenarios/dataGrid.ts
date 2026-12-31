@@ -13,6 +13,10 @@ export interface GridColumnDef<T = Record<string, unknown>> {
   readonly pinned?: 'left' | 'right' | undefined;
   readonly align?: 'start' | 'center' | 'end' | undefined;
   readonly accessor?: ((row: T) => unknown) | undefined;
+  /** 自定义字符串格式化函数（影响文本渲染与 CSV 导出）。 */
+  readonly formatter?: ((value: unknown, row: T, index: number) => string) | undefined;
+  /** 自定义列排序比较函数（类似 Vuetify headers[].sort / Ant sorter）。 */
+  readonly sortFn?: ((a: T, b: T) => number) | undefined;
 }
 
 export interface GridSortSpec {
@@ -63,16 +67,21 @@ function readCell<T>(row: T, col: GridColumnDef<T>): unknown {
 export function processGridRows<T>(
   rows: ReadonlyArray<T>,
   columns: ReadonlyArray<GridColumnDef<T>>,
-  options: { query?: string | undefined; sort?: GridSortSpec | null | undefined },
+  options: {
+    query?: string | undefined;
+    sort?: GridSortSpec | null | undefined;
+    filterFn?: ((row: T, query: string) => boolean) | undefined;
+  },
 ): T[] {
   const q = options.query?.trim().toLowerCase() ?? '';
   let list = q
-    ? rows.filter((row) =>
-        columns.some((col) => {
+    ? rows.filter((row) => {
+        if (options.filterFn) return options.filterFn(row, q);
+        return columns.some((col) => {
           const val = readCell(row, col);
           return val != null && String(val).toLowerCase().includes(q);
-        }),
-      )
+        });
+      })
     : [...rows];
 
   const sort = options.sort;
@@ -81,6 +90,7 @@ export function processGridRows<T>(
     if (col) {
       const factor = sort.dir === 'asc' ? 1 : -1;
       list = [...list].sort((a, b) => {
+        if (col.sortFn) return col.sortFn(a, b) * factor;
         const va = readCell(a, col);
         const vb = readCell(b, col);
         if (va === vb) return 0;

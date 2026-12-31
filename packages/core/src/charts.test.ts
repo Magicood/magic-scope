@@ -9,7 +9,10 @@ import {
   computeRadarVertices,
   computeTickStep,
   estimateChartTextWidth,
+  formatAxisTickLabel,
   niceAxisScale,
+  resolveAxisBound,
+  resolveSeriesColor,
   truncateChartLabel,
 } from './charts';
 
@@ -118,5 +121,21 @@ describe('纯自研极光图表数学引擎 (@magic-scope/core/charts)', () => {
       14,
     );
     expect(step).toBeGreaterThan(1);
+  });
+
+  it('ECharts 级轴格式化、动态边界与函数着色回调生效', () => {
+    expect(formatAxisTickLabel(80, 0, '¥{value}万')).toBe('¥80万');
+    expect(formatAxisTickLabel('1月', 0, (v, i) => `${i + 1}:${v}`)).toBe('1:1月');
+    expect(resolveAxisBound('dataMin', { min: 15, max: 120 }, 0)).toBe(15);
+    expect(resolveAxisBound(({ max }) => Math.ceil(max * 1.2), { min: 10, max: 100 }, 100)).toBe(
+      120,
+    );
+    const fnColor = resolveSeriesColor(({ value }) => (value >= 90 ? '#10b981' : '#ef4444'), 0, {
+      value: 95,
+      index: 0,
+      label: '6月',
+      seriesName: 'GMV',
+    });
+    expect(fnColor).toBe('#10b981');
   });
 });

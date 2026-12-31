@@ -230,3 +230,11 @@
   background: color-mix(in oklch, var(--ms-color-primary) 12%, var(--ms-color-surface));
   font-size: 0.8rem;
 }
+
+.ms-datagrid__empty {
+  display: grid;
+  place-items: center;
+  min-block-size: 7.5rem;
+  color: var(--ms-color-fg-muted);
+  font-size: 0.84rem;
+}

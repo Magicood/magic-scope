@@ -3,6 +3,16 @@ import {
   buildAreaPath,
   buildLinePath,
   type CandleDatum,
+  type ChartDataLabelOption,
+  type ChartGridOption,
+  type ChartLegendOption,
+  type ChartLineStyleOption,
+  type ChartMarkLineItem,
+  type ChartSeriesColor,
+  type ChartTooltipContext,
+  type ChartTooltipOption,
+  type ChartXAxisOption,
+  type ChartYAxisOption,
   computeCandlestickLayout,
   computeFunnelTrapezoids,
   computeGaugeArc,
@@ -11,11 +21,14 @@ import {
   computeTickStep,
   estimateChartTextWidth,
   type FunnelStage,
+  formatAxisTickLabel,
   formatChartNumber,
   niceAxisScale,
   type PieDatum,
   pickChartColor,
   type RadarAxis,
+  resolveAxisBound,
+  resolveSeriesColor,
   serializeChartSvg,
   truncateChartLabel,
 } from '@magic-scope/core';
@@ -24,7 +37,18 @@ import { useId, useMemo, useRef, useState } from 'react';
 export interface ChartSeries {
   readonly name: string;
   readonly data: ReadonlyArray<number>;
-  readonly color?: string | undefined;
+  /** 固定色值或按数据点动态返回色值的函数 `(ctx) => string`（类似 ECharts itemStyle.color）。 */
+  readonly color?: ChartSeriesColor | undefined;
+  /** 覆盖图级平滑曲线开关。 */
+  readonly smooth?: boolean | undefined;
+  /** 覆盖图级面积填充开关。 */
+  readonly area?: boolean | undefined;
+  /** 折线样式（线宽 / 虚线预测线）。 */
+  readonly lineStyle?: ChartLineStyleOption | undefined;
+  /** 数据点圆半径（px）。 */
+  readonly symbolSize?: number | undefined;
+  /** 数据点/柱顶数值标签配置（支持函数 formatter）。 */
+  readonly label?: ChartDataLabelOption | undefined;
 }
 
 export interface ChartBaseProps {
@@ -33,6 +57,14 @@ export interface ChartBaseProps {
   readonly height?: number | undefined;
   readonly exportable?: boolean | undefined;
   readonly className?: string | undefined;
+  /** ECharts 风格网格边距配置（left / right / top / bottom）。 */
+  readonly grid?: ChartGridOption | undefined;
+  /** ECharts 风格图例配置（显隐 / 顶部或底部 / 名称格式化函数）。 */
+  readonly legend?: ChartLegendOption | undefined;
+  /** ECharts 风格提示框配置（显隐 / 触发模式 / formatter 函数回调）。 */
+  readonly tooltip?: ChartTooltipOption | undefined;
+  /** 点击数据点 / 柱子 / 扇区触发的交互事件回调。 */
+  readonly onDatumClick?: ((ctx: ChartTooltipContext) => void) | undefined;
 }
 
 function downloadChartSvg(svg: SVGSVGElement | null, fileName: string): void {
@@ -54,6 +86,12 @@ export interface LineChartProps extends ChartBaseProps {
   readonly smooth?: boolean | undefined;
   readonly area?: boolean | undefined;
   readonly showPoints?: boolean | undefined;
+  /** X 轴细粒度配置（轴名 / 刻度格式化函数 / 旋转角度 / 分隔线 / 抽稀间隔）。 */
+  readonly xAxis?: ChartXAxisOption | undefined;
+  /** Y 轴细粒度配置（轴名 / min / max 支持函数 / 分段数 / 刻度格式化函数 / 网格线）。 */
+  readonly yAxis?: ChartYAxisOption | undefined;
+  /** 水平警戒线 / 目标基准线数组（支持函数标签）。 */
+  readonly markLine?: ReadonlyArray<ChartMarkLineItem> | undefined;
 }
 
 export function LineChart({
@@ -64,6 +102,13 @@ export function LineChart({
   smooth = true,
   area = true,
   showPoints = true,
+  xAxis,
+  yAxis,
+  grid,
+  legend,
+  tooltip,
+  markLine,
+  onDatumClick,
   height = 280,
   exportable = true,
   className,
@@ -74,31 +119,129 @@ export function LineChart({
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
 
   const visible = useMemo(() => series.filter((s) => !hidden[s.name]), [series, hidden]);
-  const allVals = useMemo(() => visible.flatMap((s) => s.data), [visible]);
-  const scale = useMemo(
-    () =>
-      niceAxisScale(
-        Math.min(0, ...(allVals.length ? allVals : [0])),
-        Math.max(10, ...(allVals.length ? allVals : [100])),
-        5,
-      ),
-    [allVals],
+  const allVals = useMemo(
+    () => [...visible.flatMap((s) => s.data), ...(markLine ?? []).map((m) => m.value)],
+    [visible, markLine],
+  );
+  const scale = useMemo(() => {
+    const rawMin = allVals.length ? Math.min(...allVals) : 0;
+    const rawMax = allVals.length ? Math.max(...allVals) : 100;
+    const extent = { min: rawMin, max: rawMax };
+    const lo = resolveAxisBound(yAxis?.min, extent, Math.min(0, rawMin));
+    const hi = resolveAxisBound(yAxis?.max, extent, Math.max(10, rawMax));
+    return niceAxisScale(lo, hi, yAxis?.splitNumber ?? 5);
+  }, [allVals, yAxis?.min, yAxis?.max, yAxis?.splitNumber]);
+
+  const yFontSize = yAxis?.axisLabel?.fontSize ?? 11;
+  const xFontSize = xAxis?.axisLabel?.fontSize ?? 11;
+  const formattedYTicks = useMemo(
+    () => scale.ticks.map((t, i) => formatAxisTickLabel(t, i, yAxis?.axisLabel?.formatter)),
+    [scale.ticks, yAxis?.axisLabel?.formatter],
+  );
+  const formattedXLabels = useMemo(
+    () => labels.map((l, i) => formatAxisTickLabel(l, i, xAxis?.axisLabel?.formatter)),
+    [labels, xAxis?.axisLabel?.formatter],
   );
 
   const W = 640;
   const H = height;
-  const maxYTickW = Math.max(
-    36,
-    ...scale.ticks.map((t) => estimateChartTextWidth(formatChartNumber(t), 11)),
+  const showYAxis = yAxis?.show !== false;
+  const showXAxis = xAxis?.show !== false;
+  const maxYTickW = showYAxis
+    ? Math.max(36, ...formattedYTicks.map((t) => estimateChartTextWidth(t, yFontSize)))
+    : 8;
+  const xRotate = xAxis?.axisLabel?.rotate ?? 0;
+  const xNameW = xAxis?.name ? estimateChartTextWidth(xAxis.name, 11) + 12 : 0;
+  const lastXHalf = Math.ceil(
+    estimateChartTextWidth(formattedXLabels[formattedXLabels.length - 1] ?? '', xFontSize) / 2,
   );
-  const pad = { l: maxYTickW + 14, r: 22, t: 18, b: 34 };
+  const pad = {
+    l: grid?.left ?? (showYAxis ? maxYTickW + 16 : 16),
+    r: grid?.right ?? Math.max(24, lastXHalf + 10, xNameW + 12),
+    t: grid?.top ?? (yAxis?.name ? 28 : 18),
+    b: grid?.bottom ?? (showXAxis ? (Math.abs(xRotate) >= 20 ? 48 : 34) : 16),
+  };
   const plotW = W - pad.l - pad.r;
   const plotH = H - pad.t - pad.b;
-  const xStep = computeTickStep(labels, plotW, 11, 14);
+  const xInterval = xAxis?.axisLabel?.interval;
+  const xStep =
+    typeof xInterval === 'number'
+      ? Math.max(1, xInterval + 1)
+      : computeTickStep(formattedXLabels, plotW, xFontSize, 14);
   const mapX = (i: number) =>
     labels.length <= 1 ? pad.l + plotW / 2 : pad.l + (i / (labels.length - 1)) * plotW;
   const mapY = (v: number) =>
     pad.t + plotH * (1 - (v - scale.min) / Math.max(1e-6, scale.max - scale.min));
+
+  const showLegend = legend?.show !== false;
+  const legendPos = legend?.position ?? 'top';
+  const legendSelectable = legend?.selectable !== false;
+  const legendNodes = showLegend ? (
+    <div
+      className={['ms-chart__legend', legendPos === 'bottom' && 'ms-chart__legend--bottom']
+        .filter(Boolean)
+        .join(' ')}
+    >
+      {series.map((s, si) => {
+        const color = resolveSeriesColor(s.color, si);
+        const isHidden = Boolean(hidden[s.name]);
+        const dispName = legend?.formatter ? legend.formatter(s.name) : s.name;
+        return (
+          <button
+            key={s.name}
+            type="button"
+            className="ms-chart__legend-btn"
+            data-hidden={isHidden ? 'true' : undefined}
+            onClick={() =>
+              legendSelectable && setHidden((prev) => ({ ...prev, [s.name]: !prev[s.name] }))
+            }
+          >
+            <span className="ms-chart__dot" style={{ background: color }} />
+            {dispName}
+          </button>
+        );
+      })}
+      {legendPos === 'top' && exportable ? (
+        <button
+          type="button"
+          className="ms-chart__export"
+          onClick={() => downloadChartSvg(svgRef.current, 'line-chart')}
+        >
+          导出 SVG
+        </button>
+      ) : null}
+    </div>
+  ) : exportable ? (
+    <button
+      type="button"
+      className="ms-chart__export"
+      onClick={() => downloadChartSvg(svgRef.current, 'line-chart')}
+    >
+      导出 SVG
+    </button>
+  ) : null;
+
+  const tooltipCtx: ChartTooltipContext | null =
+    hoverIdx !== null && labels[hoverIdx] !== undefined
+      ? {
+          index: hoverIdx,
+          label: formattedXLabels[hoverIdx] ?? labels[hoverIdx] ?? '',
+          items: visible.map((s) => {
+            const origIdx = series.indexOf(s);
+            const val = s.data[hoverIdx] ?? 0;
+            return {
+              name: s.name,
+              value: val,
+              color: resolveSeriesColor(s.color, origIdx >= 0 ? origIdx : 0, {
+                value: val,
+                index: hoverIdx,
+                label: labels[hoverIdx] ?? '',
+                seriesName: s.name,
+              }),
+            };
+          }),
+        }
+      : null;
 
   return (
     <section className={['ms-chart', className].filter(Boolean).join(' ')}>
@@ -107,33 +250,17 @@ export function LineChart({
           {title ? <h3 className="ms-chart__title">{title}</h3> : null}
           {subtitle ? <p className="ms-chart__subtitle">{subtitle}</p> : null}
         </div>
-        <div className="ms-chart__legend">
-          {series.map((s, si) => {
-            const color = pickChartColor(si, s.color);
-            const isHidden = Boolean(hidden[s.name]);
-            return (
-              <button
-                key={s.name}
-                type="button"
-                className="ms-chart__legend-btn"
-                data-hidden={isHidden ? 'true' : undefined}
-                onClick={() => setHidden((prev) => ({ ...prev, [s.name]: !prev[s.name] }))}
-              >
-                <span className="ms-chart__dot" style={{ background: color }} />
-                {s.name}
-              </button>
-            );
-          })}
-          {exportable ? (
-            <button
-              type="button"
-              className="ms-chart__export"
-              onClick={() => downloadChartSvg(svgRef.current, 'line-chart')}
-            >
-              导出 SVG
-            </button>
-          ) : null}
-        </div>
+        {legendPos === 'top' ? (
+          legendNodes
+        ) : exportable ? (
+          <button
+            type="button"
+            className="ms-chart__export"
+            onClick={() => downloadChartSvg(svgRef.current, 'line-chart')}
+          >
+            导出 SVG
+          </button>
+        ) : null}
       </div>
       <div className="ms-chart__stage" onMouseLeave={() => setHoverIdx(null)}>
         <svg
@@ -145,7 +272,7 @@ export function LineChart({
         >
           <defs>
             {series.map((s, si) => {
-              const color = pickChartColor(si, s.color);
+              const color = resolveSeriesColor(s.color, si);
               return (
                 <linearGradient key={s.name} id={`${uid}-g-${si}`} x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor={color} stopOpacity="0.28" />
@@ -155,62 +282,191 @@ export function LineChart({
             })}
           </defs>
 
-          {scale.ticks.map((tick) => {
+          {yAxis?.name ? (
+            <text className="ms-chart__axis-name" x={pad.l} y={Math.max(12, pad.t - 10)}>
+              {yAxis.name}
+            </text>
+          ) : null}
+          {xAxis?.name ? (
+            <text className="ms-chart__axis-name" x={W - 4} y={pad.t + plotH + 4} textAnchor="end">
+              {xAxis.name}
+            </text>
+          ) : null}
+
+          {scale.ticks.map((tick, ti) => {
             const y = mapY(tick);
+            const showSplit = yAxis?.splitLine?.show !== false;
             return (
               <g key={tick}>
-                <line className="ms-chart__grid" x1={pad.l} y1={y} x2={W - pad.r} y2={y} />
-                <text className="ms-chart__tick" x={pad.l - 8} y={y + 4} textAnchor="end">
-                  {formatChartNumber(tick)}
+                {showSplit ? (
+                  <line
+                    className="ms-chart__grid"
+                    x1={pad.l}
+                    y1={y}
+                    x2={W - pad.r}
+                    y2={y}
+                    style={{
+                      stroke: yAxis?.splitLine?.color,
+                      strokeDasharray: yAxis?.splitLine?.dashed === false ? 'none' : undefined,
+                    }}
+                  />
+                ) : null}
+                {showYAxis && yAxis?.axisLabel?.show !== false ? (
+                  <text
+                    className="ms-chart__tick"
+                    x={pad.l - 8}
+                    y={y + 4}
+                    textAnchor="end"
+                    style={{ fill: yAxis?.axisLabel?.color, fontSize: `${yFontSize}px` }}
+                  >
+                    {formattedYTicks[ti]}
+                  </text>
+                ) : null}
+              </g>
+            );
+          })}
+
+          {yAxis?.axisLine?.show ? (
+            <line
+              className="ms-chart__axis-line"
+              x1={pad.l}
+              y1={pad.t}
+              x2={pad.l}
+              y2={pad.t + plotH}
+              style={{ stroke: yAxis.axisLine.color }}
+            />
+          ) : null}
+          {xAxis?.axisLine?.show !== false ? (
+            <line
+              className="ms-chart__axis-line"
+              x1={pad.l}
+              y1={pad.t + plotH}
+              x2={W - pad.r}
+              y2={pad.t + plotH}
+              style={{ stroke: xAxis?.axisLine?.color }}
+            />
+          ) : null}
+
+          {showXAxis &&
+            xAxis?.axisLabel?.show !== false &&
+            labels.map((lbl, i) => {
+              if (i % xStep !== 0 && i !== labels.length - 1) return null;
+              if (xStep > 1 && i !== labels.length - 1 && labels.length - 1 - i < xStep * 0.6) {
+                return null;
+              }
+              const tx = mapX(i);
+              const ty = H - (Math.abs(xRotate) >= 20 ? 18 : 8);
+              return (
+                <text
+                  key={lbl}
+                  className="ms-chart__tick"
+                  x={tx}
+                  y={ty}
+                  textAnchor={xRotate < -10 ? 'end' : xRotate > 10 ? 'start' : 'middle'}
+                  transform={xRotate ? `rotate(${xRotate}, ${tx}, ${ty})` : undefined}
+                  style={{ fill: xAxis?.axisLabel?.color, fontSize: `${xFontSize}px` }}
+                >
+                  {formattedXLabels[i]}
+                </text>
+              );
+            })}
+
+          {markLine?.map((ml) => {
+            const my = mapY(ml.value);
+            const mlColor = ml.color ?? 'var(--ms-color-warning, #f59e0b)';
+            const mlText =
+              typeof ml.label === 'function'
+                ? ml.label(ml.value)
+                : (ml.label ?? `目标 ${formatChartNumber(ml.value)}`);
+            return (
+              <g key={`ml-${ml.value}-${mlText}`}>
+                <line
+                  className="ms-chart__markline"
+                  x1={pad.l}
+                  y1={my}
+                  x2={W - pad.r}
+                  y2={my}
+                  stroke={mlColor}
+                  strokeDasharray={ml.dashed === false ? undefined : '5 4'}
+                />
+                <text
+                  className="ms-chart__markline-lbl"
+                  x={pad.l + 8}
+                  y={my - 6}
+                  textAnchor="start"
+                  fill={mlColor}
+                >
+                  {mlText}
                 </text>
               </g>
             );
           })}
 
-          {labels.map((lbl, i) => {
-            if (i % xStep !== 0 && i !== labels.length - 1) return null;
-            if (xStep > 1 && i !== labels.length - 1 && labels.length - 1 - i < xStep * 0.6) {
-              return null;
-            }
-            return (
-              <text key={lbl} className="ms-chart__tick" x={mapX(i)} y={H - 8} textAnchor="middle">
-                {lbl}
-              </text>
-            );
-          })}
-
           {series.map((s, si) => {
             if (hidden[s.name]) return null;
-            const color = pickChartColor(si, s.color);
-            const pts = s.data.map((v, i) => ({ x: mapX(i), y: mapY(v) }));
+            const color = resolveSeriesColor(s.color, si);
+            const isSmooth = s.smooth ?? smooth;
+            const isArea = s.area ?? area;
+            const pts = s.data.map((v, i) => ({ x: mapX(i), y: mapY(v), val: v }));
+            const symR = s.symbolSize ?? 3;
             return (
               <g key={s.name}>
-                {area ? (
+                {isArea ? (
                   <path
-                    d={buildAreaPath(pts, pad.t + plotH, smooth)}
+                    d={buildAreaPath(pts, pad.t + plotH, isSmooth)}
                     fill={`url(#${uid}-g-${si})`}
                   />
                 ) : null}
                 <path
-                  d={buildLinePath(pts, smooth)}
+                  d={buildLinePath(pts, isSmooth)}
                   fill="none"
                   stroke={color}
-                  strokeWidth={2.4}
+                  strokeWidth={s.lineStyle?.width ?? 2.4}
+                  strokeDasharray={s.lineStyle?.dashed ? '6 4' : undefined}
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
                 {showPoints
-                  ? pts.map((pt, i) => (
-                      <circle
-                        key={`${s.name}-${labels[i] ?? 'x'}`}
-                        cx={pt.x}
-                        cy={pt.y}
-                        r={hoverIdx === i ? 5 : 3}
-                        fill="var(--ms-color-surface)"
-                        stroke={color}
-                        strokeWidth={2}
-                      />
-                    ))
+                  ? pts.map((pt, i) => {
+                      const ptColor = resolveSeriesColor(s.color, si, {
+                        value: pt.val,
+                        index: i,
+                        label: labels[i] ?? '',
+                        seriesName: s.name,
+                      });
+                      return (
+                        <g key={`${s.name}-${labels[i] ?? i}`}>
+                          <circle
+                            cx={pt.x}
+                            cy={pt.y}
+                            r={hoverIdx === i ? symR + 2 : symR}
+                            fill="var(--ms-color-surface)"
+                            stroke={ptColor}
+                            strokeWidth={2}
+                          />
+                          {s.label?.show && (i % xStep === 0 || i === pts.length - 1) ? (
+                            <text
+                              className="ms-chart__datalabel"
+                              x={i === 0 ? pt.x + 6 : i === pts.length - 1 ? pt.x - 6 : pt.x}
+                              y={pt.y - 8}
+                              textAnchor={
+                                i === 0 ? 'start' : i === pts.length - 1 ? 'end' : 'middle'
+                              }
+                              style={{ fill: s.label.color }}
+                            >
+                              {s.label.formatter
+                                ? s.label.formatter({
+                                    name: s.name,
+                                    label: labels[i] ?? '',
+                                    value: pt.val,
+                                    index: i,
+                                  })
+                                : formatChartNumber(pt.val)}
+                            </text>
+                          ) : null}
+                        </g>
+                      );
+                    })
                   : null}
               </g>
             );
@@ -236,13 +492,26 @@ export function LineChart({
                 width={bandW}
                 height={plotH}
                 fill="transparent"
+                style={{ cursor: onDatumClick ? 'pointer' : undefined }}
                 onMouseEnter={() => setHoverIdx(i)}
+                onClick={() => {
+                  if (!onDatumClick) return;
+                  onDatumClick({
+                    index: i,
+                    label: formattedXLabels[i] ?? lbl,
+                    items: visible.map((s) => ({
+                      name: s.name,
+                      value: s.data[i] ?? 0,
+                      color: resolveSeriesColor(s.color, Math.max(0, series.indexOf(s))),
+                    })),
+                  });
+                }}
               />
             );
           })}
         </svg>
 
-        {hoverIdx !== null && labels[hoverIdx] !== undefined ? (
+        {tooltip?.show !== false && tooltipCtx && hoverIdx !== null ? (
           <div
             className="ms-chart__tooltip"
             style={{
@@ -257,24 +526,26 @@ export function LineChart({
               top: '12px',
             }}
           >
-            <div className="ms-chart__tooltip-title">{labels[hoverIdx]}</div>
-            {visible.map((s, si) => (
-              <div key={s.name} className="ms-chart__tooltip-row">
-                <span className="ms-chart__tooltip-name">
-                  <span
-                    className="ms-chart__dot"
-                    style={{ background: pickChartColor(si, s.color) }}
-                  />
-                  {s.name}
-                </span>
-                <span className="ms-chart__tooltip-val">
-                  {formatChartNumber(s.data[hoverIdx] ?? 0)}
-                </span>
-              </div>
-            ))}
+            {tooltip?.formatter ? (
+              <div className="ms-chart__tooltip-custom">{tooltip.formatter(tooltipCtx)}</div>
+            ) : (
+              <>
+                <div className="ms-chart__tooltip-title">{tooltipCtx.label}</div>
+                {tooltipCtx.items?.map((item) => (
+                  <div key={item.name} className="ms-chart__tooltip-row">
+                    <span className="ms-chart__tooltip-name">
+                      <span className="ms-chart__dot" style={{ background: item.color }} />
+                      {item.name}
+                    </span>
+                    <span className="ms-chart__tooltip-val">{formatChartNumber(item.value)}</span>
+                  </div>
+                ))}
+              </>
+            )}
           </div>
         ) : null}
       </div>
+      {legendPos === 'bottom' ? legendNodes : null}
     </section>
   );
 }
@@ -285,6 +556,10 @@ export interface BarChartProps extends ChartBaseProps {
   readonly series: ReadonlyArray<ChartSeries>;
   readonly stacked?: boolean | undefined;
   readonly horizontal?: boolean | undefined;
+  readonly barRadius?: number | undefined;
+  readonly xAxis?: ChartXAxisOption | undefined;
+  readonly yAxis?: ChartYAxisOption | undefined;
+  readonly markLine?: ReadonlyArray<ChartMarkLineItem> | undefined;
 }
 
 export function BarChart({
@@ -294,6 +569,14 @@ export function BarChart({
   series,
   stacked = false,
   horizontal = false,
+  barRadius = 3,
+  xAxis,
+  yAxis,
+  grid,
+  legend,
+  tooltip,
+  markLine,
+  onDatumClick,
   height = 280,
   exportable = true,
   className,
@@ -304,28 +587,70 @@ export function BarChart({
 
   const visible = useMemo(() => series.filter((s) => !hidden[s.name]), [series, hidden]);
   const maxVal = useMemo(() => {
-    if (visible.length === 0) return 100;
+    const mlMax = Math.max(0, ...(markLine ?? []).map((m) => m.value));
+    if (visible.length === 0) return Math.max(100, mlMax);
     if (stacked) {
       return Math.max(
         10,
+        mlMax,
         ...labels.map((_, i) => visible.reduce((sum, s) => sum + Math.max(0, s.data[i] ?? 0), 0)),
       );
     }
-    return Math.max(10, ...visible.flatMap((s) => s.data));
-  }, [labels, visible, stacked]);
+    return Math.max(10, mlMax, ...visible.flatMap((s) => s.data));
+  }, [labels, visible, stacked, markLine]);
 
-  const scale = useMemo(() => niceAxisScale(0, maxVal, 5), [maxVal]);
+  const scale = useMemo(() => {
+    const extent = { min: 0, max: maxVal };
+    const lo = resolveAxisBound(yAxis?.min, extent, 0);
+    const hi = resolveAxisBound(yAxis?.max, extent, maxVal);
+    return niceAxisScale(lo, hi, yAxis?.splitNumber ?? 5);
+  }, [maxVal, yAxis?.min, yAxis?.max, yAxis?.splitNumber]);
+
+  const formattedValTicks = useMemo(
+    () => scale.ticks.map((t, i) => formatAxisTickLabel(t, i, yAxis?.axisLabel?.formatter)),
+    [scale.ticks, yAxis?.axisLabel?.formatter],
+  );
+  const formattedCatLabels = useMemo(
+    () => labels.map((l, i) => formatAxisTickLabel(l, i, xAxis?.axisLabel?.formatter)),
+    [labels, xAxis?.axisLabel?.formatter],
+  );
+
   const W = 640;
   const H = height;
   const maxLeftW = horizontal
-    ? Math.max(54, Math.min(132, ...labels.map((l) => estimateChartTextWidth(l, 11))))
-    : Math.max(36, ...scale.ticks.map((t) => estimateChartTextWidth(formatChartNumber(t), 11)));
-  const pad = horizontal
-    ? { l: maxLeftW + 14, r: 24, t: 14, b: 30 }
-    : { l: maxLeftW + 14, r: 20, t: 18, b: 34 };
+    ? Math.max(54, Math.min(132, ...formattedCatLabels.map((l) => estimateChartTextWidth(l, 11))))
+    : Math.max(36, ...formattedValTicks.map((t) => estimateChartTextWidth(t, 11)));
+  const pad = {
+    l: grid?.left ?? maxLeftW + 16,
+    r: grid?.right ?? 24,
+    t: grid?.top ?? (yAxis?.name ? 28 : 18),
+    b: grid?.bottom ?? 34,
+  };
   const plotW = W - pad.l - pad.r;
   const plotH = H - pad.t - pad.b;
-  const xStep = horizontal ? 1 : computeTickStep(labels, plotW, 11, 12);
+  const xStep = horizontal ? 1 : computeTickStep(formattedCatLabels, plotW, 11, 12);
+
+  const tooltipCtx: ChartTooltipContext | null =
+    hoverIdx !== null && labels[hoverIdx] !== undefined
+      ? {
+          index: hoverIdx,
+          label: formattedCatLabels[hoverIdx] ?? labels[hoverIdx] ?? '',
+          items: visible.map((s) => {
+            const origIdx = Math.max(0, series.indexOf(s));
+            const val = s.data[hoverIdx] ?? 0;
+            return {
+              name: s.name,
+              value: val,
+              color: resolveSeriesColor(s.color, origIdx, {
+                value: val,
+                index: hoverIdx,
+                label: labels[hoverIdx] ?? '',
+                seriesName: s.name,
+              }),
+            };
+          }),
+        }
+      : null;
 
   return (
     <section className={['ms-chart', className].filter(Boolean).join(' ')}>
@@ -335,18 +660,22 @@ export function BarChart({
           {subtitle ? <p className="ms-chart__subtitle">{subtitle}</p> : null}
         </div>
         <div className="ms-chart__legend">
-          {series.map((s, si) => (
-            <button
-              key={s.name}
-              type="button"
-              className="ms-chart__legend-btn"
-              data-hidden={hidden[s.name] ? 'true' : undefined}
-              onClick={() => setHidden((prev) => ({ ...prev, [s.name]: !prev[s.name] }))}
-            >
-              <span className="ms-chart__dot" style={{ background: pickChartColor(si, s.color) }} />
-              {s.name}
-            </button>
-          ))}
+          {legend?.show !== false &&
+            series.map((s, si) => (
+              <button
+                key={s.name}
+                type="button"
+                className="ms-chart__legend-btn"
+                data-hidden={hidden[s.name] ? 'true' : undefined}
+                onClick={() => setHidden((prev) => ({ ...prev, [s.name]: !prev[s.name] }))}
+              >
+                <span
+                  className="ms-chart__dot"
+                  style={{ background: resolveSeriesColor(s.color, si) }}
+                />
+                {legend?.formatter ? legend.formatter(s.name) : s.name}
+              </button>
+            ))}
           {exportable ? (
             <button
               type="button"
@@ -366,32 +695,72 @@ export function BarChart({
           role="img"
           aria-label={title ?? 'Bar chart'}
         >
+          {yAxis?.name ? (
+            <text className="ms-chart__axis-name" x={pad.l} y={Math.max(12, pad.t - 10)}>
+              {yAxis.name}
+            </text>
+          ) : null}
           {horizontal
-            ? scale.ticks.map((t) => {
+            ? scale.ticks.map((t, ti) => {
                 const x = pad.l + ((t - scale.min) / Math.max(1e-6, scale.max - scale.min)) * plotW;
                 return (
                   <g key={t}>
                     <line className="ms-chart__grid" x1={x} y1={pad.t} x2={x} y2={H - pad.b} />
                     <text className="ms-chart__tick" x={x} y={H - 8} textAnchor="middle">
-                      {formatChartNumber(t)}
+                      {formattedValTicks[ti]}
                     </text>
                   </g>
                 );
               })
-            : scale.ticks.map((t) => {
+            : scale.ticks.map((t, ti) => {
                 const y =
                   pad.t + plotH * (1 - (t - scale.min) / Math.max(1e-6, scale.max - scale.min));
                 return (
                   <g key={t}>
                     <line className="ms-chart__grid" x1={pad.l} y1={y} x2={W - pad.r} y2={y} />
                     <text className="ms-chart__tick" x={pad.l - 8} y={y + 4} textAnchor="end">
-                      {formatChartNumber(t)}
+                      {formattedValTicks[ti]}
                     </text>
                   </g>
                 );
               })}
 
+          {!horizontal &&
+            markLine?.map((ml) => {
+              const my =
+                pad.t +
+                plotH * (1 - (ml.value - scale.min) / Math.max(1e-6, scale.max - scale.min));
+              const mlColor = ml.color ?? 'var(--ms-color-warning, #f59e0b)';
+              const mlText =
+                typeof ml.label === 'function'
+                  ? ml.label(ml.value)
+                  : (ml.label ?? `阈值 ${formatChartNumber(ml.value)}`);
+              return (
+                <g key={`ml-${ml.value}-${mlText}`}>
+                  <line
+                    className="ms-chart__markline"
+                    x1={pad.l}
+                    y1={my}
+                    x2={W - pad.r}
+                    y2={my}
+                    stroke={mlColor}
+                    strokeDasharray={ml.dashed === false ? undefined : '5 4'}
+                  />
+                  <text
+                    className="ms-chart__markline-lbl"
+                    x={W - pad.r - 4}
+                    y={my - 5}
+                    textAnchor="end"
+                    fill={mlColor}
+                  >
+                    {mlText}
+                  </text>
+                </g>
+              );
+            })}
+
           {labels.map((lbl, i) => {
+            const dispCat = formattedCatLabels[i] ?? lbl;
             const catSpan = (horizontal ? plotH : plotW) / Math.max(1, labels.length);
             const innerPad = catSpan * 0.16;
             const usable = Math.max(6, catSpan - innerPad * 2);
@@ -406,7 +775,7 @@ export function BarChart({
                     y={pad.t + catSpan * (i + 0.5) + 4}
                     textAnchor="end"
                   >
-                    {truncateChartLabel(lbl, maxLeftW, 11)}
+                    {truncateChartLabel(dispCat, maxLeftW, 11)}
                   </text>
                 ) : i % xStep === 0 || i === labels.length - 1 ? (
                   <text
@@ -415,35 +784,64 @@ export function BarChart({
                     y={H - 8}
                     textAnchor="middle"
                   >
-                    {truncateChartLabel(lbl, Math.max(44, catSpan * xStep - 6), 11)}
+                    {truncateChartLabel(dispCat, Math.max(44, catSpan * xStep - 6), 11)}
                   </text>
                 ) : null}
                 {visible.map((s, vi) => {
                   const val = Math.max(0, s.data[i] ?? 0);
-                  const ratio = val / Math.max(1e-6, scale.max - scale.min);
+                  const ratio = (val - scale.min) / Math.max(1e-6, scale.max - scale.min);
                   const origIdx = series.indexOf(s);
-                  const color = pickChartColor(origIdx >= 0 ? origIdx : vi, s.color);
+                  const color = resolveSeriesColor(s.color, origIdx >= 0 ? origIdx : vi, {
+                    value: val,
+                    index: i,
+                    label: dispCat,
+                    seriesName: s.name,
+                  });
+                  const valLabel = s.label?.show
+                    ? s.label.formatter
+                      ? s.label.formatter({ name: s.name, label: dispCat, value: val, index: i })
+                      : formatChartNumber(val)
+                    : null;
 
                   if (horizontal) {
                     const barH = stacked
                       ? usable
                       : Math.max(4, (usable - (visible.length - 1) * 3) / visible.length);
                     const y = pad.t + catSpan * i + innerPad + (stacked ? 0 : vi * (barH + 3));
-                    const w = ratio * plotW;
+                    const w = Math.max(0, ratio) * plotW;
                     const x = pad.l + (stacked ? acc : 0);
                     if (stacked) acc += w;
                     return (
-                      <rect
-                        key={`${s.name}-${labels[i] ?? 'x'}`}
-                        className="ms-chart__bar"
-                        x={x}
-                        y={y}
-                        width={Math.max(1, w)}
-                        height={barH}
-                        rx={3}
-                        fill={color}
-                        opacity={hoverIdx === null || hoverIdx === i ? 0.92 : 0.45}
-                      />
+                      <g key={`${s.name}-${labels[i] ?? i}`}>
+                        <rect
+                          className="ms-chart__bar"
+                          x={x}
+                          y={y}
+                          width={Math.max(1, w)}
+                          height={barH}
+                          rx={barRadius}
+                          fill={color}
+                          opacity={hoverIdx === null || hoverIdx === i ? 0.92 : 0.45}
+                          onClick={() =>
+                            onDatumClick?.({
+                              index: i,
+                              label: dispCat,
+                              seriesName: s.name,
+                              value: val,
+                            })
+                          }
+                        />
+                        {valLabel ? (
+                          <text
+                            className="ms-chart__datalabel"
+                            x={x + w + 5}
+                            y={y + barH / 2 + 3.5}
+                            style={{ fill: s.label?.color }}
+                          >
+                            {valLabel}
+                          </text>
+                        ) : null}
+                      </g>
                     );
                   }
 
@@ -451,21 +849,41 @@ export function BarChart({
                     ? usable
                     : Math.max(5, (usable - (visible.length - 1) * 3) / visible.length);
                   const x = pad.l + catSpan * i + innerPad + (stacked ? 0 : vi * (barW + 3));
-                  const h = ratio * plotH;
+                  const h = Math.max(0, ratio) * plotH;
                   const y = pad.t + plotH - h - (stacked ? acc : 0);
                   if (stacked) acc += h;
                   return (
-                    <rect
-                      key={`${s.name}-${labels[i] ?? 'x'}`}
-                      className="ms-chart__bar"
-                      x={x}
-                      y={y}
-                      width={barW}
-                      height={Math.max(1, h)}
-                      rx={3}
-                      fill={color}
-                      opacity={hoverIdx === null || hoverIdx === i ? 0.92 : 0.45}
-                    />
+                    <g key={`${s.name}-${labels[i] ?? i}`}>
+                      <rect
+                        className="ms-chart__bar"
+                        x={x}
+                        y={y}
+                        width={barW}
+                        height={Math.max(1, h)}
+                        rx={barRadius}
+                        fill={color}
+                        opacity={hoverIdx === null || hoverIdx === i ? 0.92 : 0.45}
+                        onClick={() =>
+                          onDatumClick?.({
+                            index: i,
+                            label: dispCat,
+                            seriesName: s.name,
+                            value: val,
+                          })
+                        }
+                      />
+                      {valLabel ? (
+                        <text
+                          className="ms-chart__datalabel"
+                          x={x + barW / 2}
+                          y={Math.max(pad.t + 10, y - 5)}
+                          textAnchor="middle"
+                          style={{ fill: s.label?.color }}
+                        >
+                          {valLabel}
+                        </text>
+                      ) : null}
+                    </g>
                   );
                 })}
               </g>
@@ -473,26 +891,24 @@ export function BarChart({
           })}
         </svg>
 
-        {hoverIdx !== null && labels[hoverIdx] !== undefined ? (
+        {tooltip?.show !== false && tooltipCtx ? (
           <div className="ms-chart__tooltip" style={{ right: '14px', top: '12px' }}>
-            <div className="ms-chart__tooltip-title">{labels[hoverIdx]}</div>
-            {visible.map((s) => {
-              const origIdx = series.indexOf(s);
-              return (
-                <div key={s.name} className="ms-chart__tooltip-row">
-                  <span className="ms-chart__tooltip-name">
-                    <span
-                      className="ms-chart__dot"
-                      style={{ background: pickChartColor(origIdx, s.color) }}
-                    />
-                    {s.name}
-                  </span>
-                  <span className="ms-chart__tooltip-val">
-                    {formatChartNumber(s.data[hoverIdx] ?? 0)}
-                  </span>
-                </div>
-              );
-            })}
+            {tooltip?.formatter ? (
+              <div className="ms-chart__tooltip-custom">{tooltip.formatter(tooltipCtx)}</div>
+            ) : (
+              <>
+                <div className="ms-chart__tooltip-title">{tooltipCtx.label}</div>
+                {tooltipCtx.items?.map((item) => (
+                  <div key={item.name} className="ms-chart__tooltip-row">
+                    <span className="ms-chart__tooltip-name">
+                      <span className="ms-chart__dot" style={{ background: item.color }} />
+                      {item.name}
+                    </span>
+                    <span className="ms-chart__tooltip-val">{formatChartNumber(item.value)}</span>
+                  </div>
+                ))}
+              </>
+            )}
           </div>
         ) : null}
       </div>
@@ -506,6 +922,16 @@ export interface PieChartProps extends ChartBaseProps {
   readonly donut?: boolean | undefined;
   readonly rose?: boolean | undefined;
   readonly centerLabel?: string | undefined;
+  /** 自定义数值格式化函数，如 `(val) => \`¥\${val.toLocaleString()}\``。 */
+  readonly valueFormatter?: ((value: number, label: string, percent: number) => string) | undefined;
+  /** 扇区点击下钻回调。 */
+  readonly onSliceClick?:
+    | ((slice: {
+        readonly label: string;
+        readonly value: number;
+        readonly percent: number;
+      }) => void)
+    | undefined;
 }
 
 export function PieChart({
@@ -515,6 +941,9 @@ export function PieChart({
   donut = true,
   rose = false,
   centerLabel = '总计',
+  valueFormatter,
+  onSliceClick,
+  onDatumClick,
   height = 260,
   exportable = true,
   className,
@@ -591,6 +1020,15 @@ export function PieChart({
                 opacity={hoverIdx === null || isHover ? 0.95 : 0.52}
                 style={{ transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)` }}
                 onMouseEnter={() => setHoverIdx(s.index)}
+                onClick={() => {
+                  onSliceClick?.({ label: s.label, value: s.value, percent: s.percent });
+                  onDatumClick?.({
+                    index: s.index,
+                    label: s.label,
+                    value: s.value,
+                    percent: s.percent,
+                  });
+                }}
               />
             );
           })}
@@ -620,10 +1058,22 @@ export function PieChart({
 
           {slices.map((s, idx) => {
             const ry = legendStartY + idx * rowStep;
+            const formattedVal = valueFormatter
+              ? valueFormatter(s.value, s.label, s.percent)
+              : `${formatChartNumber(s.value)} (${s.percent}%)`;
             return (
               <g
                 key={`lbl-${s.label}`}
                 onMouseEnter={() => setHoverIdx(s.index)}
+                onClick={() => {
+                  onSliceClick?.({ label: s.label, value: s.value, percent: s.percent });
+                  onDatumClick?.({
+                    index: s.index,
+                    label: s.label,
+                    value: s.value,
+                    percent: s.percent,
+                  });
+                }}
                 style={{ cursor: 'pointer' }}
               >
                 <circle cx={256} cy={ry} r={5} fill={s.color} />
@@ -637,7 +1087,7 @@ export function PieChart({
                   fill="var(--ms-color-fg-muted)"
                   fontSize="12"
                 >
-                  {formatChartNumber(s.value)} ({s.percent}%)
+                  {truncateChartLabel(formattedVal, 152, 12)}
                 </text>
               </g>
             );
@@ -685,7 +1135,10 @@ export function RadarChart({
               data-hidden={hidden[s.name] ? 'true' : undefined}
               onClick={() => setHidden((prev) => ({ ...prev, [s.name]: !prev[s.name] }))}
             >
-              <span className="ms-chart__dot" style={{ background: pickChartColor(si, s.color) }} />
+              <span
+                className="ms-chart__dot"
+                style={{ background: resolveSeriesColor(s.color, si) }}
+              />
               {s.name}
             </button>
           ))}
@@ -758,7 +1211,7 @@ export function RadarChart({
         })}
         {series.map((s, si) => {
           if (hidden[s.name]) return null;
-          const color = pickChartColor(si, s.color);
+          const color = resolveSeriesColor(s.color, si);
           const pts = computeRadarVertices(axes, s.data, cx, cy, R);
           return (
             <g key={s.name}>
@@ -950,12 +1403,23 @@ export function ScatterChart({
 /* =========================== 6. FunnelChart 转化漏斗图 =========================== */
 export interface FunnelChartProps extends ChartBaseProps {
   readonly stages: ReadonlyArray<FunnelStage>;
+  /** 自定义右侧转化说明格式化函数。 */
+  readonly labelFormatter?:
+    | ((stage: {
+        readonly label: string;
+        readonly value: number;
+        readonly conversionFromPrev: number;
+        readonly conversionFromTop: number;
+      }) => string)
+    | undefined;
 }
 
 export function FunnelChart({
   title,
   subtitle,
   stages,
+  labelFormatter,
+  onDatumClick,
   height = 250,
   exportable = true,
   className,
@@ -999,6 +1463,14 @@ export function FunnelChart({
             <g
               key={s.label}
               onMouseEnter={() => setHoverIdx(s.index)}
+              onClick={() =>
+                onDatumClick?.({
+                  index: s.index,
+                  label: s.label,
+                  value: s.value,
+                  percent: s.conversionFromTop,
+                })
+              }
               style={{ cursor: 'pointer' }}
             >
               <polygon
@@ -1022,7 +1494,9 @@ export function FunnelChart({
                 fill="var(--ms-color-fg-muted)"
                 fontSize="12"
               >
-                环比 {s.conversionFromPrev}% · 总转化 {s.conversionFromTop}%
+                {labelFormatter
+                  ? labelFormatter(s)
+                  : `环比 ${s.conversionFromPrev}% · 总转化 ${s.conversionFromTop}%`}
               </text>
             </g>
           ))}
@@ -1039,6 +1513,10 @@ export interface GaugeChartProps extends ChartBaseProps {
   readonly max?: number | undefined;
   readonly unit?: string | undefined;
   readonly label?: string | undefined;
+  /** 自定义中心数值格式化函数，如 `(v) => \`\${v.toFixed(1)}%\``。 */
+  readonly valueFormatter?: ((value: number, ratio: number) => string) | undefined;
+  /** 按当前数值动态返回指针/弧线颜色的回调函数。 */
+  readonly colorResolver?: ((value: number, ratio: number) => string) | undefined;
 }
 
 export function GaugeChart({
@@ -1049,14 +1527,17 @@ export function GaugeChart({
   max = 100,
   unit = '%',
   label = '系统健康度',
+  valueFormatter,
+  colorResolver,
   height = 220,
   exportable = true,
   className,
 }: GaugeChartProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const g = useMemo(() => computeGaugeArc(value, min, max, 160, 126, 84), [value, min, max]);
-  const color =
-    g.ratio >= 0.8
+  const color = colorResolver
+    ? colorResolver(value, g.ratio)
+    : g.ratio >= 0.8
       ? 'var(--ms-color-success, #10b981)'
       : g.ratio >= 0.5
         ? 'var(--ms-color-primary, #7c3aed)'
@@ -1123,8 +1604,7 @@ export function GaugeChart({
           fontSize="24"
           fontWeight="700"
         >
-          {formatChartNumber(value)}
-          {unit}
+          {valueFormatter ? valueFormatter(value, g.ratio) : `${formatChartNumber(value)}${unit}`}
         </text>
         <text x={160} y={204} textAnchor="middle" fill="var(--ms-color-fg-muted)" fontSize="11.5">
           {label}

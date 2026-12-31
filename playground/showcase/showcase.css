@@ -3355,6 +3355,240 @@
   white-space: nowrap;
 }
 
+/* —— ECharts 风格可搜索树形配置项手册 —— */
+.sc-opttree {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.sc-opttree__tools {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.sc-opttree__filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.1rem;
+}
+
+.sc-opttree__list {
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-md);
+  overflow: hidden;
+  background: var(--ms-color-surface);
+}
+
+.sc-opttree__row {
+  display: grid;
+  grid-template-columns: minmax(14rem, 19rem) minmax(0, 1fr);
+  gap: 0.5rem 1rem;
+  padding-block: 0.6rem;
+  padding-inline-end: 0.85rem;
+  border-block-end: 1px solid var(--ms-color-border);
+  align-items: start;
+}
+
+.sc-opttree__row[data-depth="0"] {
+  background: color-mix(in oklch, var(--ms-color-surface-sunken) 55%, var(--ms-color-surface));
+}
+
+.sc-opttree__name-col {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  min-inline-size: 0;
+}
+
+.sc-opttree__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ms-color-fg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.sc-opttree__leaf {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.sc-opttree__dot {
+  color: var(--ms-color-fg-muted);
+  font-size: 0.75rem;
+}
+
+.sc-opttree__key {
+  font-family: var(--ms-font-mono);
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: var(--ms-color-primary);
+}
+
+.sc-opttree__path {
+  font-family: var(--ms-font-mono);
+  font-size: 0.7rem;
+  color: var(--ms-color-fg-muted);
+  word-break: break-all;
+}
+
+.sc-opttree__fn-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.08rem 0.42rem;
+  border-radius: var(--ms-radius-full);
+  background: color-mix(in oklch, var(--ms-color-info, #0ea5e9) 16%, transparent);
+  color: var(--ms-color-info, #0ea5e9);
+  font-family: var(--ms-font-mono);
+  font-size: 0.68rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.sc-opttree__meta-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-inline-size: 0;
+}
+
+.sc-opttree__sigs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.75rem;
+}
+
+.sc-opttree__type {
+  font-family: var(--ms-font-mono);
+  font-size: 0.74rem;
+  padding: 0.1rem 0.38rem;
+  border-radius: 4px;
+  background: var(--ms-color-surface-sunken);
+  color: var(--ms-color-fg);
+  word-break: break-word;
+}
+
+.sc-opttree__def {
+  font-size: 0.74rem;
+  color: var(--ms-color-fg-muted);
+}
+
+.sc-opttree__def code {
+  font-family: var(--ms-font-mono);
+  font-size: 0.73rem;
+  color: var(--ms-color-fg);
+}
+
+.sc-opttree__desc {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--ms-color-fg);
+}
+
+.sc-opttree__example {
+  margin: 0.15rem 0 0;
+  padding: 0.35rem 0.55rem;
+  border-radius: var(--ms-radius-sm);
+  background: var(--ms-color-surface-sunken);
+  font-family: var(--ms-font-mono);
+  font-size: 0.72rem;
+  color: var(--ms-color-fg);
+  overflow-x: auto;
+}
+
+/* —— Vuetify 风格 8 大数据表格画廊 —— */
+.sc-tgallery {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.sc-tgallery__card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.sc-tgallery__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+}
+
+.sc-tgallery__num {
+  display: inline-block;
+  margin-block-end: 0.2rem;
+  padding: 0.08rem 0.48rem;
+  border-radius: var(--ms-radius-full);
+  background: color-mix(in oklch, var(--ms-color-primary) 14%, transparent);
+  color: var(--ms-color-primary);
+  font-family: var(--ms-font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.sc-tgallery__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.sc-tgallery__body {
+  inline-size: 100%;
+  min-inline-size: 0;
+  overflow-x: auto;
+}
+
+.sc-tgallery__expand {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.35rem 0.25rem;
+  font-size: 0.82rem;
+}
+
+.sc-tgallery__group {
+  border: 1px solid var(--ms-color-border);
+  border-radius: var(--ms-radius-md);
+  overflow: hidden;
+}
+
+.sc-tgallery__group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  inline-size: 100%;
+  padding: 0.55rem 0.85rem;
+  border: 0;
+  background: var(--ms-color-surface-sunken);
+  color: var(--ms-color-fg);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+  text-align: start;
+}
+
+@media (max-width: 760px) {
+  .sc-opttree__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .sc-api-table-wrap {
   inline-size: 100%;
   overflow-x: auto;

@@ -32,14 +32,30 @@ magic-scope 将「**数据表格**」与「**数据可视化图表**」归为独
 | `Sparkline` | 折线 / 面积 / 微柱三形态微图（可嵌进 KPI 卡与表格单元格） | `<ms-sparkline>` |
 
 ```tsx
-import { BarChart, CandlestickChart, LineChart, PieChart } from '@magic-scope/react/scenarios';
+import { BarChart, LineChart, PieChart } from '@magic-scope/react/scenarios';
 
 export function Analytics() {
   return (
     <LineChart
-      title="月度营收趋势"
+      title="月度营收趋势与目标警戒线"
       labels={['1月', '2月', '3月', '4月', '5月']}
-      series={[{ name: 'GMV', data: [42, 58, 66, 81, 95] }]}
+      xAxis={{ name: '月份', axisLabel: { rotate: -20, formatter: (v) => `26年${v}` } }}
+      yAxis={{
+        name: '成交额 (万元)',
+        min: 0,
+        max: ({ max }) => Math.ceil(max * 1.15),
+        axisLabel: { formatter: (v) => `¥${v}万` },
+      }}
+      markLine={[{ value: 80, label: (v) => `目标线 ¥${v}万` }]}
+      tooltip={{ formatter: ({ label, items }) => `${label}\n${items?.map((i) => `${i.name}: ¥${i.value}万`).join('\n')}` }}
+      series={[
+        {
+          name: 'GMV',
+          data: [42, 58, 66, 81, 95],
+          color: ({ value }) => (value >= 80 ? 'var(--ms-color-success)' : 'var(--ms-color-primary)'),
+          label: { show: true, formatter: ({ value }) => `${value}万` },
+        },
+      ]}
       smooth
       area
     />

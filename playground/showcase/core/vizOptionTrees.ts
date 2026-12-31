@@ -1,0 +1,981 @@
+import type { OptionTreeNode } from '../ui/OptionTreePanel';
+
+const COMMON_GRID_NODE: OptionTreeNode = {
+  key: 'grid',
+  path: 'grid',
+  type: 'ChartGridOption',
+  defaultVal: '自动按刻度宽动态留白',
+  desc: '控制绘图坐标系距离容器四边的像素内边距；不传时引擎根据 Y 轴文字宽度和 X 轴旋转角度自动计算。',
+  children: [
+    {
+      key: 'top',
+      path: 'grid.top',
+      type: 'number',
+      defaultVal: '18 (有 yAxis.name 时 28)',
+      desc: '绘图区顶部边距（px）。',
+      example: 'grid={{ top: 32, right: 24, bottom: 44, left: 64 }}',
+    },
+    {
+      key: 'right',
+      path: 'grid.right',
+      type: 'number',
+      defaultVal: '24',
+      desc: '绘图区右侧边距（px），防止右侧标签或 X 轴名截断。',
+    },
+    {
+      key: 'bottom',
+      path: 'grid.bottom',
+      type: 'number',
+      defaultVal: '34 (旋转刻度时 48)',
+      desc: '绘图区底部边距（px），旋转长日期刻度时建议 48–64。',
+    },
+    {
+      key: 'left',
+      path: 'grid.left',
+      type: 'number',
+      defaultVal: '自动估算',
+      desc: '绘图区左侧边距（px），自定义超长货币格式化前缀时可手动扩大。',
+    },
+  ],
+};
+
+const COMMON_XAXIS_NODE: OptionTreeNode = {
+  key: 'xAxis',
+  path: 'xAxis',
+  type: 'ChartXAxisOption',
+  defaultVal: '{}',
+  desc: 'X 轴（分类/类目轴）细粒度外观、刻度文本格式化、旋转角度与抽稀步进配置。',
+  children: [
+    {
+      key: 'show',
+      path: 'xAxis.show',
+      type: 'boolean',
+      defaultVal: 'true',
+      desc: '是否显示 X 轴刻度标签。',
+    },
+    {
+      key: 'name',
+      path: 'xAxis.name',
+      type: 'string',
+      defaultVal: 'undefined',
+      desc: 'X 轴末端单位/名称（如 "月份"、"日期"）。',
+      example: `xAxis={{ name: '月份' }}`,
+    },
+    {
+      key: 'axisLine',
+      path: 'xAxis.axisLine',
+      type: '{ show?: boolean; color?: string }',
+      defaultVal: '{ show: true }',
+      desc: 'X 轴基线显隐与颜色（支持 OKLCH CSS 变量）。',
+      children: [
+        {
+          key: 'show',
+          path: 'xAxis.axisLine.show',
+          type: 'boolean',
+          defaultVal: 'true',
+          desc: '是否绘制 X 轴底线。',
+        },
+        {
+          key: 'color',
+          path: 'xAxis.axisLine.color',
+          type: 'string',
+          defaultVal: 'var(--ms-color-border-strong)',
+          desc: 'X 轴底线颜色。',
+        },
+      ],
+    },
+    {
+      key: 'axisLabel',
+      path: 'xAxis.axisLabel',
+      type: 'ChartAxisLabelOption',
+      desc: 'X 轴刻度文字格式化、旋转、颜色、字号与自动抽稀策略。',
+      children: [
+        {
+          key: 'show',
+          path: 'xAxis.axisLabel.show',
+          type: 'boolean',
+          defaultVal: 'true',
+          desc: '是否显示刻度文字。',
+        },
+        {
+          key: 'formatter',
+          path: 'xAxis.axisLabel.formatter',
+          type: 'string | ((value: string | number, index: number) => string)',
+          supportsFn: true,
+          desc: '支持 `{value}` 模板字符串，或直接传入函数按索引动态改写刻度文案。',
+          example: `xAxis={{ axisLabel: { formatter: (val, i) => \`2026年\${val}\` } }}`,
+        },
+        {
+          key: 'rotate',
+          path: 'xAxis.axisLabel.rotate',
+          type: 'number',
+          defaultVal: '0',
+          desc: '刻度文字逆时针/顺时针旋转角度（如 -35），长日期防碰撞必备。',
+          example: `xAxis={{ axisLabel: { rotate: -30 } }}`,
+        },
+        {
+          key: 'interval',
+          path: 'xAxis.axisLabel.interval',
+          type: `'auto' | number`,
+          defaultVal: `'auto'`,
+          desc: `'auto' 自动根据像素宽计算防重叠步进；0 强制全部显示；1 每隔 1 个显示。`,
+        },
+        {
+          key: 'color',
+          path: 'xAxis.axisLabel.color',
+          type: 'string',
+          defaultVal: 'var(--ms-color-fg-muted)',
+          desc: '刻度文字颜色。',
+        },
+        {
+          key: 'fontSize',
+          path: 'xAxis.axisLabel.fontSize',
+          type: 'number',
+          defaultVal: '11',
+          desc: '刻度字号（px）。',
+        },
+      ],
+    },
+  ],
+};
+
+const COMMON_YAXIS_NODE: OptionTreeNode = {
+  key: 'yAxis',
+  path: 'yAxis',
+  type: 'ChartYAxisOption',
+  defaultVal: '{}',
+  desc: 'Y 轴（数值轴）上下界策略、目标分段数、网格分隔线与刻度格式化函数配置。',
+  children: [
+    {
+      key: 'show',
+      path: 'yAxis.show',
+      type: 'boolean',
+      defaultVal: 'true',
+      desc: '是否显示 Y 轴刻度。',
+    },
+    {
+      key: 'name',
+      path: 'yAxis.name',
+      type: 'string',
+      desc: 'Y 轴顶部坐标单位标题（如 "成交额 (万元)"）。',
+      example: `yAxis={{ name: '成交额 (万元)' }}`,
+    },
+    {
+      key: 'min',
+      path: 'yAxis.min',
+      type: `number | 'dataMin' | ((extent: { min: number; max: number }) => number)`,
+      defaultVal: 'Math.min(0, dataMin)',
+      supportsFn: true,
+      desc: "Y 轴下界：传固定数字、'dataMin' 紧贴数据最小值，或传函数动态留白。",
+      example: `yAxis={{ min: ({ min }) => Math.floor(min * 0.85) }}`,
+    },
+    {
+      key: 'max',
+      path: 'yAxis.max',
+      type: `number | 'dataMax' | ((extent: { min: number; max: number }) => number)`,
+      defaultVal: '自动漂亮取整',
+      supportsFn: true,
+      desc: "Y 轴上界：传固定数字、'dataMax' 或函数动态计算上浮余量。",
+      example: `yAxis={{ max: ({ max }) => Math.ceil(max * 1.15) }}`,
+    },
+    {
+      key: 'splitNumber',
+      path: 'yAxis.splitNumber',
+      type: 'number',
+      defaultVal: '5',
+      desc: '期望刻度分段数（经 niceAxisScale 规整为 1/2/2.5/5×10^n 漂亮刻度）。',
+    },
+    {
+      key: 'splitLine',
+      path: 'yAxis.splitLine',
+      type: '{ show?: boolean; color?: string; dashed?: boolean }',
+      defaultVal: '{ show: true, dashed: true }',
+      desc: '水平参考网格线开关、虚实样式与颜色。',
+      children: [
+        {
+          key: 'show',
+          path: 'yAxis.splitLine.show',
+          type: 'boolean',
+          defaultVal: 'true',
+          desc: '是否显示水平网格线。',
+        },
+        {
+          key: 'dashed',
+          path: 'yAxis.splitLine.dashed',
+          type: 'boolean',
+          defaultVal: 'true',
+          desc: 'true 虚线，false 实线。',
+        },
+        {
+          key: 'color',
+          path: 'yAxis.splitLine.color',
+          type: 'string',
+          defaultVal: 'var(--ms-color-border)',
+          desc: '网格线颜色。',
+        },
+      ],
+    },
+    {
+      key: 'axisLine',
+      path: 'yAxis.axisLine',
+      type: '{ show?: boolean; color?: string }',
+      defaultVal: '{ show: false }',
+      desc: 'Y 轴垂直轴线显隐与颜色。',
+    },
+    {
+      key: 'axisLabel',
+      path: 'yAxis.axisLabel',
+      type: 'ChartAxisLabelOption',
+      desc: 'Y 轴数值刻度格式化、颜色与字号。',
+      children: [
+        {
+          key: 'formatter',
+          path: 'yAxis.axisLabel.formatter',
+          type: 'string | ((value: string | number, index: number) => string)',
+          supportsFn: true,
+          desc: '支持 `¥{value}万` 模板串或自定义格式化回调函数，左侧留白自动随文本宽伸缩。',
+          example: `yAxis={{ axisLabel: { formatter: (v) => \`¥\${v}万\` } }}`,
+        },
+        {
+          key: 'color',
+          path: 'yAxis.axisLabel.color',
+          type: 'string',
+          defaultVal: 'var(--ms-color-fg-muted)',
+          desc: '刻度文字颜色。',
+        },
+        {
+          key: 'fontSize',
+          path: 'yAxis.axisLabel.fontSize',
+          type: 'number',
+          defaultVal: '11',
+          desc: '刻度字号（px）。',
+        },
+      ],
+    },
+  ],
+};
+
+const COMMON_LEGEND_NODE: OptionTreeNode = {
+  key: 'legend',
+  path: 'legend',
+  type: 'ChartLegendOption',
+  defaultVal: `{ show: true, position: 'top', selectable: true }`,
+  desc: '多系列图例位置、点击显隐交互及名称格式化。',
+  children: [
+    {
+      key: 'show',
+      path: 'legend.show',
+      type: 'boolean',
+      defaultVal: 'true',
+      desc: '是否渲染图例。',
+    },
+    {
+      key: 'position',
+      path: 'legend.position',
+      type: `'top' | 'bottom'`,
+      defaultVal: `'top'`,
+      desc: '图例放在图表顶部右侧或底部居中。',
+    },
+    {
+      key: 'selectable',
+      path: 'legend.selectable',
+      type: 'boolean',
+      defaultVal: 'true',
+      desc: '是否允许点击图例胶囊动态隐藏/恢复对应系列。',
+    },
+    {
+      key: 'formatter',
+      path: 'legend.formatter',
+      type: '(name: string) => string',
+      supportsFn: true,
+      desc: '自定义图例胶囊展示文案函数（如追加指标单位或简写）。',
+      example: `legend={{ position: 'bottom', formatter: (name) => \`● \${name}\` }}`,
+    },
+  ],
+};
+
+const COMMON_TOOLTIP_NODE: OptionTreeNode = {
+  key: 'tooltip',
+  path: 'tooltip',
+  type: 'ChartTooltipOption',
+  defaultVal: `{ show: true, trigger: 'axis' }`,
+  desc: '悬停数据提示浮层显隐与自定义内容渲染函数。',
+  children: [
+    {
+      key: 'show',
+      path: 'tooltip.show',
+      type: 'boolean',
+      defaultVal: 'true',
+      desc: '是否开启悬停提示卡片。',
+    },
+    {
+      key: 'trigger',
+      path: 'tooltip.trigger',
+      type: `'axis' | 'item'`,
+      defaultVal: `'axis'`,
+      desc: '按坐标轴整列触发或按单数据点触发。',
+    },
+    {
+      key: 'formatter',
+      path: 'tooltip.formatter',
+      type: '(ctx: ChartTooltipContext) => string',
+      supportsFn: true,
+      desc: '自定义提示框文案函数，支持用 `\\n` 分行（纯文本安全渲染，免疫 XSS）。',
+      example: `tooltip={{ formatter: ({ label, items }) => \`\${label}\\n\${items?.map(i => \`\${i.name}: ¥\${i.value}万\`).join('\\n')}\` }}`,
+    },
+  ],
+};
+
+const COMMON_MARKLINE_NODE: OptionTreeNode = {
+  key: 'markLine',
+  path: 'markLine',
+  type: 'ReadonlyArray<ChartMarkLineItem>',
+  defaultVal: '[]',
+  desc: '水平目标线 / SLA 警戒阈值线，自动参与 Y 轴极值计算确保永不裁切。',
+  children: [
+    {
+      key: 'value',
+      path: 'markLine[].value',
+      type: 'number',
+      defaultVal: '必填',
+      desc: '参考线对应的 Y 轴数值。',
+    },
+    {
+      key: 'label',
+      path: 'markLine[].label',
+      type: 'string | ((value: number) => string)',
+      supportsFn: true,
+      desc: '参考线右侧文字标签，支持直接传函数动态拼装文案。',
+      example: `markLine={[{ value: 100, color: '#ef4444', label: (v) => \`月度目标线 ¥\${v}万\` }]}`,
+    },
+    {
+      key: 'color',
+      path: 'markLine[].color',
+      type: 'string',
+      defaultVal: 'var(--ms-color-warning)',
+      desc: '参考线与标签颜色。',
+    },
+    {
+      key: 'dashed',
+      path: 'markLine[].dashed',
+      type: 'boolean',
+      defaultVal: 'true',
+      desc: '是否绘制虚线。',
+    },
+  ],
+};
+
+const COMMON_EVENT_NODE: OptionTreeNode = {
+  key: 'onDatumClick',
+  path: 'onDatumClick',
+  type: '(ctx: ChartTooltipContext) => void',
+  supportsFn: true,
+  desc: '点击数据点 / 柱子 / 扇区 / 漏斗层时触发的业务下钻回调，携带 index、label、value 与 items。',
+  example: `onDatumClick={(ctx) => alert(\`点击了 \${ctx.label}\`)}`,
+};
+
+export type ExtendedVizId =
+  | 'line'
+  | 'bar'
+  | 'pie'
+  | 'radar'
+  | 'scatter'
+  | 'funnel'
+  | 'gauge'
+  | 'heatmap'
+  | 'candlestick'
+  | 'sparkline'
+  | 'table-gallery'
+  | 'enterprise-table'
+  | 'data-grid';
+
+/** ECharts 级全量树形配置项手册（按组件精细拆出每一层子字段与函数回调）。 */
+export const VIZ_OPTION_TREES: Record<ExtendedVizId, ReadonlyArray<OptionTreeNode>> = {
+  line: [
+    {
+      key: 'labels',
+      path: 'labels',
+      type: 'ReadonlyArray<string>',
+      defaultVal: '必填',
+      desc: 'X 轴类目数据数组，与各 series[].data 按下标一一对应。',
+    },
+    {
+      key: 'series',
+      path: 'series[]',
+      type: 'ReadonlyArray<ChartSeries>',
+      defaultVal: '必填',
+      desc: '多系列折线/面积配置数组，支持单系列独立覆写虚线、平滑度、数据标签与动态颜色函数。',
+      children: [
+        {
+          key: 'name',
+          path: 'series[].name',
+          type: 'string',
+          defaultVal: '必填',
+          desc: '系列名称（显示在图例与 Tooltip）。',
+        },
+        {
+          key: 'data',
+          path: 'series[].data',
+          type: 'ReadonlyArray<number>',
+          defaultVal: '必填',
+          desc: '与 labels 等长的数值序列。',
+        },
+        {
+          key: 'color',
+          path: 'series[].color',
+          type: 'string | ((ctx: { value, index, label, seriesName }) => string)',
+          supportsFn: true,
+          desc: '固定色值，或按每个数据点数值动态返回色值的函数（如超阈值标红）。',
+          example: `color: ({ value }) => value >= 100 ? 'var(--ms-color-success)' : 'var(--ms-color-primary)'`,
+        },
+        {
+          key: 'smooth',
+          path: 'series[].smooth',
+          type: 'boolean',
+          defaultVal: '继承图级 smooth',
+          desc: '单系列覆盖 Catmull-Rom 贝塞尔平滑曲线开关。',
+        },
+        {
+          key: 'area',
+          path: 'series[].area',
+          type: 'boolean',
+          defaultVal: '继承图级 area',
+          desc: '单系列覆盖渐变面积填充（例如仅主线填充、预测线不填充）。',
+        },
+        {
+          key: 'lineStyle',
+          path: 'series[].lineStyle',
+          type: '{ width?: number; dashed?: boolean }',
+          defaultVal: '{ width: 2.4, dashed: false }',
+          desc: '折线粗细与虚线样式（常用于预测曲线 / 同比基线）。',
+          example: `lineStyle: { width: 2, dashed: true }`,
+        },
+        {
+          key: 'symbolSize',
+          path: 'series[].symbolSize',
+          type: 'number',
+          defaultVal: '3',
+          desc: '数据圆点默认半径（悬停自动 +2px）。',
+        },
+        {
+          key: 'label',
+          path: 'series[].label',
+          type: '{ show?: boolean; formatter?: (ctx) => string; color?: string }',
+          supportsFn: true,
+          desc: '数据点上方直出数值标签，支持函数格式化（如追加单位或仅标极值）。',
+          example: `label: { show: true, formatter: ({ value }) => \`\${value}万\` }`,
+        },
+      ],
+    },
+    COMMON_XAXIS_NODE,
+    COMMON_YAXIS_NODE,
+    COMMON_GRID_NODE,
+    COMMON_LEGEND_NODE,
+    COMMON_TOOLTIP_NODE,
+    COMMON_MARKLINE_NODE,
+    COMMON_EVENT_NODE,
+    {
+      key: 'height / exportable',
+      path: 'height / exportable',
+      type: 'number / boolean',
+      defaultVal: '280 / true',
+      desc: 'SVG 视口高度（px）与解析当前主题色的一键导出 SVG 开关。',
+    },
+  ],
+
+  bar: [
+    {
+      key: 'labels',
+      path: 'labels',
+      type: 'ReadonlyArray<string>',
+      defaultVal: '必填',
+      desc: '类目轴刻度数组（水平模式下自动作为左侧纵轴标签）。',
+    },
+    {
+      key: 'series',
+      path: 'series[]',
+      type: 'ReadonlyArray<ChartSeries>',
+      defaultVal: '必填',
+      desc: '柱状系列数组，支持单柱按阈值函数动态变色与柱顶/柱右数值标注。',
+      children: [
+        {
+          key: 'name / data',
+          path: 'series[].name / data',
+          type: 'string / number[]',
+          defaultVal: '必填',
+          desc: '系列名称与柱高数值。',
+        },
+        {
+          key: 'color',
+          path: 'series[].color',
+          type: 'string | ((ctx: { value, index, label, seriesName }) => string)',
+          supportsFn: true,
+          desc: '支持按每根柱子的值动态着色（如低于警戒线标红、达标标绿）。',
+          example: `color: ({ value }) => value >= 90 ? '#10b981' : value >= 60 ? '#7c3aed' : '#ef4444'`,
+        },
+        {
+          key: 'label',
+          path: 'series[].label',
+          type: '{ show?: boolean; formatter?: (ctx) => string; color?: string }',
+          supportsFn: true,
+          desc: '柱顶（水平模式为柱右侧）数据标签及自定义格式化函数。',
+          example: `label: { show: true, formatter: ({ value }) => \`¥\${value}万\` }`,
+        },
+      ],
+    },
+    {
+      key: 'stacked / horizontal / barRadius',
+      path: 'stacked / horizontal / barRadius',
+      type: 'boolean / boolean / number',
+      defaultVal: 'false / false / 3',
+      desc: '开启多系列堆叠、切换水平条形图以及柱体圆角半径（px）。',
+    },
+    COMMON_XAXIS_NODE,
+    COMMON_YAXIS_NODE,
+    COMMON_GRID_NODE,
+    COMMON_LEGEND_NODE,
+    COMMON_TOOLTIP_NODE,
+    COMMON_MARKLINE_NODE,
+    COMMON_EVENT_NODE,
+  ],
+
+  pie: [
+    {
+      key: 'data',
+      path: 'data[]',
+      type: 'ReadonlyArray<{ label: string; value: number; color?: string }>',
+      defaultVal: '必填',
+      desc: '扇区数据源，支持每项指定独立色值。',
+    },
+    {
+      key: 'donut / rose / centerLabel',
+      path: 'donut / rose / centerLabel',
+      type: 'boolean / boolean / string',
+      defaultVal: `true / false / '总计'`,
+      desc: '环形中心总计、南丁格尔玫瑰图（外径随数值缩放）与中心主标题。',
+    },
+    {
+      key: 'valueFormatter',
+      path: 'valueFormatter',
+      type: '(value: number, label: string, percent: number) => string',
+      supportsFn: true,
+      desc: '右侧宽幅图例的数值列自定义格式化函数（如货币千分位或追加笔数单位）。',
+      example: `valueFormatter={(v, _lbl, pct) => \`¥\${v.toLocaleString()} (\${pct}%)\`}`,
+    },
+    {
+      key: 'onSliceClick',
+      path: 'onSliceClick',
+      type: '(slice: { label: string; value: number; percent: number }) => void',
+      supportsFn: true,
+      desc: '点击扇区或右侧图例条目触发下钻回调。',
+      example: `onSliceClick={(s) => setDrilldown(s.label)}`,
+    },
+    COMMON_EVENT_NODE,
+  ],
+
+  candlestick: [
+    {
+      key: 'data',
+      path: 'data[]',
+      type: 'ReadonlyArray<{ label, open, high, low, close, volume? }>',
+      defaultVal: '必填',
+      desc: '标准金融 OHLC（开/高/低/收）与可选成交量数组；收盘 ≥ 开盘自动渲染阳线。',
+    },
+    {
+      key: 'showMa5',
+      path: 'showMa5',
+      type: 'boolean',
+      defaultVal: 'true',
+      desc: '自动计算 5 周期移动平均线（MA5）并用 Catmull-Rom 曲线叠加绘制。',
+    },
+    {
+      key: 'height / exportable',
+      path: 'height / exportable',
+      type: 'number / boolean',
+      defaultVal: '300 / true',
+      desc: '主图（72% 价格区）+ 成交量副图（28%）总高度与 SVG 导出开关。',
+    },
+  ],
+
+  radar: [
+    {
+      key: 'axes',
+      path: 'axes[]',
+      type: 'ReadonlyArray<{ label: string; max: number }>',
+      defaultVal: '必填',
+      desc: '雷达多维度定义，引擎按极角自动切换左右对齐锚点防止文字压线。',
+    },
+    {
+      key: 'series',
+      path: 'series[]',
+      type: 'ReadonlyArray<ChartSeries>',
+      defaultVal: '必填',
+      desc: '多组对比多边形数据，点击顶部图例可叠加对比。',
+    },
+    {
+      key: 'height / exportable',
+      path: 'height / exportable',
+      type: 'number / boolean',
+      defaultVal: '270 / true',
+      desc: '最大渲染高度与 SVG 导出开关。',
+    },
+  ],
+
+  scatter: [
+    {
+      key: 'data',
+      path: 'data[]',
+      type: 'ReadonlyArray<{ x, y, size?, label?, group? }>',
+      defaultVal: '必填',
+      desc: '散点/气泡坐标数组：size 控制气泡半径（4–18px），group 自动分组着色。',
+    },
+    {
+      key: 'xLabel / yLabel',
+      path: 'xLabel / yLabel',
+      type: 'string',
+      defaultVal: `'X' / 'Y'`,
+      desc: 'Tooltip 中显示的横纵轴业务名称。',
+    },
+    {
+      key: 'height / exportable',
+      path: 'height / exportable',
+      type: 'number / boolean',
+      defaultVal: '260 / true',
+      desc: '图表高度与导出开关。',
+    },
+  ],
+
+  funnel: [
+    {
+      key: 'stages',
+      path: 'stages[]',
+      type: 'ReadonlyArray<{ label, value, color? }>',
+      defaultVal: '必填',
+      desc: '漏斗各转化阶段，自动计算每层环比与顶层总转化率。',
+    },
+    {
+      key: 'labelFormatter',
+      path: 'labelFormatter',
+      type: '(stage: { label, value, conversionFromPrev, conversionFromTop }) => string',
+      supportsFn: true,
+      desc: '自定义右侧转化率说明文案函数。',
+      example: `labelFormatter={(s) => \`上一步留存 \${s.conversionFromPrev}% · 累计 \${s.conversionFromTop}%\`}`,
+    },
+    COMMON_EVENT_NODE,
+  ],
+
+  gauge: [
+    {
+      key: 'value / min / max',
+      path: 'value / min / max',
+      type: 'number',
+      defaultVal: '必填 / 0 / 100',
+      desc: '当前数值与 240° 圆弧量程上下限（下限/上限自动标注于弧底两侧）。',
+    },
+    {
+      key: 'unit / label',
+      path: 'unit / label',
+      type: 'string',
+      defaultVal: `'%' / '系统健康度'`,
+      desc: '单位后缀与中心说明副标题。',
+    },
+    {
+      key: 'valueFormatter',
+      path: 'valueFormatter',
+      type: '(value: number, ratio: number) => string',
+      supportsFn: true,
+      desc: '自定义中心大字读数格式化函数。',
+      example: `valueFormatter={(v) => \`\${v.toFixed(1)}%\`}`,
+    },
+    {
+      key: 'colorResolver',
+      path: 'colorResolver',
+      type: '(value: number, ratio: number) => string',
+      supportsFn: true,
+      desc: '按当前数值/占比动态决定弧轨与指针颜色的阈值回调函数。',
+      example: `colorResolver={(v) => v >= 95 ? '#10b981' : v >= 80 ? '#f59e0b' : '#ef4444'}`,
+    },
+  ],
+
+  heatmap: [
+    {
+      key: 'xLabels / yLabels',
+      path: 'xLabels / yLabels',
+      type: 'ReadonlyArray<string>',
+      defaultVal: '必填',
+      desc: '横纵维度刻度，左留白按最长 Y 轴标签动态计算防裁切。',
+    },
+    {
+      key: 'matrix',
+      path: 'matrix',
+      type: 'ReadonlyArray<ReadonlyArray<number>>',
+      defaultVal: '必填',
+      desc: '二维热度矩阵，自动按最大值归一化映射透明度色阶。',
+    },
+    {
+      key: 'height / exportable',
+      path: 'height / exportable',
+      type: 'number / boolean',
+      defaultVal: '240 / true',
+      desc: '视图高度与导出开关。',
+    },
+  ],
+
+  sparkline: [
+    {
+      key: 'data',
+      path: 'data',
+      type: 'ReadonlyArray<number>',
+      defaultVal: '必填',
+      desc: '嵌入式迷你趋势序列（常嵌于表格单元格或 KPI 卡片）。',
+    },
+    {
+      key: 'variant',
+      path: 'variant',
+      type: `'area' | 'line' | 'bar'`,
+      defaultVal: `'area'`,
+      desc: '微面积 / 纯折线 / 微柱状三形态。',
+    },
+    {
+      key: 'width / height / color / smooth',
+      path: 'width / height / color / smooth',
+      type: 'number / number / string / boolean',
+      defaultVal: '112 / 32 / primary / true',
+      desc: '尺寸、主题色变量与平滑曲线控制。',
+    },
+  ],
+
+  'table-gallery': [
+    {
+      key: 'columns',
+      path: 'columns[]',
+      type: 'Array<TableColumn<T>>',
+      defaultVal: '必填',
+      desc: '声明式列配置（类似 Vuetify headers），支持插槽渲染、自定义排序比较器、左右固定列与汇总行。',
+      children: [
+        {
+          key: 'key / header',
+          path: 'columns[].key / header',
+          type: 'string / ReactNode',
+          defaultVal: '必填',
+          desc: '字段键名与表头内容（支持放图标或提示徽章）。',
+        },
+        {
+          key: 'width / align / fixed',
+          path: 'columns[].width / align / fixed',
+          type: `number | string / 'start'|'center'|'end' / 'left'|'right'`,
+          defaultVal: 'auto / start / 无',
+          desc: '列宽、对齐方式与横向滚动 sticky 左右冻结列。',
+        },
+        {
+          key: 'sortable',
+          path: 'columns[].sortable',
+          type: 'boolean',
+          defaultVal: 'false',
+          desc: '启用表头点击三态排序（asc → desc → 无）。',
+        },
+        {
+          key: 'sorter',
+          path: 'columns[].sorter',
+          type: '(a: T, b: T) => number',
+          supportsFn: true,
+          desc: '自定义列排序比较函数（处理带单位字符串、权重等级等复杂排序）。',
+          example: `sorter: (a, b) => a.p99Ms - b.p99Ms`,
+        },
+        {
+          key: 'render',
+          path: 'columns[].render',
+          type: '(row: T, index: number) => ReactNode',
+          supportsFn: true,
+          desc: '自定义单元格插槽函数：可直接返回 Badge、Progress、Sparkline 微图、编辑/删除按钮等。',
+          example: `render: (row) => <Badge tone={row.ok ? 'success' : 'danger'}>{row.status}</Badge>`,
+        },
+        {
+          key: 'renderSummary',
+          path: 'columns[].renderSummary',
+          type: '(rows: T[]) => ReactNode',
+          supportsFn: true,
+          desc: '开启 summary 时，动态计算底部汇总行单元格内容（求和 / 均值 / 计数）。',
+          example: `renderSummary: (rows) => \`均值 \${Math.round(avg)}ms\``,
+        },
+      ],
+    },
+    {
+      key: 'rowSelection',
+      path: 'rowSelection',
+      type: 'RowSelection<T>',
+      desc: '行选择配置：支持多选 checkbox / 单选 radio、全选回调与按行条件禁用勾选。',
+      children: [
+        {
+          key: 'type',
+          path: 'rowSelection.type',
+          type: `'checkbox' | 'radio'`,
+          defaultVal: `'checkbox'`,
+          desc: '多选或单选模式。',
+        },
+        {
+          key: 'selectedKeys / onChange',
+          path: 'rowSelection.selectedKeys / onChange',
+          type: 'RowKey[] / (keys, rows) => void',
+          supportsFn: true,
+          desc: '受控已选键数组与变更统一回调。',
+        },
+        {
+          key: 'getCheckboxProps',
+          path: 'rowSelection.getCheckboxProps',
+          type: '(row: T) => { disabled?: boolean }',
+          supportsFn: true,
+          desc: '按行数据动态禁用特定锁定行（如已归档/系统内置记录不可选）。',
+          example: `getCheckboxProps: (row) => ({ disabled: row.locked })`,
+        },
+      ],
+    },
+    {
+      key: 'expandable',
+      path: 'expandable',
+      type: 'Expandable<T>',
+      desc: '主从可展开行配置（Master-Detail），点击展开箭头在行下方渲染任意详情面板。',
+      children: [
+        {
+          key: 'rowRender',
+          path: 'expandable.rowRender',
+          type: '(row: T, index: number) => ReactNode',
+          supportsFn: true,
+          desc: '展开区域自定义内容渲染函数。',
+          example: `rowRender: (row) => <div>实例 IP：{row.ip} · 负责人：{row.owner}</div>`,
+        },
+        {
+          key: 'rowExpandable',
+          path: 'expandable.rowExpandable',
+          type: '(row: T) => boolean',
+          supportsFn: true,
+          desc: '控制某行是否允许展开（返回 false 隐藏该行展开图标）。',
+        },
+      ],
+    },
+    {
+      key: 'size / stripe / hoverable / loading / summary',
+      path: 'size / stripe / hoverable / loading / summary',
+      type: `'sm'|'md'|'lg' / boolean`,
+      defaultVal: `'md' / false`,
+      desc: '三档行高密度、斑马纹、悬浮高亮、加载遮罩态与底部汇总行开关。',
+    },
+  ],
+
+  'enterprise-table': [
+    {
+      key: 'columns',
+      path: 'columns[]',
+      type: 'EnterpriseColumnNode[]',
+      defaultVal: '内置多级示例列',
+      desc: '支持 N 级嵌套表头分组（children）、左右固定列（pinned）与列宽拖拽。',
+    },
+    {
+      key: 'rows',
+      path: 'rows[]',
+      type: 'EnterpriseTreeRow[]',
+      defaultVal: '内置树形示例行',
+      desc: '支持树形嵌套子行（children / hasChildren）与底部汇总行。',
+    },
+    {
+      key: 'storageKey',
+      path: 'storageKey',
+      type: 'string',
+      defaultVal: '可选',
+      desc: '开启后自动将列宽与列显隐偏好持久化至 localStorage。',
+    },
+    {
+      key: 'loadChildren',
+      path: 'loadChildren',
+      type: '(parentId: string) => Promise<EnterpriseTreeRow[]>',
+      supportsFn: true,
+      desc: '异步树形子节点懒加载函数，点击父行箭头触发请求并自动合并树。',
+      example: `loadChildren={async (id) => fetch(\`/api/dept/\${id}/children\`).then(r => r.json())}`,
+    },
+  ],
+
+  'data-grid': [
+    {
+      key: 'columns',
+      path: 'columns[]',
+      type: 'ReadonlyArray<DataGridColumn<T>>',
+      defaultVal: '必填',
+      desc: '万级虚拟网格列定义：支持自定义插槽渲染、字符串格式化、自定义排序、冻结列与双击行内编辑。',
+      children: [
+        {
+          key: 'key / title / width / pinned / align',
+          path: 'columns[].key / title / width / pinned / align',
+          type: 'string / number / left|right / start|center|end',
+          defaultVal: 'width 150',
+          desc: '列键、标题、像素宽、冻结方向与对齐方式。',
+        },
+        {
+          key: 'renderCell',
+          path: 'columns[].renderCell',
+          type: '(value: unknown, row: T, rowIndex: number) => ReactNode',
+          supportsFn: true,
+          desc: '自定义虚拟行单元格 React 插槽（如渲染状态 Badge、进度条、按钮）。',
+          example: `renderCell: (v) => <Badge tone={v === '健康' ? 'success' : 'danger'}>{String(v)}</Badge>`,
+        },
+        {
+          key: 'formatter',
+          path: 'columns[].formatter',
+          type: '(value: unknown, row: T, index: number) => string',
+          supportsFn: true,
+          desc: '纯文本格式化函数（如千分位金额、百分比，同时生效于显示与 CSV 导出）。',
+          example: `formatter: (v) => \`\${Number(v).toLocaleString()} req/s\``,
+        },
+        {
+          key: 'sortFn',
+          path: 'columns[].sortFn',
+          type: '(a: T, b: T) => number',
+          supportsFn: true,
+          desc: '自定义排序比较函数（sortable: true 时生效）。',
+        },
+        {
+          key: 'editable',
+          path: 'columns[].editable',
+          type: 'boolean',
+          defaultVal: 'false',
+          desc: '开启双击单元格原地编辑并触发 onCellEdit。',
+        },
+      ],
+    },
+    {
+      key: 'rows / rowKey',
+      path: 'rows / rowKey',
+      type: 'T[] / (row: T, index: number) => string',
+      defaultVal: '自动 id/key/索引兜底',
+      supportsFn: true,
+      desc: '全量行数据（支持 10,000+ 行 O(1) 窗口渲染）与行唯一键提取器。',
+    },
+    {
+      key: 'density / rowHeight / height',
+      path: 'density / rowHeight / height',
+      type: `'compact'|'default'|'comfortable' / number / number`,
+      defaultVal: `'default' / 38 / 420`,
+      desc: '行高密度三档预设、精确像素行高与滚动视口高度。',
+    },
+    {
+      key: 'filterFn',
+      path: 'filterFn',
+      type: '(row: T, query: string) => boolean',
+      supportsFn: true,
+      desc: '自定义全局搜索过滤函数（如支持按拼音/状态码/区间表达式过滤）。',
+    },
+    {
+      key: 'rowSelectable',
+      path: 'rowSelectable',
+      type: '(row: T) => boolean',
+      supportsFn: true,
+      desc: '按行控制是否允许勾选（返回 false 自动禁用复选框并跳过全选）。',
+    },
+    {
+      key: 'onSelectionChange / onSortChange / onCellEdit / onRowClick',
+      path: '事件回调',
+      type: 'Callbacks',
+      supportsFn: true,
+      desc: '勾选集合变化、排序状态变化、双击单元格编辑保存与行点击回调。',
+    },
+  ],
+};

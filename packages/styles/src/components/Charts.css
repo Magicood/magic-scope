@@ -190,3 +190,44 @@
   vertical-align: middle;
   overflow: visible;
 }
+
+.ms-chart__axis-line {
+  stroke: var(--ms-color-border-strong);
+  stroke-width: 1;
+}
+
+.ms-chart__axis-name {
+  fill: var(--ms-color-fg-muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.ms-chart__datalabel {
+  fill: var(--ms-color-fg);
+  font-size: 10.5px;
+  font-family: var(--ms-font-mono);
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.ms-chart__markline {
+  stroke-width: 1.4;
+  pointer-events: none;
+}
+
+.ms-chart__markline-lbl {
+  font-size: 10.5px;
+  font-family: var(--ms-font-mono);
+  font-weight: 600;
+}
+
+.ms-chart__legend--bottom {
+  justify-content: center;
+  padding-block-start: 0.25rem;
+}
+
+.ms-chart__tooltip-custom {
+  white-space: pre-line;
+  font-family: var(--ms-font-sans);
+  line-height: 1.5;
+}

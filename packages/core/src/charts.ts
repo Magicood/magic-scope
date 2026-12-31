@@ -18,6 +18,190 @@ export function pickChartColor(index: number, custom?: string): string {
   return CHART_PALETTE[index % CHART_PALETTE.length] ?? '#7c3aed';
 }
 
+/* ==================== ECharts 级细粒度配置项契约（含函数回调支持） ==================== */
+
+export interface ChartAxisLabelOption {
+  /** 是否显示刻度文字，默认 true。 */
+  readonly show?: boolean | undefined;
+  /** 支持模板串（如 `'{value} 万'`）或自定义函数 `(value, index) => string`。 */
+  readonly formatter?: string | ((value: string | number, index: number) => string) | undefined;
+  /** 刻度文字颜色（支持 CSS 变量）。 */
+  readonly color?: string | undefined;
+  /** 刻度字号（px），默认 11。 */
+  readonly fontSize?: number | undefined;
+  /** 刻度旋转角度（度，如 `-35` 防止长日期重叠）。 */
+  readonly rotate?: number | undefined;
+  /** 刻度抽稀步进：`'auto'` 自动防重叠，`0` 强制全部显示，`N` 每隔 N+1 个显示。 */
+  readonly interval?: 'auto' | number | undefined;
+}
+
+export interface ChartSplitLineOption {
+  readonly show?: boolean | undefined;
+  readonly color?: string | undefined;
+  readonly dashed?: boolean | undefined;
+}
+
+export interface ChartAxisLineOption {
+  readonly show?: boolean | undefined;
+  readonly color?: string | undefined;
+}
+
+export interface ChartXAxisOption {
+  readonly show?: boolean | undefined;
+  /** X 轴标题文案（显示在轴末端）。 */
+  readonly name?: string | undefined;
+  readonly axisLine?: ChartAxisLineOption | undefined;
+  readonly splitLine?: ChartSplitLineOption | undefined;
+  readonly axisLabel?: ChartAxisLabelOption | undefined;
+}
+
+export interface ChartYAxisOption {
+  readonly show?: boolean | undefined;
+  /** Y 轴标题文案（如 `'营收 (万元)'`）。 */
+  readonly name?: string | undefined;
+  /** 最小值：支持数值、`'dataMin'` 或函数 `({ min, max }) => number`。 */
+  readonly min?:
+    | number
+    | 'dataMin'
+    | ((extent: { readonly min: number; readonly max: number }) => number)
+    | undefined;
+  /** 最大值：支持数值、`'dataMax'` 或函数 `({ min, max }) => number`。 */
+  readonly max?:
+    | number
+    | 'dataMax'
+    | ((extent: { readonly min: number; readonly max: number }) => number)
+    | undefined;
+  /** 期望刻度分段数，默认 5。 */
+  readonly splitNumber?: number | undefined;
+  readonly axisLine?: ChartAxisLineOption | undefined;
+  readonly splitLine?: ChartSplitLineOption | undefined;
+  readonly axisLabel?: ChartAxisLabelOption | undefined;
+}
+
+export interface ChartGridOption {
+  readonly top?: number | undefined;
+  readonly right?: number | undefined;
+  readonly bottom?: number | undefined;
+  readonly left?: number | undefined;
+}
+
+export interface ChartTooltipContext {
+  readonly index: number;
+  readonly label: string;
+  readonly seriesName?: string | undefined;
+  readonly value?: number | undefined;
+  readonly percent?: number | undefined;
+  readonly items?: ReadonlyArray<{
+    readonly name: string;
+    readonly value: number;
+    readonly color: string;
+  }>;
+}
+
+export interface ChartTooltipOption {
+  readonly show?: boolean | undefined;
+  readonly trigger?: 'axis' | 'item' | undefined;
+  /** 自定义浮层内容渲染函数（返回纯文本或换行分段文本，安全零 XSS）。 */
+  readonly formatter?: ((ctx: ChartTooltipContext) => string) | undefined;
+}
+
+export interface ChartLegendOption {
+  readonly show?: boolean | undefined;
+  readonly position?: 'top' | 'bottom' | undefined;
+  readonly selectable?: boolean | undefined;
+  /** 自定义图例名称格式化函数。 */
+  readonly formatter?: ((name: string) => string) | undefined;
+}
+
+export interface ChartMarkLineItem {
+  /** 参考线数值（对应 Y 轴或数值轴）。 */
+  readonly value: number;
+  /** 参考线标签：支持静态字符串或函数 `(value) => string`。 */
+  readonly label?: string | ((value: number) => string) | undefined;
+  readonly color?: string | undefined;
+  readonly dashed?: boolean | undefined;
+}
+
+export interface ChartDataLabelOption {
+  readonly show?: boolean | undefined;
+  /** 数据点/柱顶数值格式化函数。 */
+  readonly formatter?:
+    | ((ctx: {
+        readonly name: string;
+        readonly label: string;
+        readonly value: number;
+        readonly index: number;
+      }) => string)
+    | undefined;
+  readonly color?: string | undefined;
+}
+
+export interface ChartLineStyleOption {
+  readonly width?: number | undefined;
+  readonly dashed?: boolean | undefined;
+}
+
+export type ChartSeriesColor =
+  | string
+  | ((ctx: {
+      readonly value: number;
+      readonly index: number;
+      readonly label: string;
+      readonly seriesName: string;
+    }) => string);
+
+/** 执行轴刻度格式化器（支持 `{value}` 模板串或自定义函数）。 */
+export function formatAxisTickLabel(
+  value: string | number,
+  index: number,
+  formatter?: string | ((val: string | number, idx: number) => string),
+): string {
+  if (typeof formatter === 'function') return formatter(value, index);
+  const base = typeof value === 'number' ? formatChartNumber(value) : value;
+  if (typeof formatter === 'string' && formatter.length > 0) {
+    return formatter.replace(/\{value\}/g, base);
+  }
+  return base;
+}
+
+/** 解析 Y 轴上下界配置（数值 / `'dataMin'` / `'dataMax'` / 函数回调）。 */
+export function resolveAxisBound(
+  bound:
+    | number
+    | 'dataMin'
+    | 'dataMax'
+    | ((extent: { readonly min: number; readonly max: number }) => number)
+    | undefined,
+  extent: { readonly min: number; readonly max: number },
+  fallback: number,
+): number {
+  if (typeof bound === 'number' && Number.isFinite(bound)) return bound;
+  if (bound === 'dataMin') return extent.min;
+  if (bound === 'dataMax') return extent.max;
+  if (typeof bound === 'function') {
+    const out = bound(extent);
+    if (Number.isFinite(out)) return out;
+  }
+  return fallback;
+}
+
+/** 解析系列颜色（支持静态字符串或按数据值动态变色的函数回调）。 */
+export function resolveSeriesColor(
+  color: ChartSeriesColor | undefined,
+  seriesIndex: number,
+  ctx?: {
+    readonly value: number;
+    readonly index: number;
+    readonly label: string;
+    readonly seriesName: string;
+  },
+): string {
+  if (typeof color === 'function') {
+    return ctx ? color(ctx) : pickChartColor(seriesIndex);
+  }
+  return pickChartColor(seriesIndex, color);
+}
+
 export interface AxisScale {
   readonly min: number;
   readonly max: number;

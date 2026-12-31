@@ -29,7 +29,7 @@ export function Sidebar({ activeId, query, onQuery, open, onClose }: SidebarProp
     {
       id: '~charts',
       label: tr('◈ 表格与图表'),
-      count: '12',
+      count: '13',
       keywords:
         'charts table datagrid 表格 图表 折线 柱状 饼图 环形 玫瑰 雷达 散点 气泡 漏斗 仪表盘 热力 K线 sparkline echarts 可视化',
     },
